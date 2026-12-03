@@ -62,19 +62,42 @@
       font-family: 'Noto Sans JP', 'Inter', sans-serif;
     }
 
-    /* Blinking Cyan-Emerald LED Dot */
-    @keyframes ledPulse {
+    /* Futuristic Smooth Dual-Tone Cyan-Blue to Emerald-Green Breathing LED (Sensei Only) */
+    @keyframes futuristicLedBreathe {
       0%, 100% {
-        background-color: #06B6D4;
-        box-shadow: 0 0 8px #06B6D4, 0 0 14px rgba(6, 182, 212, 0.7);
+        background: radial-gradient(circle at 35% 35%, #A5F3FC 0%, #06B6D4 55%, #0284C7 100%);
+        box-shadow:
+          0 0 0 2px rgba(6, 182, 212, 0.22),
+          0 0 10px rgba(6, 182, 212, 0.75),
+          0 0 22px rgba(56, 189, 248, 0.45);
+        transform: scale(0.96);
       }
       50% {
-        background-color: #10B981;
-        box-shadow: 0 0 8px #10B981, 0 0 14px rgba(16, 185, 129, 0.7);
+        background: radial-gradient(circle at 35% 35%, #A7F3D0 0%, #10B981 55%, #059669 100%);
+        box-shadow:
+          0 0 0 3px rgba(16, 185, 129, 0.26),
+          0 0 12px rgba(16, 185, 129, 0.85),
+          0 0 26px rgba(52, 211, 153, 0.5);
+        transform: scale(1.06);
       }
     }
     .led-online {
-      animation: ledPulse 1.6s infinite ease-in-out;
+      position: relative;
+      display: inline-block;
+      width: 0.68rem;
+      height: 0.68rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      animation: futuristicLedBreathe 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      will-change: transform, box-shadow, background;
+    }
+    .led-online::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      pointer-events: none;
     }
 
     /* Push-Layout Sensei Sidebar with Symmetrical Centering Preservation */
@@ -132,7 +155,7 @@
   <!-- ========================================================= -->
   <!-- PUSH-LAYOUT SENSEI SIDEBAR                                -->
   <!-- ========================================================= -->
-  <aside id="sensei-sidebar" class="fixed top-0 left-0 z-40 h-full w-[17.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
+  <aside id="sensei-sidebar" class="hidden fixed top-0 left-0 z-40 h-full w-[17.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
     <div class="h-16 px-5 flex items-center justify-between border-b border-neutral-800">
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-crimson-600"></span>
@@ -183,11 +206,11 @@
   <!-- ========================================================= -->
   <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
 
-    <!-- Minimalist Header (h-16): Hamburger (≡), Red Pill Badge, Blinking LED, SENSEI Button -->
+    <!-- Minimalist Header (h-16): Hamburger (≡ - Sensei Only), Red Pill Badge, Blinking LED, SENSEI Button -->
     <header class="sticky top-0 z-30 h-16 bg-obsidian text-white border-b border-neutral-800">
       <div class="w-full h-full max-w-4xl mx-auto px-5 sm:px-8 flex items-center justify-between">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="handleSidebarButtonClick()" aria-label="Menu" class="p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700/80 transition shrink-0">
+          <button type="button" id="btn-sidebar-toggle" onclick="handleSidebarButtonClick()" aria-label="Menu" class="hidden p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700/80 transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
 
@@ -195,7 +218,7 @@
             小テスト
           </span>
 
-          <span id="firebase-led-dot" class="w-2.5 h-2.5 rounded-full led-online shrink-0"></span>
+          <span id="firebase-led-dot" class="hidden led-online shrink-0"></span>
         </div>
 
         <button type="button" id="btn-sensei-header" onclick="openSenseiAuthModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-obsidian text-xs font-black uppercase tracking-wider transition shrink-0">
@@ -1110,16 +1133,13 @@
     // SENSEI CONTROLS & NAVIGATION
     // ---------------------------------------------------------
     function handleSidebarButtonClick() {
-      if (!state.isSensei) {
-        openSenseiAuthModal();
-      } else {
-        toggleSenseiSidebar(!document.body.classList.contains("sidebar-open"));
-      }
+      if (!state.isSensei) return;
+      toggleSenseiSidebar(!document.body.classList.contains("sidebar-open"));
     }
 
     function toggleSenseiSidebar(forceOpen) {
       const sidebar = document.getElementById("sensei-sidebar");
-      if (!sidebar) return;
+      if (!sidebar || !state.isSensei) return;
       const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !document.body.classList.contains("sidebar-open");
       sidebar.classList.toggle("-translate-x-full", !shouldOpen);
       document.body.classList.toggle("sidebar-open", shouldOpen);
@@ -1146,6 +1166,9 @@
       if (pinVal === SENSEI_PIN) {
         state.isSensei = true;
         closeSenseiAuthModal();
+        document.getElementById("btn-sidebar-toggle").classList.remove("hidden");
+        document.getElementById("firebase-led-dot").classList.remove("hidden");
+        document.getElementById("sensei-sidebar").classList.remove("hidden");
         document.getElementById("student-view").classList.add("hidden");
         document.getElementById("sensei-view").classList.remove("hidden");
         toggleSenseiSidebar(true);
@@ -1157,8 +1180,11 @@
     }
 
     function exitSenseiMode() {
-      state.isSensei = false;
       toggleSenseiSidebar(false);
+      state.isSensei = false;
+      document.getElementById("btn-sidebar-toggle").classList.add("hidden");
+      document.getElementById("firebase-led-dot").classList.add("hidden");
+      document.getElementById("sensei-sidebar").classList.add("hidden");
       document.getElementById("sensei-view").classList.add("hidden");
       document.getElementById("student-view").classList.remove("hidden");
       syncAllUiFromState();
