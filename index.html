@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>小テスト // いろどり試験</title>
+  <title>小テスト &amp; いろどり試験</title>
 
   <!-- PWA & Apple iOS/iPadOS Meta Tags -->
-  <meta name="theme-color" content="#0B0B0D">
+  <meta name="theme-color" content="#0a0a0a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="小テスト">
+  <meta name="apple-mobile-web-app-title" content="小テスト &amp; いろどり試験">
   <link id="pwa-manifest-link" rel="manifest" href="">
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
   <link id="favicon-link" rel="icon" type="image/png" href="">
@@ -19,25 +19,27 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Noto Sans JP', 'sans-serif'],
             jp: ['Noto Sans JP', 'sans-serif'],
+            roundedLogo: ['M PLUS Rounded 1c', 'sans-serif']
           },
           colors: {
-            obsidian: '#0B0B0D',
+            obsidian: '#0a0a0a',
+            coralBrand: '#FF3131',
             crimson: {
               50: '#FEF2F2',
               100: '#FEE2E2',
               500: '#EF4444',
-              600: '#DC2626',
+              600: '#dc2626',
               700: '#B91C1C',
-              900: '#7F1D1D',
+              900: '#7F1D1D'
             }
           }
         }
@@ -53,45 +55,43 @@
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
       background-color: #F8FAFC;
-      color: #0B0B0D;
+      color: #0a0a0a;
       -webkit-tap-highlight-color: transparent;
     }
     .jp-font {
-      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      font-family: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+    }
+    .logo-rounded {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
     }
 
-    /* Futuristic Smooth Cyan-Blue to Emerald-Green Breathing LED (Sensei Only) */
-    @keyframes ledFuturisticPulse {
+    /* Futuristic Smooth Breathing Cyan-Blue to Emerald-Green LED (Sensei Only) */
+    @keyframes futuristicLedPulse {
       0%, 100% {
-        background: radial-gradient(circle at 35% 35%, #A5F3FC 0%, #06B6D4 55%, #0284C7 100%);
-        box-shadow:
-          0 0 0 2px rgba(6, 182, 212, 0.22),
-          0 0 10px rgba(6, 182, 212, 0.85),
-          0 0 22px rgba(2, 132, 199, 0.45);
-        transform: scale(0.96);
+        background: radial-gradient(circle at 35% 35%, #67E8F9 0%, #06B6D4 55%, #0284C7 100%);
+        box-shadow: 0 0 8px rgba(6, 182, 212, 0.85), 0 0 18px rgba(14, 165, 233, 0.45);
+        transform: scale(0.95);
       }
       50% {
-        background: radial-gradient(circle at 35% 35%, #A7F3D0 0%, #10B981 55%, #059669 100%);
-        box-shadow:
-          0 0 0 3px rgba(16, 185, 129, 0.25),
-          0 0 12px rgba(16, 185, 129, 0.9),
-          0 0 26px rgba(5, 150, 105, 0.5);
-        transform: scale(1.06);
+        background: radial-gradient(circle at 35% 35%, #6EE7B7 0%, #10B981 55%, #059669 100%);
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.9), 0 0 22px rgba(16, 185, 129, 0.5);
+        transform: scale(1.08);
       }
     }
-    .led-online {
-      display: inline-block;
-      animation: ledFuturisticPulse 3.2s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    .led-futuristic {
+      animation: futuristicLedPulse 3.2s infinite cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Push-Layout Sensei Sidebar with Symmetrical Centering Preservation */
+    /* Push-Layout Sensei Sidebar */
     #sensei-sidebar {
       transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     #main-wrapper {
       width: 100%;
+      position: relative;
+      z-index: 10;
       transition: padding-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     @media (min-width: 1024px) {
@@ -116,7 +116,7 @@
       flex-shrink: 0;
     }
     .capsule-track.is-on {
-      background-color: #DC2626;
+      background-color: #dc2626;
       border-color: #EF4444;
     }
     .capsule-knob {
@@ -139,7 +139,17 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-obsidian">
 
   <!-- ========================================================= -->
-  <!-- PUSH-LAYOUT SENSEI SIDEBAR (SENSEI ONLY)                  -->
+  <!-- CENTERED BACKGROUND WATERMARK (TOMONARI インドネシア)        -->
+  <!-- ========================================================= -->
+  <div aria-hidden="true" class="fixed inset-0 flex items-center justify-center pointer-events-none select-none" style="z-index: 0; opacity: 0.055;">
+    <div class="text-center leading-none px-4">
+      <div class="logo-rounded font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-obsidian">TOMONARI</div>
+      <div class="logo-rounded font-black text-xl sm:text-3xl md:text-4xl tracking-widest mt-1.5" style="color: #FF3131;">インドネシア</div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PUSH-LAYOUT SENSEI SIDEBAR (HIDDEN FOR STUDENTS)          -->
   <!-- ========================================================= -->
   <aside id="sensei-sidebar" class="hidden fixed top-0 left-0 z-40 h-full w-[17.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
     <div class="h-16 px-5 flex items-center justify-between border-b border-neutral-800">
@@ -162,26 +172,40 @@
       </button>
     </div>
 
+    <!-- Quick Mode Switcher inside Sidebar -->
+    <div class="px-5 py-3.5 border-b border-neutral-800 space-y-2">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Mode Ujian Aktif</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="switchExamMode('shotest')" id="sidebar-mode-shotest"
+          class="jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-crimson-600 text-white border border-crimson-500 transition">
+          小テスト
+        </button>
+        <button type="button" onclick="switchExamMode('irodori')" id="sidebar-mode-irodori"
+          class="jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-700 transition">
+          いろどり試験
+        </button>
+      </div>
+    </div>
+
     <!-- Navigation Links -->
     <nav class="p-4 space-y-2 flex-1 overflow-y-auto">
       <button type="button" onclick="navigateSenseiTab('control')" id="nav-tab-control" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-crimson-600 text-white transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-        <span>Pengaturan Paket</span>
-      </button>
-
-      <button type="button" onclick="navigateSenseiTab('editor')" id="nav-tab-editor" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-neutral-300 hover:bg-neutral-900 hover:text-white transition">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-        <span>Editor Soal</span>
+        <span>Kontrol &amp; Soal</span>
       </button>
 
       <button type="button" onclick="navigateSenseiTab('results')" id="nav-tab-results" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-neutral-300 hover:bg-neutral-900 hover:text-white transition">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span>Rekap &amp; Koreksi</span>
+        <span>Rekap Nilai</span>
       </button>
     </nav>
 
-    <div class="p-4 border-t border-neutral-800">
-      <button type="button" onclick="exitSenseiMode()" class="w-full py-2.5 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white text-xs font-extrabold uppercase tracking-wider border border-neutral-700 transition">
+    <!-- PIN Change & Exit Sensei -->
+    <div class="p-4 border-t border-neutral-800 space-y-2">
+      <button type="button" onclick="openChangePinModal()" class="w-full py-2.5 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white text-xs font-extrabold uppercase tracking-wider border border-neutral-700 transition">
+        Ganti PIN Sensei
+      </button>
+      <button type="button" onclick="exitSenseiMode()" class="w-full py-2.5 px-4 rounded-xl bg-crimson-600/20 hover:bg-crimson-600 text-crimson-300 hover:text-white text-xs font-extrabold uppercase tracking-wider border border-crimson-700/60 transition">
         Keluar Mode Sensei
       </button>
     </div>
@@ -192,11 +216,11 @@
   <!-- ========================================================= -->
   <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
 
-    <!-- Minimalist Header (h-16): Hamburger & Futuristic LED (Sensei Only), Red Pill Badge, SENSEI Button -->
+    <!-- Minimalist Header: Hamburger (Sensei Only), Active Red Pill Badge, Futuristic LED (Sensei Only), SENSEI/KELUAR Button -->
     <header class="sticky top-0 z-30 h-16 bg-obsidian text-white border-b border-neutral-800">
       <div class="w-full h-full max-w-4xl mx-auto px-5 sm:px-8 flex items-center justify-between">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" id="btn-sidebar-toggle" onclick="handleSidebarButtonClick()" aria-label="Menu" class="hidden p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700/80 transition shrink-0">
+          <button type="button" id="sidebar-toggle-btn" onclick="handleSidebarButtonClick()" aria-label="Menu" class="hidden p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700/80 transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
 
@@ -204,10 +228,11 @@
             小テスト
           </span>
 
-          <span id="firebase-led-dot" class="hidden w-3 h-3 rounded-full led-online shrink-0"></span>
+          <!-- Futuristic LED: Hidden on Student Screens, Visible ONLY for Sensei -->
+          <span id="firebase-led-dot" title="Sinkronisasi Server Aktif" class="hidden w-3 h-3 rounded-full led-futuristic ring-2 ring-white/15 shrink-0"></span>
         </div>
 
-        <button type="button" id="btn-sensei-header" onclick="openSenseiAuthModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-obsidian text-xs font-black uppercase tracking-wider transition shrink-0">
+        <button type="button" id="btn-sensei-header" onclick="handleHeaderRightAction()" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-obsidian text-xs font-black uppercase tracking-wider transition shrink-0">
           SENSEI
         </button>
       </div>
@@ -222,7 +247,7 @@
       <section id="student-view" class="w-full flex-1 flex flex-col">
 
         <!-- 1A. Student Waiting Card (When Session is OFF) -->
-        <div id="student-waiting-card" class="w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+        <div id="student-waiting-card" class="w-full max-w-md mx-auto my-auto bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
           <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-crimson-600 text-center">
             <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-crimson-600/20 text-crimson-500 text-[11px] font-extrabold uppercase tracking-wider mb-3">
               <span class="w-2 h-2 rounded-full bg-crimson-600 animate-ping"></span>
@@ -243,7 +268,7 @@
         </div>
 
         <!-- 1B. Student Start Card (When Session is ON) -->
-        <div id="student-start-card" class="hidden w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+        <div id="student-start-card" class="hidden w-full max-w-md mx-auto my-auto bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
           <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-crimson-600 text-center">
             <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider mb-3">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -254,7 +279,14 @@
             </h1>
           </div>
 
-          <form id="student-login-form" onsubmit="startStudentExam(event)" class="px-6 sm:px-8 py-7 space-y-5">
+          <form onsubmit="startStudentExam(event)" class="px-6 sm:px-8 py-7 space-y-5">
+            <div id="device-locked-notice" class="hidden p-4 rounded-2xl bg-crimson-50 border border-crimson-200 text-center space-y-1">
+              <p class="text-xs font-black text-crimson-700 uppercase">Akses Ujian Terkunci</p>
+              <p class="text-xs text-neutral-700 leading-relaxed">
+                Paket ujian ini terkunci karena pelanggaran batas keluar tab pada perangkat ini. Hubungi Sensei untuk membuka kunci.
+              </p>
+            </div>
+
             <div>
               <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Nama Lengkap</label>
               <input type="text" id="student-name-input" required placeholder="Masukkan nama lengkap..."
@@ -267,34 +299,17 @@
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold transition">
             </div>
 
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold leading-relaxed text-center">
-              Pengawas aktif: keluar tab lebih dari <strong>3 kali</strong> akan otomatis mengirim jawaban &amp; mengunci ujian.
-            </div>
-
             <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-crimson-600/20 transition">
               MULAI UJIAN
             </button>
           </form>
-
-          <!-- Locked Banner Shown If Student Already Completed or Was Locked Out on This Package -->
-          <div id="student-locked-notice" class="hidden px-6 sm:px-8 py-7 space-y-4 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-crimson-100 text-crimson-600 flex items-center justify-center mx-auto">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            </div>
-            <div class="p-4 rounded-2xl bg-crimson-50 border border-crimson-200">
-              <p id="student-locked-title" class="text-sm font-black text-crimson-700">Akses Ujian Terkunci</p>
-              <p id="student-locked-desc" class="text-xs text-neutral-600 mt-1.5 leading-relaxed">
-                Anda sudah menyelesaikan ujian ini atau melampaui batas keluar tab. Jawaban terakhir telah terkirim ke Sensei.
-              </p>
-            </div>
-          </div>
         </div>
 
         <!-- 1C. Active Exam Paper -->
         <div id="student-exam-paper" class="hidden w-full space-y-6">
           <div class="sticky top-16 z-20 bg-white/95 backdrop-blur border border-gray-200 rounded-2xl px-4 sm:px-6 py-4 shadow-md flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
-              <div id="paper-exam-title" class="jp-font text-sm sm:text-base font-black text-obsidian truncate">第１課 小テスト</div>
+              <div id="paper-exam-title" class="jp-font text-sm sm:text-base font-black text-obsidian truncate">いろどり入門 第１課 小テスト</div>
               <div class="text-xs text-neutral-500 font-semibold truncate">
                 <span id="paper-student-info">Siswa</span> • Terjawab: <span id="paper-answered-count" class="font-extrabold text-obsidian">0</span>/<span id="paper-total-count">20</span>
               </div>
@@ -302,7 +317,7 @@
 
             <div class="flex items-center gap-2.5">
               <div id="violation-pill" class="hidden px-2.5 py-1.5 rounded-xl bg-red-100 text-crimson-700 text-xs font-extrabold">
-                Peringatan: <span id="violation-count-label">0</span> / 3
+                Keluar Tab: <span id="violation-count-label">0 / 3</span>
               </div>
               <div class="px-3.5 py-1.5 rounded-xl bg-obsidian text-white font-mono text-sm sm:text-base font-black tracking-wider">
                 <span id="exam-timer-display">20:00</span>
@@ -320,22 +335,22 @@
           </div>
         </div>
 
-        <!-- 1D. Exam Submitted Result Card (NO SCORE DISPLAYED TO STUDENT) -->
-        <div id="student-submitted-card" class="hidden w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
-          <div id="submitted-card-header" class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center">
-            <div id="submitted-icon-box" class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+        <!-- 1D. Exam Submitted Result Card (ZERO SCORE DISPLAY) -->
+        <div id="student-submitted-card" class="hidden w-full max-w-md mx-auto my-auto bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+          <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
               <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
             </div>
-            <h2 id="submitted-heading" class="text-xl font-black text-white">Jawaban Terkirim!</h2>
-            <p id="submitted-exam-title" class="jp-font text-xs text-neutral-300 mt-1">小テスト</p>
+            <h2 class="text-xl font-black text-white">Jawaban Terkirim!</h2>
+            <p id="submitted-exam-title" class="jp-font text-xs text-neutral-300 mt-1.5">いろどり入門 第１課 小テスト</p>
           </div>
           <div class="px-6 sm:px-8 py-7 space-y-5 text-center">
-            <div id="submitted-message-box" class="p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
-              <div id="submitted-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-2.5">
+              <div id="submitted-status-note" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
                 Terkirim ke Sensei
               </div>
-              <p id="submitted-description" class="text-xs text-neutral-600 leading-relaxed pt-1">
-                Terima kasih telah mengerjakan ujian. Jawaban Anda telah masuk ke sistem dan akan dikoreksi oleh Sensei.
+              <p id="submitted-detail-message" class="text-xs text-neutral-600 leading-relaxed">
+                Terima kasih. Lembar jawaban Anda telah diterima sistem untuk diperiksa dan dinilai oleh Sensei.
               </p>
             </div>
             <button type="button" onclick="resetStudentToHome()" class="w-full py-3.5 px-5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
@@ -351,90 +366,90 @@
       <!-- ========================================================= -->
       <section id="sensei-view" class="hidden w-full space-y-6">
 
-        <!-- TAB 2A: PENGATURAN PAKET -->
-        <div id="sensei-panel-control" class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-6 sm:py-7 shadow-sm space-y-6">
-          <div class="flex items-center justify-between pb-4 border-b border-gray-100">
-            <h2 class="text-lg font-black text-obsidian">Pengaturan Ujian</h2>
-            <div class="flex items-center gap-2.5">
-              <span id="control-session-text" class="text-xs font-black uppercase text-neutral-500">OFF</span>
-              <button type="button" id="control-capsule-toggle" onclick="toggleGlobalSession()" role="switch" aria-checked="false" class="capsule-track">
-                <span class="text-[10px] font-black text-white pl-0.5 select-none">ON</span>
-                <span class="text-[10px] font-black text-neutral-400 ml-auto pr-0.5 select-none">OFF</span>
-                <span class="capsule-knob"></span>
+        <!-- TAB 2A: KONTROL & EDITOR SOAL -->
+        <div id="sensei-panel-control" class="space-y-6">
+          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-6 sm:py-7 shadow-sm space-y-6">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+              <h2 class="text-lg font-black text-obsidian">Kontrol Sesi &amp; Paket Ujian</h2>
+              <div class="flex items-center gap-2.5">
+                <span id="control-session-text" class="text-xs font-black uppercase text-neutral-500">OFF</span>
+                <button type="button" id="control-capsule-toggle" onclick="toggleGlobalSession()" role="switch" aria-checked="false" class="capsule-track">
+                  <span class="text-[10px] font-black text-white pl-0.5 select-none">ON</span>
+                  <span class="text-[10px] font-black text-neutral-400 ml-auto pr-0.5 select-none">OFF</span>
+                  <span class="capsule-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Symmetrical 2-Column Mode Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button type="button" onclick="switchExamMode('shotest')" id="btn-mode-shotest"
+                class="p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition">
+                <div class="jp-font text-base font-black text-crimson-700">小テスト</div>
+                <div class="jp-font text-xs text-neutral-600 mt-1">1課 • 20問 (20分)</div>
+              </button>
+
+              <button type="button" onclick="switchExamMode('irodori')" id="btn-mode-irodori"
+                class="p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600">
+                <div class="jp-font text-base font-black text-obsidian">いろどり試験</div>
+                <div class="jp-font text-xs text-neutral-500 mt-1">6課・まとめ試験 (90分)</div>
+              </button>
+            </div>
+
+            <!-- Symmetrical Level & Clean Japanese Package Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">レベル</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="selectIrodoriLevel('入門')" id="btn-lvl-入門" class="lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-crimson-600 bg-crimson-600 text-white text-sm font-black transition">入門</button>
+                  <button type="button" onclick="selectIrodoriLevel('初級１')" id="btn-lvl-初級１" class="lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-gray-200 text-sm font-black transition">初級１</button>
+                  <button type="button" onclick="selectIrodoriLevel('初級２')" id="btn-lvl-初級２" class="lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-gray-200 text-sm font-black transition">初級２</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">試験範囲</label>
+                <select id="package-select" onchange="selectExamPackage(this.value)"
+                  class="jp-font w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold bg-white">
+                </select>
+              </div>
+            </div>
+
+            <!-- Symmetrical Badge Name, Exam Title & Duration -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Lencana Header</label>
+                <input type="text" id="input-custom-badge" oninput="updateCustomAppSettings()" placeholder="小テスト"
+                  class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Judul Tema Ujian</label>
+                <input type="text" id="input-custom-exam-title" oninput="updateCustomAppSettings()" placeholder="いろどり入門 第１課 小テスト"
+                  class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Durasi (Menit)</label>
+                <input type="number" id="input-exam-duration" min="5" max="240" oninput="updateCustomAppSettings()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button type="button" onclick="saveSettingsToCloud(true)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                Simpan Pengaturan
               </button>
             </div>
           </div>
 
-          <!-- Symmetrical 2-Column Mode Selector -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <button type="button" onclick="switchExamMode('shotest')" id="btn-mode-shotest"
-              class="p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition">
-              <div class="jp-font text-base font-black text-crimson-700">小テスト</div>
-              <div class="jp-font text-xs text-neutral-600 mt-1">1課 • 20問 (20分)</div>
-            </button>
-
-            <button type="button" onclick="switchExamMode('irodori')" id="btn-mode-irodori"
-              class="p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600">
-              <div class="jp-font text-base font-black text-obsidian">いろどり試験</div>
-              <div class="jp-font text-xs text-neutral-500 mt-1">6課・まとめ試験 (90分)</div>
-            </button>
-          </div>
-
-          <!-- Symmetrical Level & Clean Japanese Package Selector -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">レベル</label>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="selectIrodoriLevel('入門')" id="btn-lvl-入門" class="lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-crimson-600 bg-crimson-600 text-white text-sm font-black transition">入門</button>
-                <button type="button" onclick="selectIrodoriLevel('初級１')" id="btn-lvl-初級１" class="lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-gray-200 text-sm font-black transition">初級１</button>
-                <button type="button" onclick="selectIrodoriLevel('初級２')" id="btn-lvl-初級２" class="lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-gray-200 text-sm font-black transition">初級２</button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">試験範囲</label>
-              <select id="package-select" onchange="selectExamPackage(this.value)"
-                class="jp-font w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold bg-white">
-              </select>
-            </div>
-          </div>
-
-          <!-- Symmetrical Badge Name, Exam Title & Duration -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
-            <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Nama Lencana Header</label>
-              <input type="text" id="input-custom-badge" oninput="updateCustomAppSettings()" placeholder="小テスト"
-                class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-            <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Judul Tema Ujian</label>
-              <input type="text" id="input-custom-exam-title" oninput="updateCustomAppSettings()" placeholder="第１課 小テスト"
-                class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-            <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Durasi (Menit)</label>
-              <input type="number" id="input-exam-duration" min="5" max="240" oninput="updateCustomAppSettings()"
-                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-          </div>
-
-          <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="button" onclick="saveSettingsToCloud(true)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
-              Simpan Pengaturan
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 2B: EDITOR SOAL -->
-        <div id="sensei-panel-editor" class="hidden space-y-5">
+          <!-- Integrated Question Editor -->
           <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 id="editor-header-title" class="jp-font text-base sm:text-lg font-black text-obsidian">第１課 小テスト</h2>
+            <h3 id="editor-header-title" class="jp-font text-base sm:text-lg font-black text-obsidian">いろどり入門 第１課 小テスト</h3>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-shotest-sample" onclick="loadShotestSampleTemplate()" class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase tracking-wider transition">
                 Isi Contoh
               </button>
               <button type="button" id="btn-shotest-bulk" onclick="openBulkImportModal()" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
-                Impor Soal
+                Impor 20 Soal
               </button>
               <button type="button" onclick="saveCurrentPackageToCloud(true)" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 Simpan Soal
@@ -447,7 +462,7 @@
             <button type="button" onclick="selectEditorSection('A')" data-sec="A" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-obsidian text-white">A (10)</button>
             <button type="button" onclick="selectEditorSection('B')" data-sec="B" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">B (5)</button>
             <button type="button" onclick="selectEditorSection('C')" data-sec="C" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">C (5)</button>
-            <button type="button" onclick="selectEditorSection('D')" data-sec="D" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">D (10)</button>
+            <button type="button" onclick="selectEditorSection('D')" data-sec="D" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">D (5)</button>
             <button type="button" onclick="selectEditorSection('E')" data-sec="E" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">E (5)</button>
             <button type="button" onclick="selectEditorSection('F')" data-sec="F" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">F (5)</button>
             <button type="button" onclick="selectEditorSection('G')" data-sec="G" class="sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100">G (5)</button>
@@ -458,13 +473,46 @@
           <div id="editor-workspace" class="space-y-4"></div>
         </div>
 
-        <!-- TAB 2C: REKAP & KOREKSI -->
+        <!-- TAB 2B: REKAP NILAI PERMANEN & PDF RESMI -->
         <div id="sensei-panel-results" class="hidden space-y-5">
-          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-            <h2 class="text-base sm:text-lg font-black text-obsidian">Rekap &amp; Koreksi Nilai</h2>
-            <button type="button" onclick="exportResultsCsv()" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
-              Export CSV
-            </button>
+          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-obsidian">Rekap Nilai Permanen</h2>
+                <p id="rekap-summary-subtitle" class="text-xs text-neutral-500 font-semibold mt-0.5">0 Data Tersimpan</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadOfficialPdfReport()" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition">
+                  Download PDF
+                </button>
+                <button type="button" onclick="downloadJsonBackup()" class="px-3.5 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                  Backup
+                </button>
+                <button type="button" onclick="triggerJsonRestore()" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase tracking-wider transition">
+                  Restore
+                </button>
+                <input type="file" id="json-restore-input" accept="application/json,.json" onchange="handleJsonRestoreFile(event)" class="hidden">
+                <button type="button" onclick="openResetAllModal()" class="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 text-xs font-extrabold uppercase tracking-wider transition">
+                  Reset Semua
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter by Exam Package & Search Class/Name -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-neutral-500 mb-1">Filter Paket Ujian</label>
+                <select id="rekap-filter-package" onchange="renderResultsList()"
+                  class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-bold bg-white">
+                  <option value="ALL">Semua Paket Ujian</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-neutral-500 mb-1">Cari Nama / Kelas</label>
+                <input type="text" id="rekap-search-input" oninput="renderResultsList()" placeholder="Ketik nama siswa atau kelas..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-bold">
+              </div>
+            </div>
           </div>
 
           <div id="results-list-container" class="space-y-3"></div>
@@ -496,7 +544,41 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: ANTI-CHEAT WARNING (MAX 3 WARNINGS)              -->
+  <!-- MODAL 1B: CHANGE SENSEI PIN                               -->
+  <!-- ========================================================= -->
+  <div id="change-pin-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
+    <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
+      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between">
+        <span class="font-black text-xs uppercase tracking-wider">Ganti PIN Sensei</span>
+        <button type="button" onclick="closeChangePinModal()" class="text-neutral-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveNewSenseiPin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">PIN Baru (Minimal 4 Karakter)</label>
+          <input type="password" id="new-sensei-pin-input" required minlength="4" placeholder="Masukkan PIN baru..."
+            class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center font-mono text-base tracking-widest">
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Konfirmasi PIN Baru</label>
+          <input type="password" id="confirm-sensei-pin-input" required minlength="4" placeholder="Ulangi PIN baru..."
+            class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center font-mono text-base tracking-widest">
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="closeChangePinModal()" class="py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
+            Batal
+          </button>
+          <button type="submit" class="py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+            Simpan PIN
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ANTI-CHEAT WARNING (MAX 3 TOLERANCE)             -->
   <!-- ========================================================= -->
   <div id="anticheat-modal" class="fixed inset-0 z-50 hidden bg-crimson-900/90 backdrop-blur-md flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-md w-full mx-auto overflow-hidden shadow-2xl border-4 border-crimson-600 text-center">
@@ -504,17 +586,12 @@
         <div class="w-12 h-12 rounded-2xl bg-crimson-600 text-white flex items-center justify-center mx-auto mb-3 animate-bounce">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
         </div>
-        <h3 class="text-lg font-black text-white uppercase">Peringatan Pengawas Ujian!</h3>
-        <p class="text-xs text-red-300 font-bold mt-1">Dilarang berpindah tab atau meninggalkan layar selama ujian.</p>
+        <h3 id="modal-violation-title" class="text-lg font-black text-white uppercase">Peringatan 1 / 3</h3>
+        <p class="text-xs text-red-300 font-bold mt-1">Dilarang keluar tab selama ujian! Jika lebih dari 3 kali, jawaban otomatis dikirim dan sesi terkunci.</p>
       </div>
       <div class="p-6 space-y-4">
-        <div class="p-3.5 rounded-2xl bg-crimson-50 border border-crimson-200 space-y-1">
-          <div class="text-xs font-black text-crimson-800">
-            Peringatan ke-<span id="modal-violation-count">1</span> dari 3
-          </div>
-          <div id="modal-violation-remaining" class="text-[11px] font-bold text-neutral-600">
-            Jika keluar tab lebih dari 3 kali, jawaban otomatis terkirim dan ujian terkunci.
-          </div>
+        <div class="p-3 rounded-2xl bg-crimson-50 border border-crimson-200 text-xs font-bold text-crimson-800">
+          Pelanggaran tercatat: <span id="modal-violation-count">1 / 3</span>
         </div>
         <button type="button" onclick="dismissAntiCheatWarning()" class="w-full py-3.5 px-5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider transition">
           Kembali Mengerjakan
@@ -532,7 +609,7 @@
         <h3 class="text-sm font-black uppercase">Konfirmasi Kirim</h3>
       </div>
       <div class="p-6 space-y-4 text-center">
-        <p class="text-sm text-neutral-700 font-medium">Kirim semua jawaban ujian sekarang? Setelah terkirim Anda tidak dapat mengerjakan ulang.</p>
+        <p class="text-sm text-neutral-700 font-medium">Kirim semua jawaban ujian sekarang?</p>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" onclick="closeConfirmSubmitModal()" class="py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
             Batal
@@ -564,10 +641,10 @@
       </div>
       <div id="detail-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50"></div>
       <div class="px-6 py-4 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <button type="button" onclick="deleteActiveSubmissionRecord()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 text-xs font-extrabold uppercase">
+        <button type="button" onclick="deleteSingleSubmissionAndUnlock()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold uppercase transition">
           Hapus &amp; Buka Kunci Siswa
         </button>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 ml-auto">
           <button type="button" onclick="closeSubmissionDetailModal()" class="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
             Tutup
           </button>
@@ -610,13 +687,39 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 6: DOUBLE CONFIRMATION RESET ALL RESULTS            -->
+  <!-- ========================================================= -->
+  <div id="reset-all-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
+    <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
+      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600">
+        <h3 class="text-sm font-black uppercase text-crimson-500">Hapus Permanen Semua Rekap?</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-neutral-700 leading-relaxed">
+          Seluruh data rekap nilai akan dihapus permanen dari semua penyimpanan lokal dan server. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.
+        </p>
+        <input type="text" id="reset-confirm-input" placeholder="Ketik HAPUS"
+          class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center text-sm font-black uppercase">
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="closeResetAllModal()" class="py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
+            Batal
+          </button>
+          <button type="button" onclick="confirmResetAllResults()" class="py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+            Reset Semua
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-obsidian text-white text-xs font-bold shadow-xl border-l-4 border-crimson-600">
     Tersimpan
   </div>
 
   <!-- ========================================================= -->
-  <!-- FIREBASE & APPLICATION SCRIPT                             -->
+  <!-- FIREBASE & 3-LAYER PERMANENT STORAGE SCRIPT               -->
   <!-- ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -626,11 +729,9 @@
       doc,
       setDoc,
       getDoc,
+      deleteDoc,
       collection,
       onSnapshot,
-      addDoc,
-      updateDoc,
-      deleteDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -647,8 +748,19 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const SENSEI_PIN = "089614089622";
-    const MAX_ALLOWED_TAB_WARNINGS = 3; // Maximum 3 warnings; on 4th exit (>3), auto-submit & lock
+    const DEFAULT_SENSEI_PIN = "089614089622";
+    const PIN_STORAGE_KEY = "tomonari_sensei_pin_v1";
+    const APP_ID = "tomonari-exam-app";
+    const REKAP_PRIMARY_KEY = "tomonari_shotest_rekap_v2";
+    const REKAP_MIRROR_KEY = "tomonari_shotest_rekap_mirror";
+    const REKAP_LEGACY_KEY = "tomonari_shotest_rekap_v1";
+    const DELETED_IDS_KEY = "tomonari_shotest_deleted_ids_v1";
+    const LOCKS_STORAGE_KEY = "tomonari_shotest_locks_v1";
+    const SETTINGS_STORAGE_KEY = "tomonari_shotest_settings_v1";
+    const IDB_NAME = "TomonariRekapDB";
+    const IDB_VERSION = 1;
+    const MAX_TAB_VIOLATIONS = 3;
+
     const LEVELS = ["入門", "初級１", "初級２"];
     const IRODORI_PACKAGES = [
       { key: "1-6", label: "第１－６課" },
@@ -659,6 +771,7 @@
 
     let state = {
       isSensei: false,
+      senseiPin: localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_SENSEI_PIN,
       sessionActive: false,
       examMode: "shotest",
       level: "入門",
@@ -669,13 +782,13 @@
       activeEditorSection: "A",
       currentPackageData: null,
       submissions: [],
+      deletedIds: new Set(),
       isExamActive: false,
-      isSubmittingNow: false,
+      isSubmitting: false,
       studentName: "",
       studentClass: "",
       studentAnswers: {},
       violations: 0,
-      lastViolationTimestamp: 0,
       timerSeconds: 1200,
       timerInterval: null,
       sirenInterval: null,
@@ -685,7 +798,213 @@
     };
 
     // ---------------------------------------------------------
-    // HELPERS & LOCK STATE MANAGEMENT
+    // LAYER 1, 2, 3: 3-LAYER PERMANENT STORAGE (5+ MONTHS)
+    // ---------------------------------------------------------
+    function getPermanentRekapCollectionRef() {
+      const rootDoc = doc(db, "artifacts", APP_ID, "public", "data", "system-ujian", "rekap_permanen");
+      return collection(rootDoc, "items");
+    }
+
+    function getPermanentRekapItemDocRef(itemId) {
+      return doc(getPermanentRekapCollectionRef(), itemId);
+    }
+
+    function getPublicDocRef(colName, docName) {
+      return doc(db, "artifacts", APP_ID, "public", "data", colName, docName);
+    }
+
+    async function requestDurableStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (e) {}
+    }
+
+    function openRekapIdb() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) {
+            resolve(null);
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = (ev) => {
+            const database = ev.target.result;
+            if (!database.objectStoreNames.contains("results")) {
+              database.createObjectStore("results", { keyPath: "id" });
+            }
+            if (!database.objectStoreNames.contains("meta")) {
+              database.createObjectStore("meta", { keyPath: "key" });
+            }
+          };
+          req.onsuccess = (ev) => resolve(ev.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function readAllFromIdb() {
+      const database = await openRekapIdb();
+      if (!database) return { results: [], deletedIds: [] };
+      return new Promise((resolve) => {
+        try {
+          const tx = database.transaction(["results", "meta"], "readonly");
+          const resStore = tx.objectStore("results");
+          const metaStore = tx.objectStore("meta");
+          const resReq = resStore.getAll();
+          const delReq = metaStore.get("deleted_ids");
+          tx.oncomplete = () => {
+            const results = Array.isArray(resReq.result) ? resReq.result : [];
+            const deletedIds = (delReq.result && Array.isArray(delReq.result.value)) ? delReq.result.value : [];
+            resolve({ results, deletedIds });
+          };
+          tx.onerror = () => resolve({ results: [], deletedIds: [] });
+        } catch (e) {
+          resolve({ results: [], deletedIds: [] });
+        }
+      });
+    }
+
+    async function writeAllToIdb(records, deletedIdsArray) {
+      const database = await openRekapIdb();
+      if (!database) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = database.transaction(["results", "meta"], "readwrite");
+          const resStore = tx.objectStore("results");
+          const metaStore = tx.objectStore("meta");
+          (records || []).forEach(rec => {
+            if (rec && rec.id) resStore.put(rec);
+          });
+          (deletedIdsArray || []).forEach(delId => {
+            try { resStore.delete(delId); } catch (e) {}
+          });
+          metaStore.put({ key: "deleted_ids", value: deletedIdsArray || [] });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    function readDeletedIdsFromLocal() {
+      try {
+        const raw = localStorage.getItem(DELETED_IDS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeDeletedIdsToLocal(arr) {
+      try {
+        localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(new Set(arr || []))));
+      } catch (e) {}
+    }
+
+    function readAllFromDualLocalStorage() {
+      const parseKey = (k) => {
+        try {
+          const raw = localStorage.getItem(k);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      };
+      const primary = parseKey(REKAP_PRIMARY_KEY);
+      const mirror = parseKey(REKAP_MIRROR_KEY);
+      const legacy = parseKey(REKAP_LEGACY_KEY);
+      return [...primary, ...mirror, ...legacy];
+    }
+
+    function writeAllToDualLocalStorage(records) {
+      const clean = Array.isArray(records) ? records : [];
+      const payload = JSON.stringify(clean);
+      try { localStorage.setItem(REKAP_PRIMARY_KEY, payload); } catch (e) {}
+      try { localStorage.setItem(REKAP_MIRROR_KEY, payload); } catch (e) {}
+      try { localStorage.setItem(REKAP_LEGACY_KEY, payload); } catch (e) {}
+    }
+
+    function unionMergePermanentRecords(listsArray, deletedSet) {
+      const del = deletedSet || new Set();
+      const map = new Map();
+      (listsArray || []).forEach(list => {
+        (list || []).forEach(item => {
+          if (!item || !item.id || del.has(item.id)) return;
+          const prev = map.get(item.id);
+          const itemTs = Number(item.updatedAtMs || item.submittedAtMs || 0);
+          const prevTs = prev ? Number(prev.updatedAtMs || prev.submittedAtMs || 0) : -1;
+          if (!prev || itemTs >= prevTs) {
+            map.set(item.id, item);
+          }
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => (Number(b.submittedAtMs) || 0) - (Number(a.submittedAtMs) || 0));
+    }
+
+    async function persistPermanentRekapAcrossAllLayers(newMergedRecords, newDeletedSet) {
+      const delArray = Array.from(newDeletedSet || state.deletedIds);
+      state.deletedIds = new Set(delArray);
+      state.submissions = unionMergePermanentRecords([newMergedRecords], state.deletedIds);
+      writeDeletedIdsToLocal(delArray);
+      writeAllToDualLocalStorage(state.submissions);
+      await writeAllToIdb(state.submissions, delArray);
+    }
+
+    function getCurrentLockSignature() {
+      return `${state.examMode}_${state.level}_${state.packageKey}_${normalizeAnswerText(state.customExamTitle)}`;
+    }
+
+    function getDeviceLocks() {
+      try {
+        const raw = localStorage.getItem(LOCKS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setDeviceLockForCurrentPackage(locked, studentName = "") {
+      try {
+        const locks = getDeviceLocks();
+        const sig = getCurrentLockSignature();
+        if (locked) {
+          locks[sig] = { locked: true, studentName, at: Date.now() };
+        } else {
+          delete locks[sig];
+        }
+        localStorage.setItem(LOCKS_STORAGE_KEY, JSON.stringify(locks));
+      } catch (e) {}
+    }
+
+    function isCurrentPackageLockedForStudent(studentNameInput = "") {
+      const locks = getDeviceLocks();
+      const sig = getCurrentLockSignature();
+      if (locks[sig] && locks[sig].locked) return true;
+
+      const normInputName = normalizeAnswerText(studentNameInput);
+      if (normInputName) {
+        const foundLockedSub = (state.submissions || []).find(sub =>
+          sub.locked === true &&
+          sub.examMode === state.examMode &&
+          sub.level === state.level &&
+          sub.packageKey === state.packageKey &&
+          normalizeAnswerText(sub.studentName) === normInputName
+        );
+        if (foundLockedSub) return true;
+      }
+      return false;
+    }
+
+    // ---------------------------------------------------------
+    // GENERAL HELPERS & NORMALIZATION
     // ---------------------------------------------------------
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -701,10 +1020,10 @@
       const el = document.getElementById("toast-banner");
       if (!el) return;
       el.textContent = msg;
-      el.style.borderLeftColor = isError ? "#DC2626" : "#10B981";
+      el.style.borderLeftColor = isError ? "#dc2626" : "#10B981";
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
     function normalizeAnswerText(str) {
@@ -742,49 +1061,6 @@
 
     function getPackageDocId(mode, level, pkgKey) {
       return `${mode}_${level}_${pkgKey}`;
-    }
-
-    function getDeviceLockKey() {
-      const pkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
-      const titleSlug = normalizeAnswerText(state.customExamTitle);
-      return `exam_lock_${pkgId}_${titleSlug}`;
-    }
-
-    function setDeviceExamLock(reasonLabel) {
-      try {
-        localStorage.setItem(getDeviceLockKey(), JSON.stringify({
-          locked: true,
-          reason: reasonLabel,
-          studentName: state.studentName,
-          lockedAt: Date.now()
-        }));
-      } catch (e) {}
-    }
-
-    function getDeviceExamLock() {
-      try {
-        const raw = localStorage.getItem(getDeviceLockKey());
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function clearDeviceExamLockForTitle(mode, level, pkgKey, examTitle) {
-      try {
-        const pkgId = getPackageDocId(mode, level, pkgKey);
-        const titleSlug = normalizeAnswerText(examTitle);
-        localStorage.removeItem(`exam_lock_${pkgId}_${titleSlug}`);
-      } catch (e) {}
-    }
-
-    function isStudentNameAlreadySubmittedForCurrentExam(name) {
-      const normName = normalizeAnswerText(name);
-      const normTitle = normalizeAnswerText(state.customExamTitle);
-      return state.submissions.some(s =>
-        normalizeAnswerText(s.studentName) === normName &&
-        normalizeAnswerText(s.examTitle) === normTitle
-      );
     }
 
     function buildDefaultShotestSample(level, pkgKey) {
@@ -825,6 +1101,20 @@
       };
     }
 
+    function createMcQuestionItem(no, defaults = {}) {
+      return {
+        no,
+        image: defaults.image || "",
+        prompt: defaults.prompt || "",
+        optA: defaults.optA || "",
+        optB: defaults.optB || "",
+        optC: defaults.optC || "",
+        hasOptD: Boolean(defaults.hasOptD),
+        optD: defaults.optD || "",
+        correctOpt: defaults.correctOpt || "a"
+      };
+    }
+
     function buildEmptyPackageData(mode, level, pkgKey) {
       if (mode === "shotest") {
         return buildDefaultShotestSample(level, pkgKey);
@@ -834,19 +1124,44 @@
         mode: "irodori",
         level,
         packageKey: pkgKey,
-        sectionA: Array.from({ length: 10 }, (_, idx) => ({
+        // Bagian A: No. 1-5 Gambar + PG (A-C, opsional D), No. 6-10 Gambar + Isian Teks Bahasa Jepang
+        sectionA: Array.from({ length: 10 }, (_, idx) => {
+          const no = idx + 1;
+          if (no <= 5) {
+            return {
+              no,
+              qType: "mc",
+              image: "",
+              prompt: "",
+              optA: "",
+              optB: "",
+              optC: "",
+              hasOptD: false,
+              optD: "",
+              correctOpt: "a"
+            };
+          }
+          return {
+            no,
+            qType: "text",
+            image: "",
+            prompt: "",
+            answer: ""
+          };
+        }),
+        // Bagian B: 5 soal x 2 poin = 10 poin (Artikanlah kosakata berikut ini - Indonesia -> Jepang, tanpa gambar)
+        sectionB: Array.from({ length: 5 }, (_, idx) => ({
           no: idx + 1,
-          kind: idx < 5 ? "mc" : "essay",
-          image: "",
           prompt: "",
-          optA: "",
-          optB: "",
-          optC: "",
-          correctOpt: "a",
           answer: ""
         })),
-        sectionB: Array.from({ length: 5 }, (_, idx) => ({ no: idx + 1, prompt: "", answer: "" })),
-        sectionC: Array.from({ length: 5 }, (_, idx) => ({ no: idx + 1, kanji: "", reading: "" })),
+        // Bagian C: 5 soal x 2 poin = 10 poin (Tulislah cara baca Kanji berikut ini - Kanji -> Hiragana, tanpa gambar)
+        sectionC: Array.from({ length: 5 }, (_, idx) => ({
+          no: idx + 1,
+          prompt: "",
+          answer: ""
+        })),
+        // Bagian D: 5 soal x 2 poin = 10 poin (Tata Bahasa & Partikel)
         sectionD: [
           { no: 1, sentence: "私のアパートは駅（　）近く（　）あります。", answers: ["の", "に"] },
           { no: 2, sentence: "", answers: [] },
@@ -854,36 +1169,33 @@
           { no: 4, sentence: "", answers: [] },
           { no: 5, sentence: "", answers: [] }
         ],
-        sectionE: Array.from({ length: 5 }, (_, idx) => ({
-          no: idx + 1,
-          prompt: idx === 0 ? "A : たなかさんは（　　　）人ですか？\nB : あそこでコーヒーを飲んでいる人です。" : "",
-          answer: idx === 0 ? "どんな" : ""
-        })),
-        sectionF: Array.from({ length: 5 }, (_, idx) => ({
-          no: idx + 1,
-          prompt: idx === 0 ? "お寿司、おいしいですよ。どうですか？" : "",
-          optA: idx === 0 ? "お寿司は苦手なんです。" : "",
-          optB: idx === 0 ? "わかりません。" : "",
-          optC: idx === 0 ? "おいしくないです。" : "",
+        // Bagian E: 5 soal x 2 poin = 10 poin (Percakapan / Ungkapan PG A-C + opsional D)
+        sectionE: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1, idx === 0 ? {
+          prompt: "A : たなかさんは（　　　）人ですか？\nB : あそこでコーヒーを飲んでいる人です。",
+          optA: "どんな",
+          optB: "だれ",
+          optC: "どこ",
           correctOpt: "a"
-        })),
-        sectionG: Array.from({ length: 5 }, (_, idx) => ({
-          no: idx + 1,
-          prompt: idx === 0 ? "A : バユさんはインドネシアの（　　　　）？\nB : スラバヤという町から来ました。" : "",
-          answer: idx === 0 ? "どこから来ましたか|どこからきましたか" : ""
-        })),
+        } : {})),
+        // Bagian F: 5 soal x 2 poin = 10 poin (Pemahaman Bacaan 1)
+        sectionF: {
+          passageText: "",
+          passageImage: "",
+          questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1))
+        },
+        // Bagian G: 5 soal x 2 poin = 10 poin (Pemahaman Bacaan 2)
+        sectionG: {
+          passageText: "",
+          passageImage: "",
+          questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1))
+        },
+        // Bagian H: 5 soal x 2 poin = 10 poin (Pemahaman Bacaan 3)
         sectionH: {
           passageText: "",
           passageImage: "",
-          questions: Array.from({ length: 5 }, (_, idx) => ({
-            no: idx + 1,
-            prompt: "",
-            optA: "",
-            optB: "",
-            optC: "",
-            correctOpt: "a"
-          }))
+          questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1))
         },
+        // Bagian I: 5 soal x 4 poin = 20 poin (Menulis / Essay)
         sectionI: Array.from({ length: 5 }, (_, idx) => ({
           no: idx + 1,
           prompt: idx === 0 ? "あなたは将来どこに住みたいですか？どうしてですか？" : ""
@@ -891,35 +1203,130 @@
       };
     }
 
+    function normalizeMcItem(it, i) {
+      const hasD = Boolean(it.hasOptD || (it.optD && String(it.optD).trim() !== ""));
+      const corr = ["a", "b", "c", "d"].includes(String(it.correctOpt || "").toLowerCase())
+        ? String(it.correctOpt).toLowerCase()
+        : "a";
+      return {
+        no: i + 1,
+        image: it.image || "",
+        prompt: it.prompt || "",
+        optA: it.optA || "",
+        optB: it.optB || "",
+        optC: it.optC || "",
+        hasOptD: hasD,
+        optD: it.optD || "",
+        correctOpt: (!hasD && corr === "d") ? "a" : corr
+      };
+    }
+
+    function normalizeIrodoriPackageSchema(pkg, level, pkgKey) {
+      const base = buildEmptyPackageData("irodori", level, pkgKey);
+      if (!pkg || typeof pkg !== "object") return base;
+
+      const normA = Array.from({ length: 10 }, (_, i) => {
+        const it = (Array.isArray(pkg.sectionA) && pkg.sectionA[i]) ? pkg.sectionA[i] : base.sectionA[i];
+        if (i < 5) {
+          return {
+            ...normalizeMcItem(it, i),
+            qType: "mc"
+          };
+        }
+        return {
+          no: i + 1,
+          qType: "text",
+          image: it.image || "",
+          prompt: it.prompt || "",
+          answer: it.answer || ""
+        };
+      });
+
+      const normB = Array.from({ length: 5 }, (_, i) => {
+        const it = (Array.isArray(pkg.sectionB) && pkg.sectionB[i]) ? pkg.sectionB[i] : base.sectionB[i];
+        return {
+          no: i + 1,
+          prompt: it.prompt || "",
+          answer: it.answer || ""
+        };
+      });
+
+      const normC = Array.from({ length: 5 }, (_, i) => {
+        const it = (Array.isArray(pkg.sectionC) && pkg.sectionC[i]) ? pkg.sectionC[i] : base.sectionC[i];
+        return {
+          no: i + 1,
+          prompt: it.prompt || "",
+          answer: it.answer || ""
+        };
+      });
+
+      const normReadingGroup = (rawSec, fallbackSec) => {
+        if (rawSec && typeof rawSec === "object" && !Array.isArray(rawSec)) {
+          return {
+            passageText: rawSec.passageText || rawSec.audioScript || "",
+            passageImage: rawSec.passageImage || "",
+            questions: Array.from({ length: 5 }, (_, i) => {
+              const q = (Array.isArray(rawSec.questions) && rawSec.questions[i]) ? rawSec.questions[i] : fallbackSec.questions[i];
+              return normalizeMcItem(q, i);
+            })
+          };
+        }
+        return fallbackSec;
+      };
+
+      return {
+        ...base,
+        ...pkg,
+        sectionA: normA,
+        sectionB: normB,
+        sectionC: normC,
+        sectionD: Array.isArray(pkg.sectionD) && pkg.sectionD.length ? pkg.sectionD : base.sectionD,
+        sectionE: Array.from({ length: 5 }, (_, i) => {
+          const it = (Array.isArray(pkg.sectionE) && pkg.sectionE[i]) ? pkg.sectionE[i] : base.sectionE[i];
+          return normalizeMcItem(it, i);
+        }),
+        sectionF: normReadingGroup(pkg.sectionF, base.sectionF),
+        sectionG: normReadingGroup(pkg.sectionG, base.sectionG),
+        sectionH: normReadingGroup(pkg.sectionH, base.sectionH),
+        sectionI: Array.from({ length: 5 }, (_, i) => {
+          const it = (Array.isArray(pkg.sectionI) && pkg.sectionI[i]) ? pkg.sectionI[i] : base.sectionI[i];
+          return {
+            no: i + 1,
+            prompt: it.prompt || ""
+          };
+        })
+      };
+    }
+
     // ---------------------------------------------------------
-    // PWA SETUP (MANIFEST + PNG APPLE TOUCH ICON + SERVICE WORKER)
+    // PWA SETUP (DATA-URI MANIFEST + 180x180 PNG APPLE TOUCH ICON)
     // ---------------------------------------------------------
     function setupPwaAssets() {
       try {
         const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
+        canvas.width = 180;
+        canvas.height = 180;
         const ctx = canvas.getContext("2d");
 
-        ctx.fillStyle = "#0B0B0D";
-        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "#0a0a0a";
+        ctx.fillRect(0, 0, 180, 180);
 
-        ctx.fillStyle = "#DC2626";
+        ctx.fillStyle = "#dc2626";
         ctx.beginPath();
         if (ctx.roundRect) {
-          ctx.roundRect(36, 36, 440, 440, 88);
+          ctx.roundRect(14, 14, 152, 152, 32);
         } else {
-          ctx.rect(36, 36, 440, 440);
+          ctx.rect(14, 14, 152, 152);
         }
         ctx.fill();
 
         ctx.fillStyle = "#FFFFFF";
-        ctx.font = "900 96px sans-serif";
+        ctx.font = "900 34px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("小テスト", 256, 222);
-        ctx.font = "800 58px sans-serif";
-        ctx.fillText("いろどり", 256, 318);
+        ctx.fillText("小テスト", 90, 76);
+        ctx.font = "800 21px sans-serif";
+        ctx.fillText("いろどり", 90, 114);
 
         const pngUrl = canvas.toDataURL("image/png");
         const iconLink = document.getElementById("apple-touch-icon-link");
@@ -928,67 +1335,56 @@
         if (favLink) favLink.href = pngUrl;
 
         const manifestObj = {
-          name: "小テスト // いろどり試験",
+          name: "小テスト & いろどり試験",
           short_name: "小テスト",
-          start_url: "./",
+          start_url: ".",
           display: "standalone",
-          background_color: "#0B0B0D",
-          theme_color: "#0B0B0D",
+          background_color: "#0a0a0a",
+          theme_color: "#0a0a0a",
           icons: [
-            { src: pngUrl, sizes: "192x192", type: "image/png" },
+            { src: pngUrl, sizes: "180x180", type: "image/png" },
             { src: pngUrl, sizes: "512x512", type: "image/png" }
           ]
         };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestDataUri = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
         const manifestLink = document.getElementById("pwa-manifest-link");
-        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-
-        if ("serviceWorker" in navigator) {
-          const swCode = `
-            const CACHE_NAME = 'irodori-shotest-pwa-v3';
-            self.addEventListener('install', (event) => {
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', (event) => {
-              event.waitUntil(self.clients.claim());
-            });
-            self.addEventListener('fetch', (event) => {
-              if (event.request.method !== 'GET') return;
-              event.respondWith(
-                fetch(event.request)
-                  .then((res) => {
-                    const clone = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-                    return res;
-                  })
-                  .catch(() => caches.match(event.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        }
+        if (manifestLink) manifestLink.href = manifestDataUri;
       } catch (e) {}
     }
 
     // ---------------------------------------------------------
-    // FIREBASE REAL-TIME SYNC
+    // FIREBASE TWO-WAY SYNC & 3-LAYER PERMANENT REKAP INIT
     // ---------------------------------------------------------
     async function initFirebaseAndListeners() {
       setupPwaAssets();
+      requestDurableStorage();
 
-      const cached = localStorage.getItem("irodori_exam_settings_v6");
+      const localDel = readDeletedIdsFromLocal();
+      const idbData = await readAllFromIdb();
+      state.deletedIds = new Set([...localDel, ...(idbData.deletedIds || [])]);
+
+      const localRecords = readAllFromDualLocalStorage();
+      const initialMerged = unionMergePermanentRecords([localRecords, idbData.results], state.deletedIds);
+      await persistPermanentRekapAcrossAllLayers(initialMerged, state.deletedIds);
+
+      const cached = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (cached) {
         try {
-          Object.assign(state, JSON.parse(cached));
+          const parsed = JSON.parse(cached);
+          state.sessionActive = Boolean(parsed.sessionActive);
+          state.examMode = parsed.examMode || "shotest";
+          state.level = parsed.level || "入門";
+          state.packageKey = parsed.packageKey || (state.examMode === "shotest" ? "1" : "1-6");
+          state.customBadgeName = parsed.customBadgeName || (state.examMode === "shotest" ? "小テスト" : "いろどり試験");
+          state.customExamTitle = parsed.customExamTitle || getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
+          state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "shotest" ? 20 : 90);
         } catch (e) {}
       }
       syncAllUiFromState();
 
       try {
         await signInAnonymously(auth);
-        const settingsRef = doc(db, "irodori_exam_config", "global");
+        const settingsRef = getPublicDocRef("config", "session");
 
         onSnapshot(settingsRef, async (snap) => {
           if (snap.exists()) {
@@ -1002,7 +1398,7 @@
             state.customExamTitle = data.customExamTitle || getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
             state.durationMinutes = Number(data.durationMinutes) || (state.examMode === "shotest" ? 20 : 90);
 
-            localStorage.setItem("irodori_exam_settings_v6", JSON.stringify({
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
               sessionActive: state.sessionActive,
               examMode: state.examMode,
               level: state.level,
@@ -1021,26 +1417,39 @@
             await loadPackageData(state.examMode, state.level, state.packageKey);
             await saveSettingsToCloud(false);
           }
-        });
+        }, () => {});
 
-        onSnapshot(collection(db, "irodori_exam_submissions"), (snapshot) => {
-          const list = [];
-          snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-          list.sort((a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0));
-          state.submissions = list;
+        const permColRef = getPermanentRekapCollectionRef();
+        onSnapshot(permColRef, async (snapshot) => {
+          const cloudList = [];
+          snapshot.forEach(d => {
+            const val = d.data();
+            if (val) cloudList.push({ id: d.id, ...val });
+          });
 
-          // If Sensei deleted the submission for the locked student on this device, automatically unlock
-          const lockInfo = getDeviceExamLock();
-          if (lockInfo && lockInfo.studentName && !isStudentNameAlreadySubmittedForCurrentExam(lockInfo.studentName)) {
-            clearDeviceExamLockForTitle(state.examMode, state.level, state.packageKey, state.customExamTitle);
+          const currentLocal = readAllFromDualLocalStorage();
+          const currentIdb = await readAllFromIdb();
+          const combinedDeleted = new Set([
+            ...Array.from(state.deletedIds),
+            ...readDeletedIdsFromLocal(),
+            ...(currentIdb.deletedIds || [])
+          ]);
+
+          const merged = unionMergePermanentRecords([state.submissions, currentLocal, currentIdb.results, cloudList], combinedDeleted);
+          await persistPermanentRekapAcrossAllLayers(merged, combinedDeleted);
+
+          const cloudIds = new Set(cloudList.map(c => c.id));
+          for (const rec of merged) {
+            if (rec && rec.id && !cloudIds.has(rec.id) && !combinedDeleted.has(rec.id)) {
+              try {
+                await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true });
+              } catch (e) {}
+            }
           }
 
-          if (state.isSensei) {
-            renderResultsList();
-          } else {
-            syncAllUiFromState();
-          }
-        });
+          if (state.isSensei) renderResultsList();
+          syncAllUiFromState();
+        }, () => {});
 
         await loadPackageData(state.examMode, state.level, state.packageKey);
       } catch (err) {
@@ -1051,19 +1460,22 @@
 
     async function loadPackageData(mode, level, pkgKey) {
       const docId = getPackageDocId(mode, level, pkgKey);
-      const localKey = `irodori_pkg_${docId}`;
+      const localKey = `tomonari_pkg_${docId}`;
       try {
-        const snap = await getDoc(doc(db, "irodori_exam_packages", docId));
+        const snap = await getDoc(getPublicDocRef("exam_packages", docId));
         if (snap.exists()) {
-          state.currentPackageData = snap.data();
+          const raw = snap.data();
+          state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(raw, level, pkgKey) : raw;
           localStorage.setItem(localKey, JSON.stringify(state.currentPackageData));
         } else {
           const localCached = localStorage.getItem(localKey);
-          state.currentPackageData = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+          const parsed = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+          state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
         }
       } catch (e) {
         const localCached = localStorage.getItem(localKey);
-        state.currentPackageData = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+        const parsed = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+        state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
       }
       if (state.isSensei) renderEditorWorkspace();
     }
@@ -1079,9 +1491,17 @@
         durationMinutes: state.durationMinutes,
         updatedAt: serverTimestamp()
       };
-      localStorage.setItem("irodori_exam_settings_v6", JSON.stringify(payload));
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+        sessionActive: state.sessionActive,
+        examMode: state.examMode,
+        level: state.level,
+        packageKey: state.packageKey,
+        customBadgeName: state.customBadgeName,
+        customExamTitle: state.customExamTitle,
+        durationMinutes: state.durationMinutes
+      }));
       try {
-        await setDoc(doc(db, "irodori_exam_config", "global"), payload, { merge: true });
+        await setDoc(getPublicDocRef("config", "session"), payload, { merge: true });
         if (notify) showToast("Pengaturan tersimpan!");
       } catch (e) {
         if (notify) showToast("Tersimpan lokal.");
@@ -1091,12 +1511,12 @@
     async function saveCurrentPackageToCloud(notify = true) {
       if (!state.currentPackageData) return;
       const docId = getPackageDocId(state.examMode, state.level, state.packageKey);
-      localStorage.setItem(`irodori_pkg_${docId}`, JSON.stringify(state.currentPackageData));
+      localStorage.setItem(`tomonari_pkg_${docId}`, JSON.stringify(state.currentPackageData));
       try {
-        await setDoc(doc(db, "irodori_exam_packages", docId), {
+        await setDoc(getPublicDocRef("exam_packages", docId), {
           ...state.currentPackageData,
           updatedAt: serverTimestamp()
-        });
+        }, { merge: true });
         if (notify) showToast("Soal tersimpan!");
       } catch (e) {
         if (notify) showToast("Soal tersimpan lokal.");
@@ -1112,47 +1532,35 @@
       const badgeEl = document.getElementById("header-mode-badge");
       if (badgeEl) badgeEl.textContent = activeBadge;
 
-      // Sensei-Only Header Controls (Hamburger & Futuristic LED)
-      const sidebarBtn = document.getElementById("btn-sidebar-toggle");
+      // Sensei-Only Visibility for Sidebar Button, Futuristic LED & Header Right Button Label
+      const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
       const ledDot = document.getElementById("firebase-led-dot");
-      if (sidebarBtn) sidebarBtn.classList.toggle("hidden", !state.isSensei);
+      const headerRightBtn = document.getElementById("btn-sensei-header");
+      if (sidebarToggleBtn) sidebarToggleBtn.classList.toggle("hidden", !state.isSensei);
       if (ledDot) ledDot.classList.toggle("hidden", !state.isSensei);
+      if (headerRightBtn) {
+        headerRightBtn.textContent = state.isSensei ? "KELUAR" : "SENSEI";
+        headerRightBtn.className = state.isSensei
+          ? "px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider transition shrink-0"
+          : "px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-obsidian text-xs font-black uppercase tracking-wider transition shrink-0";
+      }
 
       const waitTheme = document.getElementById("waiting-exam-theme");
       const startTheme = document.getElementById("start-exam-theme");
       if (waitTheme) waitTheme.textContent = state.customExamTitle;
       if (startTheme) startTheme.textContent = state.customExamTitle;
 
-      // Student Screen Visibility & Device Lock Check
+      const lockNotice = document.getElementById("device-locked-notice");
+      if (lockNotice) {
+        lockNotice.classList.toggle("hidden", !isCurrentPackageLockedForStudent());
+      }
+
       const submittedCard = document.getElementById("student-submitted-card");
       if (!state.isExamActive && submittedCard && submittedCard.classList.contains("hidden")) {
         document.getElementById("student-waiting-card").classList.toggle("hidden", state.sessionActive);
         document.getElementById("student-start-card").classList.toggle("hidden", !state.sessionActive);
-
-        const lockInfo = getDeviceExamLock();
-        const loginForm = document.getElementById("student-login-form");
-        const lockedNotice = document.getElementById("student-locked-notice");
-        if (lockInfo && lockInfo.locked) {
-          if (loginForm) loginForm.classList.add("hidden");
-          if (lockedNotice) {
-            lockedNotice.classList.remove("hidden");
-            const titleEl = document.getElementById("student-locked-title");
-            const descEl = document.getElementById("student-locked-desc");
-            if (lockInfo.reason === "CHEAT_LIMIT") {
-              if (titleEl) titleEl.textContent = "Ujian Terkunci (Batas Keluar Tab)";
-              if (descEl) descEl.textContent = `Sesi ujian atas nama ${escapeHtml(lockInfo.studentName || "Siswa")} telah dikunci karena keluar tab lebih dari 3 kali. Jawaban yang sudah dikerjakan telah otomatis dikirim ke Sensei.`;
-            } else {
-              if (titleEl) titleEl.textContent = "Ujian Sudah Selesai";
-              if (descEl) descEl.textContent = `Anda (${escapeHtml(lockInfo.studentName || "Siswa")}) sudah mengumpulkan jawaban untuk ujian ini dan tidak dapat mengerjakan ulang.`;
-            }
-          }
-        } else {
-          if (loginForm) loginForm.classList.remove("hidden");
-          if (lockedNotice) lockedNotice.classList.add("hidden");
-        }
       }
 
-      // Capsule Switch Sync
       const sideCap = document.getElementById("sidebar-capsule-toggle");
       const ctrlCap = document.getElementById("control-capsule-toggle");
       const ctrlText = document.getElementById("control-session-text");
@@ -1168,7 +1576,20 @@
           : "text-xs font-black uppercase text-neutral-500";
       }
 
-      // Mode Cards
+      // Sidebar & Control Mode Cards
+      const sideSho = document.getElementById("sidebar-mode-shotest");
+      const sideIro = document.getElementById("sidebar-mode-irodori");
+      if (sideSho) {
+        sideSho.className = state.examMode === "shotest"
+          ? "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-crimson-600 text-white border border-crimson-500 transition"
+          : "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-700 transition";
+      }
+      if (sideIro) {
+        sideIro.className = state.examMode === "irodori"
+          ? "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-crimson-600 text-white border border-crimson-500 transition"
+          : "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-700 transition";
+      }
+
       const btnSho = document.getElementById("btn-mode-shotest");
       const btnIro = document.getElementById("btn-mode-irodori");
       if (btnSho) {
@@ -1182,7 +1603,6 @@
           : "p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600";
       }
 
-      // Level Buttons
       LEVELS.forEach(lvl => {
         const b = document.getElementById(`btn-lvl-${lvl}`);
         if (!b) return;
@@ -1191,7 +1611,6 @@
           : "lvl-btn jp-font py-2.5 px-3 rounded-xl border-2 border-gray-200 bg-white text-obsidian text-sm font-black hover:border-crimson-600 transition";
       });
 
-      // Package Dropdown (Clean Japanese Labels Only)
       const pkgSelect = document.getElementById("package-select");
       if (pkgSelect) {
         if (state.examMode === "shotest") {
@@ -1229,7 +1648,7 @@
     }
 
     // ---------------------------------------------------------
-    // SENSEI CONTROLS & NAVIGATION
+    // SENSEI CONTROLS, PIN MANAGEMENT & NAVIGATION
     // ---------------------------------------------------------
     function handleSidebarButtonClick() {
       if (!state.isSensei) return;
@@ -1244,9 +1663,9 @@
       document.body.classList.toggle("sidebar-open", shouldOpen);
     }
 
-    function openSenseiAuthModal() {
+    function handleHeaderRightAction() {
       if (state.isSensei) {
-        toggleSenseiSidebar(true);
+        exitSenseiMode();
         return;
       }
       const inp = document.getElementById("sensei-pin-input");
@@ -1262,24 +1681,61 @@
     function verifySenseiPin(e) {
       e.preventDefault();
       const pinVal = (document.getElementById("sensei-pin-input").value || "").trim();
-      if (pinVal === SENSEI_PIN) {
+      const validPin = localStorage.getItem(PIN_STORAGE_KEY) || state.senseiPin || DEFAULT_SENSEI_PIN;
+      if (pinVal === validPin) {
         state.isSensei = true;
         closeSenseiAuthModal();
+        document.getElementById("sidebar-toggle-btn").classList.remove("hidden");
+        document.getElementById("firebase-led-dot").classList.remove("hidden");
         document.getElementById("sensei-sidebar").classList.remove("hidden");
         document.getElementById("student-view").classList.add("hidden");
         document.getElementById("sensei-view").classList.remove("hidden");
-        syncAllUiFromState();
         toggleSenseiSidebar(true);
         navigateSenseiTab("control");
+        syncAllUiFromState();
         showToast("Mode Sensei aktif");
       } else {
         showToast("PIN salah!", true);
       }
     }
 
+    function openChangePinModal() {
+      const a = document.getElementById("new-sensei-pin-input");
+      const b = document.getElementById("confirm-sensei-pin-input");
+      if (a) a.value = "";
+      if (b) b.value = "";
+      document.getElementById("change-pin-modal").classList.remove("hidden");
+    }
+
+    function closeChangePinModal() {
+      document.getElementById("change-pin-modal").classList.add("hidden");
+    }
+
+    function saveNewSenseiPin(e) {
+      e.preventDefault();
+      const newPin = (document.getElementById("new-sensei-pin-input").value || "").trim();
+      const confirmPin = (document.getElementById("confirm-sensei-pin-input").value || "").trim();
+      if (newPin.length < 4) {
+        showToast("PIN minimal 4 karakter!", true);
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast("Konfirmasi PIN tidak cocok!", true);
+        return;
+      }
+      state.senseiPin = newPin;
+      try {
+        localStorage.setItem(PIN_STORAGE_KEY, newPin);
+      } catch (err) {}
+      closeChangePinModal();
+      showToast("PIN Sensei berhasil diperbarui!");
+    }
+
     function exitSenseiMode() {
       toggleSenseiSidebar(false);
       state.isSensei = false;
+      document.getElementById("sidebar-toggle-btn").classList.add("hidden");
+      document.getElementById("firebase-led-dot").classList.add("hidden");
       document.getElementById("sensei-sidebar").classList.add("hidden");
       document.getElementById("sensei-view").classList.add("hidden");
       document.getElementById("student-view").classList.remove("hidden");
@@ -1287,7 +1743,7 @@
     }
 
     function navigateSenseiTab(tabName) {
-      ["control", "editor", "results"].forEach(t => {
+      ["control", "results"].forEach(t => {
         const panel = document.getElementById(`sensei-panel-${t}`);
         if (panel) panel.classList.toggle("hidden", t !== tabName);
         const btn = document.getElementById(`nav-tab-${t}`);
@@ -1297,8 +1753,11 @@
             : "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-neutral-300 hover:bg-neutral-900 hover:text-white transition";
         }
       });
-      if (tabName === "editor") renderEditorWorkspace();
-      if (tabName === "results") renderResultsList();
+      if (tabName === "control") renderEditorWorkspace();
+      if (tabName === "results") {
+        populateRekapPackageFilter();
+        renderResultsList();
+      }
       if (window.innerWidth < 1024) toggleSenseiSidebar(false);
     }
 
@@ -1343,7 +1802,7 @@
     }
 
     // ---------------------------------------------------------
-    // EDITOR WORKSPACE (MODE 1: 小テスト & MODE 2: いろどり試験)
+    // EDITOR WORKSPACE (MODE A: 小テスト & MODE B: いろどり試験 A-I)
     // ---------------------------------------------------------
     function selectEditorSection(sec) {
       state.activeEditorSection = sec;
@@ -1424,12 +1883,106 @@
       });
     }
 
+    function toggleOptionDArray(secKey, idx, enable) {
+      const item = state.currentPackageData[secKey][idx];
+      if (!item) return;
+      item.hasOptD = Boolean(enable);
+      if (!enable) {
+        item.optD = "";
+        if (item.correctOpt === "d") item.correctOpt = "a";
+      }
+      renderEditorWorkspace();
+    }
+
+    function toggleOptionDNested(secKey, idx, enable) {
+      const item = state.currentPackageData[secKey].questions[idx];
+      if (!item) return;
+      item.hasOptD = Boolean(enable);
+      if (!enable) {
+        item.optD = "";
+        if (item.correctOpt === "d") item.correctOpt = "a";
+      }
+      renderEditorWorkspace();
+    }
+
+    function renderOptionInputsEditor(item, onUpdateExpr, onToggleDExpr) {
+      const hasD = Boolean(item.hasOptD);
+      return `
+        <div class="space-y-2">
+          <div class="grid grid-cols-1 ${hasD ? "sm:grid-cols-4" : "sm:grid-cols-3"} gap-2">
+            <input type="text" value="${escapeHtml(item.optA || "")}" oninput="${onUpdateExpr}('optA', this.value)" placeholder="Pilihan a" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
+            <input type="text" value="${escapeHtml(item.optB || "")}" oninput="${onUpdateExpr}('optB', this.value)" placeholder="Pilihan b" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
+            <input type="text" value="${escapeHtml(item.optC || "")}" oninput="${onUpdateExpr}('optC', this.value)" placeholder="Pilihan c" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
+            ${hasD ? `<input type="text" value="${escapeHtml(item.optD || "")}" oninput="${onUpdateExpr}('optD', this.value)" placeholder="Pilihan d" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">` : ""}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2">
+              ${!hasD
+                ? `<button type="button" onclick="${onToggleDExpr}(true)" class="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-obsidian text-[11px] font-extrabold transition">+ Tambah Pilihan D</button>`
+                : `<button type="button" onclick="${onToggleDExpr}(false)" class="px-3 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-extrabold transition">Hapus D</button>`
+              }
+            </div>
+            <select onchange="${onUpdateExpr}('correctOpt', this.value)" class="px-3 py-1.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
+              <option value="a" ${item.correctOpt === "a" ? "selected" : ""}>Kunci: a</option>
+              <option value="b" ${item.correctOpt === "b" ? "selected" : ""}>Kunci: b</option>
+              <option value="c" ${item.correctOpt === "c" ? "selected" : ""}>Kunci: c</option>
+              ${hasD ? `<option value="d" ${item.correctOpt === "d" ? "selected" : ""}>Kunci: d</option>` : ""}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReadingGroupEditor(secKey, secTitle, secObj) {
+      return `
+        <div class="bg-white rounded-2xl border-2 border-obsidian p-5 shadow-sm space-y-3">
+          <div class="text-xs font-black text-crimson-600">${secTitle} — Teks / Gambar Bacaan</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <input id="file-input-${secKey}-passageImage" type="file" accept="image/*" onchange="handleNestedSectionImageUpload('${secKey}', 'passageImage', event)"
+                class="block w-full text-xs text-neutral-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-obsidian file:text-white cursor-pointer">
+              <input type="text" value="${escapeHtml(secObj.passageImage || "")}" oninput="updateNestedSectionMeta('${secKey}', 'passageImage', this.value)" placeholder="URL gambar bacaan (opsional)..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs">
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 bg-slate-50 border border-dashed border-gray-300 rounded-xl min-h-[88px] p-2.5">
+              ${secObj.passageImage ? `
+                <img src="${escapeHtml(secObj.passageImage)}" alt="Bacaan" class="max-h-28 rounded-lg object-contain">
+                <div class="flex flex-col gap-1.5 shrink-0">
+                  <button type="button" onclick="removeNestedSectionImage('${secKey}', 'passageImage')"
+                    class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm transition">
+                    Hapus Gambar
+                  </button>
+                  <button type="button" onclick="document.getElementById('file-input-${secKey}-passageImage').click()"
+                    class="bg-neutral-200 hover:bg-neutral-300 text-obsidian font-bold text-xs px-3 py-1.5 rounded-full transition">
+                    Ganti Gambar
+                  </button>
+                </div>
+              ` : `<span class="text-xs text-neutral-400">Preview Gambar Bacaan</span>`}
+            </div>
+          </div>
+          <textarea rows="4" oninput="updateNestedSectionMeta('${secKey}', 'passageText', this.value)" placeholder="Teks bacaan Jepang..." class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm">${escapeHtml(secObj.passageText || "")}</textarea>
+        </div>
+        <div class="space-y-3">
+          ${secObj.questions.map((q, idx) => `
+            <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
+              <div class="text-xs font-black text-obsidian">${secKey.replace("section", "")}.${q.no} (2点)</div>
+              <input type="text" value="${escapeHtml(q.prompt || "")}" oninput="updateNestedSectionQuestion('${secKey}', ${idx}, 'prompt', this.value)" placeholder="Pertanyaan bacaan..." class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+              ${renderOptionInputsEditor(
+                q,
+                `(f, v) => updateNestedSectionQuestion('${secKey}', ${idx}, f, v)`,
+                `(en) => toggleOptionDNested('${secKey}', ${idx}, en)`
+              )}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
     function renderEditorWorkspace() {
       const container = document.getElementById("editor-workspace");
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 1: 小テスト (20 Translation Questions Grouped Clearly)
+      // MODE A: 小テスト (20 Translation Questions)
       if (state.examMode === "shotest") {
         const groups = [
           { title: "1. KOTOBA — Terjemahan Kosakata (No. 1–10 • 5 Poin/Soal)", start: 0, end: 10 },
@@ -1479,88 +2032,134 @@
         return;
       }
 
-      // MODE 2: いろどり試験 (Parts A - I)
+      // MODE B: いろどり試験 (Parts A - I, Total 100 Poin)
       const sec = state.activeEditorSection;
 
+      // Bagian A: No. 1-5 Gambar + PG (A-C, opsional D), No. 6-10 Gambar + Isian Teks Bahasa Jepang
       if (sec === "A") {
         container.innerHTML = pkg.sectionA.map((item, idx) => {
           const isMc = idx < 5;
           return `
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-lg bg-crimson-600 text-white text-xs font-black">A.${item.no} • ${isMc ? "Pilihan Ganda" : "Essay Gambar"}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-crimson-600 text-white text-xs font-black">
+                  A.${item.no} • ${isMc ? "Gambar + Pilihan Ganda" : "Gambar + Isian Teks Jepang"}
+                </span>
                 <span class="text-xs font-bold text-neutral-400">1点</span>
               </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                 <div class="space-y-2">
-                  <input type="file" accept="image/*" onchange="handleSectionAImageUpload(${idx}, event)"
-                    class="block w-full text-xs text-neutral-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-obsidian file:text-white">
-                  <input type="text" value="${escapeHtml(item.image)}" oninput="updateSectionAField(${idx}, 'image', this.value)" placeholder="URL gambar..."
+                  <input id="file-input-sectionA-${idx}" type="file" accept="image/*" onchange="handleSectionImageUpload('sectionA', ${idx}, event)"
+                    class="block w-full text-xs text-neutral-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-obsidian file:text-white cursor-pointer">
+                  <input type="text" value="${escapeHtml(item.image || "")}" oninput="updateArrayField('sectionA', ${idx}, 'image', this.value)" placeholder="URL gambar / ilustrasi (opsional)..."
                     class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs">
                 </div>
-                <div class="flex items-center justify-center bg-slate-50 border border-dashed border-gray-300 rounded-xl min-h-[88px] p-2">
-                  ${item.image ? `<img src="${escapeHtml(item.image)}" alt="Preview" class="max-h-24 rounded-lg object-contain">` : `<span class="text-xs text-neutral-400">Gambar</span>`}
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 bg-slate-50 border border-dashed border-gray-300 rounded-xl min-h-[84px] p-2.5">
+                  ${item.image ? `
+                    <img src="${escapeHtml(item.image)}" alt="Preview" class="max-h-24 rounded-lg object-contain">
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                      <button type="button" onclick="removeSectionImage('sectionA', ${idx})"
+                        class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm transition">
+                        Hapus Gambar
+                      </button>
+                      <button type="button" onclick="document.getElementById('file-input-sectionA-${idx}').click()"
+                        class="bg-neutral-200 hover:bg-neutral-300 text-obsidian font-bold text-xs px-3 py-1.5 rounded-full transition">
+                        Ganti Gambar
+                      </button>
+                    </div>
+                  ` : `<span class="text-xs text-neutral-400">Preview Gambar</span>`}
                 </div>
               </div>
-              <input type="text" value="${escapeHtml(item.prompt)}" oninput="updateSectionAField(${idx}, 'prompt', this.value)" placeholder="Pertanyaan / Keterangan (opsional)"
-                class="jp-font w-full px-3 py-2 rounded-xl border border-gray-300 text-sm font-bold">
-              ${isMc ? `
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input type="text" value="${escapeHtml(item.optA)}" oninput="updateSectionAField(${idx}, 'optA', this.value)" placeholder="a" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-                  <input type="text" value="${escapeHtml(item.optB)}" oninput="updateSectionAField(${idx}, 'optB', this.value)" placeholder="b" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-                  <input type="text" value="${escapeHtml(item.optC)}" oninput="updateSectionAField(${idx}, 'optC', this.value)" placeholder="c" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-                  <select onchange="updateSectionAField(${idx}, 'correctOpt', this.value)" class="px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
-                    <option value="a" ${item.correctOpt === "a" ? "selected" : ""}>Kunci: a</option>
-                    <option value="b" ${item.correctOpt === "b" ? "selected" : ""}>Kunci: b</option>
-                    <option value="c" ${item.correctOpt === "c" ? "selected" : ""}>Kunci: c</option>
-                  </select>
-                </div>
-              ` : `
-                <input type="text" value="${escapeHtml(item.answer)}" oninput="updateSectionAField(${idx}, 'answer', this.value)" placeholder="Kunci (hiragana|kanji)"
-                  class="jp-font w-full px-3 py-2 rounded-xl border-2 border-emerald-500/60 text-sm font-bold">
-              `}
+
+              <input type="text" value="${escapeHtml(item.prompt || "")}" oninput="updateArrayField('sectionA', ${idx}, 'prompt', this.value)"
+                placeholder="${isMc ? "Keterangan / pertanyaan tambahan (opsional)..." : "Keterangan tambahan gambar (opsional)..."}"
+                class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+
+              ${isMc
+                ? renderOptionInputsEditor(
+                    item,
+                    `(f, v) => updateArrayField('sectionA', ${idx}, f, v)`,
+                    `(en) => toggleOptionDArray('sectionA', ${idx}, en)`
+                  )
+                : `
+                  <div>
+                    <label class="block text-[11px] font-extrabold text-emerald-700 mb-1">Kunci Jawaban Bahasa Jepang (hiragana|kanji)</label>
+                    <input type="text" value="${escapeHtml(item.answer || "")}" oninput="updateArrayField('sectionA', ${idx}, 'answer', this.value)"
+                      placeholder="Contoh: りんご|林檎"
+                      class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 text-sm font-bold">
+                  </div>
+                `
+              }
             </div>
           `;
         }).join("");
         return;
       }
 
+      // Bagian B: 5 soal x 2 poin = 10 poin (Artikanlah kosakata berikut ini - Indonesia -> Jepang, TANPA gambar)
       if (sec === "B") {
-        container.innerHTML = pkg.sectionB.map((item, idx) => `
-          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <div class="text-xs font-black text-obsidian">B.${item.no} (2点)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" value="${escapeHtml(item.prompt)}" oninput="updateArrayField('sectionB', ${idx}, 'prompt', this.value)" placeholder="Kosakata Indonesia" class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-              <input type="text" value="${escapeHtml(item.answer)}" oninput="updateArrayField('sectionB', ${idx}, 'answer', this.value)" placeholder="Kunci Jepang (hiragana|kanji)" class="jp-font px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-            </div>
+        container.innerHTML = `
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
+            Bagian B (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Artikanlah kosakata berikut ini."</span> (Isian mandiri Indonesia → Jepang)
           </div>
-        `).join("");
+          <div class="space-y-3">
+            ${pkg.sectionB.map((item, idx) => `
+              <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-crimson-600">B.${item.no}</span>
+                  <span class="text-xs font-bold text-neutral-400">2点</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="text" value="${escapeHtml(item.prompt || "")}" oninput="updateArrayField('sectionB', ${idx}, 'prompt', this.value)"
+                    placeholder="Kosakata Bahasa Indonesia..." class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+                  <input type="text" value="${escapeHtml(item.answer || "")}" oninput="updateArrayField('sectionB', ${idx}, 'answer', this.value)"
+                    placeholder="Kunci Jepang (hiragana|kanji)" class="jp-font px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 text-sm font-bold">
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
         return;
       }
 
+      // Bagian C: 5 soal x 2 poin = 10 poin (Tulislah cara baca Kanji berikut ini - Kanji -> Hiragana, TANPA gambar)
       if (sec === "C") {
-        container.innerHTML = pkg.sectionC.map((item, idx) => `
-          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <div class="text-xs font-black text-obsidian">C.${item.no} (2点)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" value="${escapeHtml(item.kanji)}" oninput="updateArrayField('sectionC', ${idx}, 'kanji', this.value)" placeholder="Kanji" class="jp-font px-3.5 py-2.5 rounded-xl border border-gray-300 text-base font-black">
-              <input type="text" value="${escapeHtml(item.reading)}" oninput="updateArrayField('sectionC', ${idx}, 'reading', this.value)" placeholder="Hiragana" class="jp-font px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-            </div>
+        container.innerHTML = `
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
+            Bagian C (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Tulislah cara baca Kanji berikut ini."</span> (Isian mandiri Kanji → Hiragana)
           </div>
-        `).join("");
+          <div class="space-y-3">
+            ${pkg.sectionC.map((item, idx) => `
+              <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-crimson-600">C.${item.no}</span>
+                  <span class="text-xs font-bold text-neutral-400">2点</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="text" value="${escapeHtml(item.prompt || "")}" oninput="updateArrayField('sectionC', ${idx}, 'prompt', this.value)"
+                    placeholder="Soal Kanji (Contoh: 上手)" class="jp-font px-3.5 py-2.5 rounded-xl border border-gray-300 text-base font-black">
+                  <input type="text" value="${escapeHtml(item.answer || "")}" oninput="updateArrayField('sectionC', ${idx}, 'answer', this.value)"
+                    placeholder="Kunci Hiragana (Contoh: じょうず)" class="jp-font px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 text-sm font-bold">
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
         return;
       }
 
+      // Bagian D: Tata Bahasa & Partikel (5 soal x 2 poin = 10 poin total)
       if (sec === "D") {
         const totalSlots = pkg.sectionD.reduce((acc, r) => acc + countParticleSlotsInSentence(r.sentence), 0);
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-obsidian">
-              Gunakan <span class="jp-font font-black bg-white px-1.5 py-0.5 rounded border">（　）</span> untuk setiap slot partikel (total 10 slot × 1点).
+              Gunakan <span class="jp-font font-black bg-white px-1.5 py-0.5 rounded border">（　）</span> untuk setiap slot partikel (total bobot Bagian D = 10点).
             </div>
             <div class="flex items-center gap-2">
-              <span id="part-d-total-badge" class="px-3 py-1 rounded-xl text-xs font-black ${totalSlots === 10 ? "bg-emerald-600 text-white" : "bg-obsidian text-white"}">
-                Slot: ${totalSlots} / 10
+              <span id="part-d-total-badge" class="px-3 py-1 rounded-xl text-xs font-black bg-obsidian text-white">
+                Slot Terpasang: ${totalSlots}
               </span>
               <button type="button" onclick="addParticleSentenceRow()" class="px-3 py-1.5 rounded-xl bg-crimson-600 text-white text-xs font-extrabold">+ Kalimat</button>
             </div>
@@ -1588,91 +2187,46 @@
         return;
       }
 
+      // Bagian E: Percakapan / Ungkapan (5 soal x 2 poin = 10 poin, PG A-C + opsional D)
       if (sec === "E") {
         container.innerHTML = pkg.sectionE.map((item, idx) => `
           <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <div class="text-xs font-black text-obsidian">E.${item.no} Kata Tanya (2点)</div>
-            <textarea rows="2" oninput="updateArrayField('sectionE', ${idx}, 'prompt', this.value)" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">${escapeHtml(item.prompt)}</textarea>
-            <input type="text" value="${escapeHtml(item.answer)}" oninput="updateArrayField('sectionE', ${idx}, 'answer', this.value)" placeholder="Kunci kata tanya (hiragana|kanji)" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-crimson-600 text-white text-xs font-black">E.${item.no} • Percakapan / Ungkapan</span>
+              <span class="text-xs font-bold text-neutral-400">2点</span>
+            </div>
+            <textarea rows="2" oninput="updateArrayField('sectionE', ${idx}, 'prompt', this.value)" placeholder="Dialog / kalimat soal..."
+              class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">${escapeHtml(item.prompt || "")}</textarea>
+            ${renderOptionInputsEditor(
+              item,
+              `(f, v) => updateArrayField('sectionE', ${idx}, f, v)`,
+              `(en) => toggleOptionDArray('sectionE', ${idx}, en)`
+            )}
           </div>
         `).join("");
         return;
       }
 
+      // Bagian F, G, H: Pemahaman Bacaan 1, 2, 3 (masing-masing 5 soal x 2 poin = 10 poin)
       if (sec === "F") {
-        container.innerHTML = pkg.sectionF.map((item, idx) => `
-          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <div class="text-xs font-black text-obsidian">F.${item.no} 会話表現 (2点)</div>
-            <textarea rows="2" oninput="updateArrayField('sectionF', ${idx}, 'prompt', this.value)" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">${escapeHtml(item.prompt)}</textarea>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <input type="text" value="${escapeHtml(item.optA)}" oninput="updateArrayField('sectionF', ${idx}, 'optA', this.value)" placeholder="a" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-              <input type="text" value="${escapeHtml(item.optB)}" oninput="updateArrayField('sectionF', ${idx}, 'optB', this.value)" placeholder="b" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-              <input type="text" value="${escapeHtml(item.optC)}" oninput="updateArrayField('sectionF', ${idx}, 'optC', this.value)" placeholder="c" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-              <select onchange="updateArrayField('sectionF', ${idx}, 'correctOpt', this.value)" class="px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
-                <option value="a" ${item.correctOpt === "a" ? "selected" : ""}>Kunci: a</option>
-                <option value="b" ${item.correctOpt === "b" ? "selected" : ""}>Kunci: b</option>
-                <option value="c" ${item.correctOpt === "c" ? "selected" : ""}>Kunci: c</option>
-              </select>
-            </div>
-          </div>
-        `).join("");
+        container.innerHTML = renderReadingGroupEditor("sectionF", "Bagian F • Pemahaman Bacaan 1 (10点)", pkg.sectionF);
         return;
       }
-
       if (sec === "G") {
-        container.innerHTML = pkg.sectionG.map((item, idx) => `
-          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <div class="text-xs font-black text-obsidian">G.${item.no} Kaiwa Isian (2点)</div>
-            <textarea rows="2" oninput="updateArrayField('sectionG', ${idx}, 'prompt', this.value)" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">${escapeHtml(item.prompt)}</textarea>
-            <input type="text" value="${escapeHtml(item.answer)}" oninput="updateArrayField('sectionG', ${idx}, 'answer', this.value)" placeholder="Kunci ungkapan (pisahkan dengan |)" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-          </div>
-        `).join("");
+        container.innerHTML = renderReadingGroupEditor("sectionG", "Bagian G • Pemahaman Bacaan 2 (10点)", pkg.sectionG);
         return;
       }
-
       if (sec === "H") {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border-2 border-obsidian p-5 shadow-sm space-y-3">
-            <div class="text-xs font-black text-crimson-600">Bacaan Dokkai (Bagian H)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-2">
-                <input type="file" accept="image/*" onchange="handleSectionHImageUpload(event)"
-                  class="block w-full text-xs text-neutral-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-obsidian file:text-white">
-                <input type="text" value="${escapeHtml(pkg.sectionH.passageImage)}" oninput="updateSectionHMeta('passageImage', this.value)" placeholder="URL gambar bacaan..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs">
-              </div>
-              <div class="flex items-center justify-center bg-slate-50 border border-dashed border-gray-300 rounded-xl min-h-[88px] p-2">
-                ${pkg.sectionH.passageImage ? `<img src="${escapeHtml(pkg.sectionH.passageImage)}" alt="Bacaan" class="max-h-28 rounded-lg object-contain">` : `<span class="text-xs text-neutral-400">Gambar Bacaan</span>`}
-              </div>
-            </div>
-            <textarea rows="4" oninput="updateSectionHMeta('passageText', this.value)" placeholder="Teks bacaan Jepang..." class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm">${escapeHtml(pkg.sectionH.passageText)}</textarea>
-          </div>
-          <div class="space-y-3">
-            ${pkg.sectionH.questions.map((q, idx) => `
-              <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-                <div class="text-xs font-black text-obsidian">H.${q.no} (2点)</div>
-                <input type="text" value="${escapeHtml(q.prompt)}" oninput="updateSectionHQuestion(${idx}, 'prompt', this.value)" placeholder="Pertanyaan" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input type="text" value="${escapeHtml(q.optA)}" oninput="updateSectionHQuestion(${idx}, 'optA', this.value)" placeholder="a" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-                  <input type="text" value="${escapeHtml(q.optB)}" oninput="updateSectionHQuestion(${idx}, 'optB', this.value)" placeholder="b" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-                  <input type="text" value="${escapeHtml(q.optC)}" oninput="updateSectionHQuestion(${idx}, 'optC', this.value)" placeholder="c" class="jp-font px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
-                  <select onchange="updateSectionHQuestion(${idx}, 'correctOpt', this.value)" class="px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
-                    <option value="a" ${q.correctOpt === "a" ? "selected" : ""}>Kunci: a</option>
-                    <option value="b" ${q.correctOpt === "b" ? "selected" : ""}>Kunci: b</option>
-                    <option value="c" ${q.correctOpt === "c" ? "selected" : ""}>Kunci: c</option>
-                  </select>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        `;
+        container.innerHTML = renderReadingGroupEditor("sectionH", "Bagian H • Pemahaman Bacaan 3 (10点)", pkg.sectionH);
         return;
       }
 
+      // Bagian I: Menulis / Essay (5 soal x 4 poin = 20 poin)
       if (sec === "I") {
         container.innerHTML = pkg.sectionI.map((item, idx) => `
           <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-2">
-            <div class="text-xs font-black text-crimson-600">I.${item.no} Essay (4点)</div>
-            <textarea rows="2" oninput="updateArrayField('sectionI', ${idx}, 'prompt', this.value)" class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">${escapeHtml(item.prompt)}</textarea>
+            <div class="text-xs font-black text-crimson-600">I.${item.no} Menulis / Essay (4点 • Koreksi Sensei 0–4)</div>
+            <textarea rows="2" oninput="updateArrayField('sectionI', ${idx}, 'prompt', this.value)" placeholder="Pertanyaan menulis / essay bahasa Jepang..." class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">${escapeHtml(item.prompt || "")}</textarea>
           </div>
         `).join("");
       }
@@ -1696,7 +2250,6 @@
       return html;
     }
 
-    // Focus-Safe Particle Sentence Handler (Never re-renders active sentence input)
     function handlePartDSentenceInput(rIdx, val) {
       const pkg = state.currentPackageData;
       const row = pkg.sectionD[rIdx];
@@ -1717,8 +2270,7 @@
         const totalSlots = pkg.sectionD.reduce((acc, r) => acc + countParticleSlotsInSentence(r.sentence), 0);
         const totalBadge = document.getElementById("part-d-total-badge");
         if (totalBadge) {
-          totalBadge.textContent = `Slot: ${totalSlots} / 10`;
-          totalBadge.className = `px-3 py-1 rounded-xl text-xs font-black ${totalSlots === 10 ? "bg-emerald-600 text-white" : "bg-obsidian text-white"}`;
+          totalBadge.textContent = `Slot Terpasang: ${totalSlots}`;
         }
       }
     }
@@ -1743,42 +2295,58 @@
       state.currentPackageData.questions[idx][field] = val;
     }
 
-    function updateSectionAField(idx, field, val) {
-      state.currentPackageData.sectionA[idx][field] = val;
-    }
-
     function updateArrayField(secKey, idx, field, val) {
       state.currentPackageData[secKey][idx][field] = val;
     }
 
-    function updateSectionHMeta(field, val) {
-      state.currentPackageData.sectionH[field] = val;
+    function updateNestedSectionMeta(secKey, field, val) {
+      state.currentPackageData[secKey][field] = val;
     }
 
-    function updateSectionHQuestion(idx, field, val) {
-      state.currentPackageData.sectionH.questions[idx][field] = val;
+    function updateNestedSectionQuestion(secKey, idx, field, val) {
+      state.currentPackageData[secKey].questions[idx][field] = val;
     }
 
-    async function handleSectionAImageUpload(idx, e) {
+    async function handleSectionImageUpload(secKey, idx, e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        state.currentPackageData.sectionA[idx].image = await compressUploadedImage(file, 720, 0.72);
+        state.currentPackageData[secKey][idx].image = await compressUploadedImage(file, 720, 0.72);
         renderEditorWorkspace();
       } catch (err) {}
     }
 
-    async function handleSectionHImageUpload(e) {
+    function removeSectionImage(secKey, idx) {
+      if (!state.currentPackageData || !state.currentPackageData[secKey] || !state.currentPackageData[secKey][idx]) return;
+      state.currentPackageData[secKey][idx].image = "";
+      const fileInp = document.getElementById(`file-input-${secKey}-${idx}`);
+      if (fileInp) fileInp.value = "";
+      renderEditorWorkspace();
+      saveCurrentPackageToCloud(false);
+      showToast("Gambar dihapus");
+    }
+
+    async function handleNestedSectionImageUpload(secKey, field, e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        state.currentPackageData.sectionH.passageImage = await compressUploadedImage(file, 960, 0.75);
+        state.currentPackageData[secKey][field] = await compressUploadedImage(file, 960, 0.75);
         renderEditorWorkspace();
       } catch (err) {}
+    }
+
+    function removeNestedSectionImage(secKey, field) {
+      if (!state.currentPackageData || !state.currentPackageData[secKey]) return;
+      state.currentPackageData[secKey][field] = "";
+      const fileInp = document.getElementById(`file-input-${secKey}-${field}`);
+      if (fileInp) fileInp.value = "";
+      renderEditorWorkspace();
+      saveCurrentPackageToCloud(false);
+      showToast("Gambar dihapus");
     }
 
     // ---------------------------------------------------------
-    // STUDENT EXAM EXECUTION & ANTI-CHEAT MONITOR (MAX 3 EXITS)
+    // STUDENT EXAM EXECUTION & ANTI-CHEAT MONITOR (MAX 3)
     // ---------------------------------------------------------
     function startStudentExam(e) {
       e.preventDefault();
@@ -1786,23 +2354,13 @@
         showToast("Sesi belum dibuka.", true);
         return;
       }
-
-      const existingLock = getDeviceExamLock();
-      if (existingLock && existingLock.locked) {
-        syncAllUiFromState();
-        showToast("Akses ujian pada perangkat ini sudah terkunci.", true);
-        return;
-      }
-
       const name = document.getElementById("student-name-input").value.trim();
       const cls = document.getElementById("student-class-input").value.trim();
       if (!name || !cls) return;
 
-      if (isStudentNameAlreadySubmittedForCurrentExam(name)) {
-        state.studentName = name;
-        setDeviceExamLock("ALREADY_SUBMITTED");
-        syncAllUiFromState();
-        showToast("Nama ini sudah mengumpulkan jawaban untuk ujian ini.", true);
+      if (isCurrentPackageLockedForStudent(name)) {
+        document.getElementById("device-locked-notice").classList.remove("hidden");
+        showToast("Akses ujian terkunci! Hubungi Sensei.", true);
         return;
       }
 
@@ -1814,12 +2372,11 @@
       } catch (err) {}
 
       state.isExamActive = true;
-      state.isSubmittingNow = false;
+      state.isSubmitting = false;
       state.studentName = name;
       state.studentClass = cls;
       state.studentAnswers = {};
       state.violations = 0;
-      state.lastViolationTimestamp = 0;
       state.timerSeconds = (Number(state.durationMinutes) || (state.examMode === "shotest" ? 20 : 90)) * 60;
 
       document.getElementById("student-start-card").classList.add("hidden");
@@ -1858,12 +2415,52 @@
       document.getElementById("exam-timer-display").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
+    function renderStudentMcChoices(key, item) {
+      const opts = item.hasOptD ? ["a", "b", "c", "d"] : ["a", "b", "c"];
+      return `
+        <div class="grid grid-cols-1 ${item.hasOptD ? "sm:grid-cols-2" : "sm:grid-cols-3"} gap-2.5">
+          ${opts.map(opt => `
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border-2 border-gray-200 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50 cursor-pointer">
+              <input type="radio" name="${key}" value="${opt}" onchange="recordStudentAnswer('${key}', '${opt}')" class="accent-crimson-600">
+              <span class="jp-font text-sm font-bold"><strong class="uppercase mr-1">${opt}.</strong> ${escapeHtml(item[`opt${opt.toUpperCase()}`] || "-")}</span>
+            </label>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderReadingStudentSection(secLetter, secBadge, secInstruction, secObj) {
+      return `
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-5">
+          <div class="border-b border-gray-100 pb-3">
+            <span class="text-xs font-black text-crimson-600">${secBadge}</span>
+            <h3 class="text-base font-black text-obsidian">${secInstruction}</h3>
+          </div>
+          ${(secObj.passageImage || secObj.passageText) ? `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
+              ${secObj.passageImage ? `<img src="${escapeHtml(secObj.passageImage)}" alt="Bacaan ${secLetter}" class="max-h-96 mx-auto rounded-xl border border-gray-200 bg-white p-2 object-contain">` : ""}
+              ${secObj.passageText ? `<div class="jp-font text-sm sm:text-base font-medium text-obsidian whitespace-pre-line leading-relaxed">${escapeHtml(secObj.passageText)}</div>` : ""}
+            </div>
+          ` : ""}
+          ${secObj.questions.map((q, idx) => {
+            const key = `${secLetter}_${idx}`;
+            return `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
+                <div class="jp-font text-sm font-bold text-obsidian">${secLetter}.${q.no}. ${escapeHtml(q.prompt || "-")}</div>
+                ${renderStudentMcChoices(key, q)}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
     function renderStudentExamPaper() {
       const container = document.getElementById("exam-questions-container");
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 1: 小テスト (20 Translation Questions: Kotoba, Kanji 2-Col, Bunpou, Waktu)
+      // MODE A: 小テスト (20 Translation Questions)
       if (state.examMode === "shotest") {
         document.getElementById("paper-total-count").textContent = "20";
         const sections = [
@@ -1913,7 +2510,7 @@
           }).join("");
 
           return `
-            <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+            <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
               <div class="pb-3 border-b border-gray-100 text-xs sm:text-sm font-black text-obsidian">${sec.label}</div>
               <div class="space-y-3.5">${cardsHtml}</div>
             </div>
@@ -1924,87 +2521,85 @@
         return;
       }
 
-      // MODE 2: いろどり試験 (Parts A - I)
+      // MODE B: いろどり試験 (Parts A - I)
       const totalParticleSlots = pkg.sectionD.reduce((acc, r) => acc + countParticleSlotsInSentence(r.sentence), 0);
-      document.getElementById("paper-total-count").textContent = String(40 + totalParticleSlots);
+      document.getElementById("paper-total-count").textContent = String(45 + totalParticleSlots);
 
       let html = "";
 
-      // Section A
+      // Bagian A (No. 1-5 Gambar + PG, No. 6-10 Gambar + Isian Teks Jepang)
       html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
             <span class="text-xs font-black text-crimson-600">A (10問 × 1 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Pilihlah dan tulislah kosakata yang sesuai dengan ilustrasi berikut</h3>
+            <h3 class="text-base font-black text-obsidian">Perhatikan gambar berikut (No. 1–5 Pilihan Ganda, No. 6–10 Tulis Bahasa Jepangnya)</h3>
           </div>
           ${pkg.sectionA.map((item, idx) => {
-            const isMc = idx < 5;
             const key = `A_${idx}`;
+            const isMc = idx < 5;
             return `
               <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
                 <div class="text-xs font-black text-obsidian">A.${item.no}</div>
                 ${item.image ? `<img src="${escapeHtml(item.image)}" alt="A.${item.no}" class="max-h-44 mx-auto rounded-xl border border-gray-200 bg-white p-1.5 object-contain">` : ""}
-                ${item.prompt ? `<div class="jp-font text-sm font-bold text-obsidian">${escapeHtml(item.prompt)}</div>` : ""}
-                ${isMc ? `
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    ${["a", "b", "c"].map(opt => `
-                      <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border-2 border-gray-200 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50 cursor-pointer">
-                        <input type="radio" name="${key}" value="${opt}" onchange="recordStudentAnswer('${key}', '${opt}')" class="accent-crimson-600">
-                        <span class="jp-font text-sm font-bold"><strong class="uppercase mr-1">${opt}.</strong> ${escapeHtml(item[`opt${opt.toUpperCase()}`] || "-")}</span>
-                      </label>
-                    `).join("")}
-                  </div>
-                ` : `
-                  <input type="text" oninput="recordStudentAnswer('${key}', this.value)" placeholder="Kosakata bahasa Jepang..."
-                    class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-                `}
+                ${item.prompt ? `<div class="jp-font text-sm sm:text-base font-bold text-obsidian whitespace-pre-line">${escapeHtml(item.prompt)}</div>` : ""}
+                ${isMc
+                  ? renderStudentMcChoices(key, item)
+                  : `<input type="text" oninput="recordStudentAnswer('${key}', this.value)" placeholder="Ketik bahasa Jepang dari gambar di atas (Hiragana / Kanji)..."
+                      class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">`
+                }
               </div>
             `;
           }).join("")}
         </div>
       `;
 
-      // Section B
+      // Bagian B (5 soal x 2 poin = 10 poin — Artikanlah kosakata berikut ini.)
       html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
             <span class="text-xs font-black text-crimson-600">B (5問 × 2 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Artikanlah kosakata berikut</h3>
+            <h3 class="text-base font-black text-obsidian">Artikanlah kosakata berikut ini.</h3>
           </div>
-          ${pkg.sectionB.map((item, idx) => `
-            <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
-              <div class="text-sm font-extrabold text-obsidian">B.${item.no}. ${escapeHtml(item.prompt || "-")}</div>
-              <input type="text" oninput="recordStudentAnswer('B_${idx}', this.value)" placeholder="Bahasa Jepang..."
-                class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-          `).join("")}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${pkg.sectionB.map((item, idx) => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+                <div class="text-xs font-black text-crimson-600">B.${item.no}</div>
+                <div class="text-sm sm:text-base font-extrabold text-obsidian">${escapeHtml(item.prompt || "-")}</div>
+                <input type="text" oninput="recordStudentAnswer('B_${idx}', this.value)" placeholder="Ketik bahasa Jepang..."
+                  class="jp-font w-full px-3.5 py-2 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+              </div>
+            `).join("")}
+          </div>
         </div>
       `;
 
-      // Section C
+      // Bagian C (5 soal x 2 poin = 10 poin — Tulislah cara baca Kanji berikut ini.)
       html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
             <span class="text-xs font-black text-crimson-600">C (5問 × 2 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Tulislah cara baca kanji berikut ke dalam HIRAGANA</h3>
+            <h3 class="text-base font-black text-obsidian">Tulislah cara baca Kanji berikut ini.</h3>
           </div>
-          ${pkg.sectionC.map((item, idx) => `
-            <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
-              <div class="jp-font text-xl font-black text-obsidian">C.${item.no}. ${escapeHtml(item.kanji || "-")}</div>
-              <input type="text" oninput="recordStudentAnswer('C_${idx}', this.value)" placeholder="Hiragana..."
-                class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-          `).join("")}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${pkg.sectionC.map((item, idx) => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+                <div class="text-xs font-black text-crimson-600">C.${item.no}</div>
+                <div class="jp-font text-xl sm:text-2xl font-black text-obsidian">${escapeHtml(item.prompt || "-")}</div>
+                <input type="text" oninput="recordStudentAnswer('C_${idx}', this.value)" placeholder="Ketik cara baca Hiragana..."
+                  class="jp-font w-full px-3.5 py-2 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+              </div>
+            `).join("")}
+          </div>
         </div>
       `;
 
-      // Section D
+      // Bagian D (Inline Particle Fill-in — stable DOM without re-render on keystroke)
       let pNum = 1;
       html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
-            <span class="text-xs font-black text-crimson-600">D (10問 × 1 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Isilah dengan PARTIKEL yang tepat</h3>
+            <span class="text-xs font-black text-crimson-600">D (5問 × 2 ＝ 10点)</span>
+            <h3 class="text-base font-black text-obsidian">Tata Bahasa &amp; Partikel — Isilah dengan partikel yang tepat</h3>
           </div>
           ${pkg.sectionD.filter(r => r.sentence.trim() !== "").map((row, rIdx) => {
             const parts = row.sentence.split(/[（(][^）)]*[）)]/);
@@ -2027,107 +2622,42 @@
         </div>
       `;
 
-      // Section E
+      // Bagian E (Percakapan / Ungkapan PG)
       html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
             <span class="text-xs font-black text-crimson-600">E (5問 × 2 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Lengkapilah dengan KATA TANYA yang tepat</h3>
+            <h3 class="text-base font-black text-obsidian">Pilihlah respons percakapan / ungkapan yang paling sesuai</h3>
           </div>
-          ${pkg.sectionE.map((item, idx) => `
-            <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2.5">
-              <div class="jp-font text-sm font-bold text-obsidian whitespace-pre-line">E.${item.no}. ${escapeHtml(item.prompt || "-")}</div>
-              <input type="text" oninput="recordStudentAnswer('E_${idx}', this.value)" placeholder="Kata tanya..."
-                class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-          `).join("")}
-        </div>
-      `;
-
-      // Section F
-      html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
-          <div class="border-b border-gray-100 pb-3">
-            <span class="text-xs font-black text-crimson-600">F (5問 × 2 ＝ 10点)</span>
-            <h3 class="jp-font text-base font-black text-obsidian">Pilihlah jawaban yang paling sesuai (会話表現)</h3>
-          </div>
-          ${pkg.sectionF.map((item, idx) => {
-            const key = `F_${idx}`;
+          ${pkg.sectionE.map((item, idx) => {
+            const key = `E_${idx}`;
             return `
               <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
-                <div class="jp-font text-sm font-bold text-obsidian whitespace-pre-line">F.${item.no}. ${escapeHtml(item.prompt || "-")}</div>
-                <div class="space-y-2">
-                  ${["a", "b", "c"].map(opt => `
-                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border-2 border-gray-200 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50 cursor-pointer">
-                      <input type="radio" name="${key}" value="${opt}" onchange="recordStudentAnswer('${key}', '${opt}')" class="accent-crimson-600">
-                      <span class="jp-font text-sm font-bold"><strong class="uppercase mr-1">${opt}.</strong> ${escapeHtml(item[`opt${opt.toUpperCase()}`] || "-")}</span>
-                    </label>
-                  `).join("")}
-                </div>
+                <div class="text-xs font-black text-obsidian">E.${item.no}</div>
+                <div class="jp-font text-sm sm:text-base font-bold text-obsidian whitespace-pre-line">${escapeHtml(item.prompt || "-")}</div>
+                ${renderStudentMcChoices(key, item)}
               </div>
             `;
           }).join("")}
         </div>
       `;
 
-      // Section G
-      html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
-          <div class="border-b border-gray-100 pb-3">
-            <span class="text-xs font-black text-crimson-600">G (5問 × 2 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Lengkapilah ungkapan KAIWA berikut</h3>
-          </div>
-          ${pkg.sectionG.map((item, idx) => `
-            <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2.5">
-              <div class="jp-font text-sm font-bold text-obsidian whitespace-pre-line">G.${item.no}. ${escapeHtml(item.prompt || "-")}</div>
-              <input type="text" oninput="recordStudentAnswer('G_${idx}', this.value)" placeholder="Ungkapan Kaiwa..."
-                class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-            </div>
-          `).join("")}
-        </div>
-      `;
+      // Bagian F, G, H (Pemahaman Bacaan 1, 2, 3)
+      html += renderReadingStudentSection("F", "F (5問 × 2 ＝ 10点)", "Pemahaman Bacaan 1 — Bacalah teks berikut dan pilihlah jawaban yang tepat", pkg.sectionF);
+      html += renderReadingStudentSection("G", "G (5問 × 2 ＝ 10点)", "Pemahaman Bacaan 2 — Bacalah teks berikut dan pilihlah jawaban yang tepat", pkg.sectionG);
+      html += renderReadingStudentSection("H", "H (5問 × 2 ＝ 10点)", "Pemahaman Bacaan 3 — Bacalah teks berikut dan pilihlah jawaban yang tepat", pkg.sectionH);
 
-      // Section H
+      // Bagian I (Menulis / Essay 5 x 4 = 20 poin)
       html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-5">
-          <div class="border-b border-gray-100 pb-3">
-            <span class="text-xs font-black text-crimson-600">H (5問 × 2 ＝ 10点)</span>
-            <h3 class="text-base font-black text-obsidian">Pilihlah jawaban yang paling sesuai dengan isi Bacaan</h3>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
-            ${pkg.sectionH.passageImage ? `<img src="${escapeHtml(pkg.sectionH.passageImage)}" alt="Bacaan" class="max-h-96 mx-auto rounded-xl border border-gray-200 bg-white p-2 object-contain">` : ""}
-            ${pkg.sectionH.passageText ? `<div class="jp-font text-sm sm:text-base font-medium text-obsidian whitespace-pre-line leading-relaxed">${escapeHtml(pkg.sectionH.passageText)}</div>` : ""}
-          </div>
-          ${pkg.sectionH.questions.map((q, idx) => {
-            const key = `H_${idx}`;
-            return `
-              <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
-                <div class="jp-font text-sm font-bold text-obsidian">H.${q.no}. ${escapeHtml(q.prompt || "-")}</div>
-                <div class="space-y-2">
-                  ${["a", "b", "c"].map(opt => `
-                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border-2 border-gray-200 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50 cursor-pointer">
-                      <input type="radio" name="${key}" value="${opt}" onchange="recordStudentAnswer('${key}', '${opt}')" class="accent-crimson-600">
-                      <span class="jp-font text-sm font-bold"><strong class="uppercase mr-1">${opt}.</strong> ${escapeHtml(q[`opt${opt.toUpperCase()}`] || "-")}</span>
-                    </label>
-                  `).join("")}
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-
-      // Section I
-      html += `
-        <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
             <span class="text-xs font-black text-crimson-600">I (5問 × 4 ＝ 20点)</span>
-            <h3 class="text-base font-black text-obsidian">Jawablah pertanyaan berikut</h3>
+            <h3 class="text-base font-black text-obsidian">Menulis / Essay — Jawablah pertanyaan berikut dalam Bahasa Jepang</h3>
           </div>
           ${pkg.sectionI.map((item, idx) => `
             <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2.5">
               <div class="jp-font text-sm font-bold text-obsidian whitespace-pre-line">I.${item.no}. ${escapeHtml(item.prompt || "-")}</div>
-              <textarea rows="3" oninput="recordStudentAnswer('I_${idx}', this.value)" placeholder="Jawaban essay..."
+              <textarea rows="3" oninput="recordStudentAnswer('I_${idx}', this.value)" placeholder="Tulis jawaban bahasa Jepang..."
                 class="jp-font w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold"></textarea>
             </div>
           `).join("")}
@@ -2166,36 +2696,21 @@
     }
 
     // ---------------------------------------------------------
-    // ANTI-CHEAT SIREN & VIBRATION (MAX 3 WARNINGS, >3 AUTO-SUBMIT)
+    // ANTI-CHEAT SIREN & VIBRATION (MAX 3 TOLERANCE, >3 AUTO-SUBMIT & LOCK)
     // ---------------------------------------------------------
     function triggerViolationAlert() {
-      if (!state.isExamActive || state.isSubmittingNow) return;
-
-      // Debounce rapid dual-events (e.g., blur + visibilitychange firing within 400ms)
-      const now = Date.now();
-      if (now - state.lastViolationTimestamp < 450) return;
-      state.lastViolationTimestamp = now;
-
+      if (!state.isExamActive || state.isSubmitting) return;
       state.violations += 1;
 
-      // If student exited tab MORE than 3 times (i.e. on the 4th violation), immediately auto-submit & lock
-      if (state.violations > MAX_ALLOWED_TAB_WARNINGS) {
+      if (state.violations > MAX_TAB_VIOLATIONS) {
         confirmAndSubmitExam(false, true);
         return;
       }
 
       document.getElementById("violation-pill").classList.remove("hidden");
-      document.getElementById("violation-count-label").textContent = String(state.violations);
-      document.getElementById("modal-violation-count").textContent = String(state.violations);
-
-      const remaining = MAX_ALLOWED_TAB_WARNINGS - state.violations;
-      const remEl = document.getElementById("modal-violation-remaining");
-      if (remEl) {
-        remEl.textContent = remaining === 0
-          ? "PERINGATAN TERAKHIR (3/3)! Jika keluar tab 1 kali lagi, jawaban otomatis terkirim dan ujian terkunci."
-          : `Sisa toleransi: ${remaining} kali lagi sebelum otomatis terkirim & terkunci.`;
-      }
-
+      document.getElementById("violation-count-label").textContent = `${state.violations} / ${MAX_TAB_VIOLATIONS}`;
+      document.getElementById("modal-violation-title").textContent = `Peringatan ${state.violations} / ${MAX_TAB_VIOLATIONS}`;
+      document.getElementById("modal-violation-count").textContent = `${state.violations} / ${MAX_TAB_VIOLATIONS}`;
       document.getElementById("anticheat-modal").classList.remove("hidden");
       startSirenAndVibration();
     }
@@ -2268,7 +2783,7 @@
     });
 
     // ---------------------------------------------------------
-    // GRADING & SUBMISSION (SCORES COMPLETED ITEMS ONLY; HIDDEN FROM STUDENT)
+    // GRADING & 3-LAYER PERMANENT SUBMISSION
     // ---------------------------------------------------------
     function openConfirmSubmitModal() {
       document.getElementById("confirm-submit-modal").classList.remove("hidden");
@@ -2278,9 +2793,9 @@
       document.getElementById("confirm-submit-modal").classList.add("hidden");
     }
 
-    async function confirmAndSubmitExam(isAutoTimeout = false, isCheatLimitExceeded = false) {
-      if (state.isSubmittingNow) return;
-      state.isSubmittingNow = true;
+    async function confirmAndSubmitExam(isAutoTimeout = false, isViolationLocked = false) {
+      if (state.isSubmitting) return;
+      state.isSubmitting = true;
 
       closeConfirmSubmitModal();
       stopSirenAndVibration();
@@ -2292,7 +2807,6 @@
       const itemsBreakdown = [];
       let autoScore = 0;
 
-      // Calculate score strictly from what the student has already answered so far
       if (state.examMode === "shotest") {
         pkg.questions.forEach((q, idx) => {
           const ans = state.studentAnswers[`q_${idx}`];
@@ -2320,88 +2834,174 @@
           });
         });
       } else {
+        // Bagian A (10 x 1 = 10 poin: No. 1-5 PG, No. 6-10 Isian Teks)
         pkg.sectionA.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`A_${idx}`] || "");
-          const isMc = idx < 5;
-          const isRight = isMc ? ans.toLowerCase() === String(item.correctOpt || "").toLowerCase() : checkMultiKeyMatch(ans, item.answer);
-          const pts = isRight ? 1 : 0;
+          let pts = 0;
+          let cKey = "";
+          if (idx < 5) {
+            pts = ans.toLowerCase() === String(item.correctOpt || "").toLowerCase() ? 1 : 0;
+            cKey = item.correctOpt;
+          } else {
+            pts = checkMultiKeyMatch(ans, item.answer) ? 1 : 0;
+            cKey = item.answer || "-";
+          }
           autoScore += pts;
           itemsBreakdown.push({
             label: `A.${item.no}`,
-            prompt: item.prompt || `Ilustrasi #${item.no}`,
+            prompt: item.prompt || `Gambar A.${item.no}`,
             studentAnswer: ans,
-            correctKey: isMc ? item.correctOpt : item.answer,
+            correctKey: cKey,
             points: pts,
             maxPoints: 1,
             isManualEssay: false
           });
         });
 
+        // Bagian B (5 x 2 = 10 poin: Isian Terjemahan Indonesia -> Jepang)
         pkg.sectionB.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`B_${idx}`] || "");
           const pts = checkMultiKeyMatch(ans, item.answer) ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({ label: `B.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: item.answer, points: pts, maxPoints: 2, isManualEssay: false });
+          itemsBreakdown.push({
+            label: `B.${item.no}`,
+            prompt: item.prompt || `B.${item.no}`,
+            studentAnswer: ans,
+            correctKey: item.answer || "-",
+            points: pts,
+            maxPoints: 2,
+            isManualEssay: false
+          });
         });
 
+        // Bagian C (5 x 2 = 10 poin: Isian Cara Baca Kanji)
         pkg.sectionC.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`C_${idx}`] || "");
-          const pts = checkMultiKeyMatch(ans, item.reading) ? 2 : 0;
+          const pts = checkMultiKeyMatch(ans, item.answer) ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({ label: `C.${item.no}`, prompt: item.kanji, studentAnswer: ans, correctKey: item.reading, points: pts, maxPoints: 2, isManualEssay: false });
+          itemsBreakdown.push({
+            label: `C.${item.no}`,
+            prompt: item.prompt || `C.${item.no}`,
+            studentAnswer: ans,
+            correctKey: item.answer || "-",
+            points: pts,
+            maxPoints: 2,
+            isManualEssay: false
+          });
         });
 
+        // Bagian D (Total 10 poin dibagi merata ke seluruh slot partikel yang terpasang)
+        const totalSlots = pkg.sectionD.filter(r => r.sentence.trim() !== "")
+          .reduce((acc, r) => acc + countParticleSlotsInSentence(r.sentence), 0);
+        const pointPerSlot = totalSlots > 0 ? Number((10 / totalSlots).toFixed(2)) : 0;
         let pCounter = 1;
         pkg.sectionD.filter(r => r.sentence.trim() !== "").forEach((row, rIdx) => {
           const slotCount = countParticleSlotsInSentence(row.sentence);
           for (let sIdx = 0; sIdx < slotCount; sIdx++) {
             const ans = String(state.studentAnswers[`D_${rIdx}_${sIdx}`] || "");
             const key = (row.answers && row.answers[sIdx]) ? row.answers[sIdx] : "";
-            const pts = checkMultiKeyMatch(ans, key) ? 1 : 0;
+            const pts = checkMultiKeyMatch(ans, key) ? pointPerSlot : 0;
             autoScore += pts;
-            itemsBreakdown.push({ label: `D.${pCounter++}`, prompt: row.sentence, studentAnswer: ans, correctKey: key, points: pts, maxPoints: 1, isManualEssay: false });
+            itemsBreakdown.push({
+              label: `D.${pCounter++}`,
+              prompt: row.sentence,
+              studentAnswer: ans,
+              correctKey: key,
+              points: pts,
+              maxPoints: pointPerSlot,
+              isManualEssay: false
+            });
           }
         });
 
+        // Bagian E (5 x 2 = 10 poin)
         pkg.sectionE.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`E_${idx}`] || "");
-          const pts = checkMultiKeyMatch(ans, item.answer) ? 2 : 0;
-          autoScore += pts;
-          itemsBreakdown.push({ label: `E.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: item.answer, points: pts, maxPoints: 2, isManualEssay: false });
-        });
-
-        pkg.sectionF.forEach((item, idx) => {
-          const ans = String(state.studentAnswers[`F_${idx}`] || "");
           const pts = ans.toLowerCase() === String(item.correctOpt || "").toLowerCase() ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({ label: `F.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: item.correctOpt, points: pts, maxPoints: 2, isManualEssay: false });
+          itemsBreakdown.push({
+            label: `E.${item.no}`,
+            prompt: item.prompt,
+            studentAnswer: ans,
+            correctKey: item.correctOpt,
+            points: pts,
+            maxPoints: 2,
+            isManualEssay: false
+          });
         });
 
-        pkg.sectionG.forEach((item, idx) => {
-          const ans = String(state.studentAnswers[`G_${idx}`] || "");
-          const pts = checkMultiKeyMatch(ans, item.answer) ? 2 : 0;
+        // Bagian F (5 x 2 = 10 poin)
+        pkg.sectionF.questions.forEach((q, idx) => {
+          const ans = String(state.studentAnswers[`F_${idx}`] || "");
+          const pts = ans.toLowerCase() === String(q.correctOpt || "").toLowerCase() ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({ label: `G.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: item.answer, points: pts, maxPoints: 2, isManualEssay: false });
+          itemsBreakdown.push({
+            label: `F.${q.no}`,
+            prompt: q.prompt,
+            studentAnswer: ans,
+            correctKey: q.correctOpt,
+            points: pts,
+            maxPoints: 2,
+            isManualEssay: false
+          });
         });
 
+        // Bagian G (5 x 2 = 10 poin)
+        pkg.sectionG.questions.forEach((q, idx) => {
+          const ans = String(state.studentAnswers[`G_${idx}`] || "");
+          const pts = ans.toLowerCase() === String(q.correctOpt || "").toLowerCase() ? 2 : 0;
+          autoScore += pts;
+          itemsBreakdown.push({
+            label: `G.${q.no}`,
+            prompt: q.prompt,
+            studentAnswer: ans,
+            correctKey: q.correctOpt,
+            points: pts,
+            maxPoints: 2,
+            isManualEssay: false
+          });
+        });
+
+        // Bagian H (5 x 2 = 10 poin)
         pkg.sectionH.questions.forEach((q, idx) => {
           const ans = String(state.studentAnswers[`H_${idx}`] || "");
           const pts = ans.toLowerCase() === String(q.correctOpt || "").toLowerCase() ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({ label: `H.${q.no}`, prompt: q.prompt, studentAnswer: ans, correctKey: q.correctOpt, points: pts, maxPoints: 2, isManualEssay: false });
+          itemsBreakdown.push({
+            label: `H.${q.no}`,
+            prompt: q.prompt,
+            studentAnswer: ans,
+            correctKey: q.correctOpt,
+            points: pts,
+            maxPoints: 2,
+            isManualEssay: false
+          });
         });
 
+        // Bagian I (5 x 4 = 20 poin - Manual Grading by Sensei 0..4)
         pkg.sectionI.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`I_${idx}`] || "");
-          itemsBreakdown.push({ label: `I.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: "(0–4点)", points: 0, maxPoints: 4, isManualEssay: true });
+          itemsBreakdown.push({
+            label: `I.${item.no}`,
+            prompt: item.prompt,
+            studentAnswer: ans,
+            correctKey: "(0–4点)",
+            points: 0,
+            maxPoints: 4,
+            isManualEssay: true
+          });
         });
       }
 
-      const submissionStatus = isCheatLimitExceeded
-        ? "TERKUNCI (>3x KELUAR TAB)"
+      autoScore = Math.round(autoScore * 100) / 100;
+
+      const submissionId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const submissionStatus = isViolationLocked
+        ? "TERKUNCI (>3X KELUAR TAB)"
         : (state.examMode === "irodori" ? "MENUNGGU KOREKSI" : "SELESAI");
 
       const submissionRecord = {
+        id: submissionId,
         studentName: state.studentName,
         studentClass: state.studentClass,
         examMode: state.examMode,
@@ -2410,54 +3010,46 @@
         packageKey: state.packageKey,
         totalScore: autoScore,
         status: submissionStatus,
+        locked: Boolean(isViolationLocked),
         violations: state.violations,
         autoTimeout: Boolean(isAutoTimeout),
-        cheatLocked: Boolean(isCheatLimitExceeded),
         submittedAtMs: Date.now(),
+        updatedAtMs: Date.now(),
         submittedAtLabel: new Date().toLocaleString("id-ID"),
         breakdown: itemsBreakdown
       };
 
-      // Lock exam on this device so student cannot retake it
-      setDeviceExamLock(isCheatLimitExceeded ? "CHEAT_LIMIT" : "COMPLETED");
-
-      try {
-        await addDoc(collection(db, "irodori_exam_submissions"), submissionRecord);
-      } catch (err) {
-        submissionRecord.id = `local_${Date.now()}`;
-        state.submissions.unshift(submissionRecord);
+      if (isViolationLocked) {
+        setDeviceLockForCurrentPackage(true, state.studentName);
       }
 
-      // Render Student Confirmation Card WITHOUT ANY SCORE DISPLAY
+      // Layer 1 & 2: Dual LocalStorage + IndexedDB
+      const merged = unionMergePermanentRecords([[submissionRecord], state.submissions], state.deletedIds);
+      await persistPermanentRekapAcrossAllLayers(merged, state.deletedIds);
+
+      // Layer 3: Firestore Permanent Sub-collection (individual document per ID)
+      try {
+        await setDoc(getPermanentRekapItemDocRef(submissionId), submissionRecord, { merge: true });
+      } catch (err) {}
+
+      // Show Student Confirmation Screen WITHOUT ANY SCORE DISPLAY
       document.getElementById("student-exam-paper").classList.add("hidden");
       document.getElementById("student-submitted-card").classList.remove("hidden");
       document.getElementById("submitted-exam-title").textContent = state.customExamTitle;
 
-      const headerEl = document.getElementById("submitted-card-header");
-      const iconBox = document.getElementById("submitted-icon-box");
-      const headingEl = document.getElementById("submitted-heading");
-      const badgeEl = document.getElementById("submitted-status-badge");
-      const descEl = document.getElementById("submitted-description");
-
-      if (isCheatLimitExceeded) {
-        headerEl.className = "bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-crimson-600 text-center";
-        iconBox.className = "w-12 h-12 rounded-2xl bg-crimson-600/20 text-crimson-500 flex items-center justify-center mx-auto mb-3";
-        iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
-        headingEl.textContent = "Ujian Dihentikan & Terkunci";
-        badgeEl.textContent = "Otomatis Terkirim (>3x Keluar Tab)";
-        badgeEl.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-crimson-100 text-crimson-700";
-        descEl.textContent = "Anda keluar tab lebih dari 3 kali. Jawaban yang sudah sempat dikerjakan telah otomatis dikirim ke Sensei dan sesi ujian Anda dikunci.";
+      const noteEl = document.getElementById("submitted-status-note");
+      const msgEl = document.getElementById("submitted-detail-message");
+      if (isViolationLocked) {
+        noteEl.textContent = "Otomatis Terkirim (Batas Keluar Tab Terlampaui)";
+        noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-crimson-800";
+        msgEl.textContent = "Sistem mendeteksi lebih dari 3 kali keluar tab. Jawaban yang sudah dikerjakan telah dikirim otomatis ke Sensei dan sesi pada perangkat ini dikunci.";
       } else {
-        headerEl.className = "bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center";
-        iconBox.className = "w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3";
-        iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
-        headingEl.textContent = "Jawaban Terkirim!";
-        badgeEl.textContent = "Terkirim ke Sensei";
-        badgeEl.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
-        descEl.textContent = "Terima kasih telah mengerjakan ujian. Jawaban Anda telah masuk ke sistem dan akan dikoreksi oleh Sensei.";
+        noteEl.textContent = "Terkirim ke Sensei";
+        noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
+        msgEl.textContent = "Terima kasih. Lembar jawaban Anda telah diterima sistem untuk diperiksa dan dinilai oleh Sensei.";
       }
 
-      state.isSubmittingNow = false;
+      state.isSubmitting = false;
     }
 
     function resetStudentToHome() {
@@ -2466,21 +3058,55 @@
     }
 
     // ---------------------------------------------------------
-    // RESULTS & MANUAL ESSAY GRADING (SENSEI ONLY)
+    // PERMANENT REKAP, FILTERING, BACKUP/RESTORE & OFFICIAL PDF
     // ---------------------------------------------------------
+    function populateRekapPackageFilter() {
+      const selectEl = document.getElementById("rekap-filter-package");
+      if (!selectEl) return;
+      const currentVal = selectEl.value || "ALL";
+      const titles = Array.from(new Set((state.submissions || []).map(s => s.examTitle).filter(Boolean)));
+      selectEl.innerHTML = `<option value="ALL">Semua Paket Ujian (${(state.submissions || []).length})</option>` +
+        titles.map(t => `<option value="${escapeHtml(t)}" ${currentVal === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+    }
+
+    function getFilteredSubmissions() {
+      const pkgFilter = (document.getElementById("rekap-filter-package")?.value) || "ALL";
+      const searchQ = (document.getElementById("rekap-search-input")?.value || "").trim().toLowerCase();
+
+      return (state.submissions || []).filter(sub => {
+        if (pkgFilter !== "ALL" && sub.examTitle !== pkgFilter) return false;
+        if (searchQ) {
+          const hay = `${sub.studentName || ""} ${sub.studentClass || ""} ${sub.examTitle || ""}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+    }
+
     function renderResultsList() {
+      populateRekapPackageFilter();
       const container = document.getElementById("results-list-container");
+      const subLabel = document.getElementById("rekap-summary-subtitle");
       if (!container) return;
-      if (!state.submissions || state.submissions.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-xs text-neutral-500">Belum ada data nilai.</div>`;
+
+      const filtered = getFilteredSubmissions();
+      if (subLabel) {
+        const avg = filtered.length
+          ? (filtered.reduce((acc, s) => acc + (Number(s.totalScore) || 0), 0) / filtered.length).toFixed(1)
+          : "0";
+        subLabel.textContent = `Menampilkan ${filtered.length} dari ${(state.submissions || []).length} data tersimpan • Rata-rata: ${avg}`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-xs text-neutral-500">Belum ada data rekap nilai yang sesuai.</div>`;
         return;
       }
 
-      container.innerHTML = state.submissions.map(sub => {
+      container.innerHTML = filtered.map(sub => {
         const isPending = sub.status === "MENUNGGU KOREKSI";
-        const isLocked = sub.cheatLocked || (sub.status || "").includes("TERKUNCI");
+        const isLocked = sub.locked || String(sub.status || "").includes("TERKUNCI");
         const statusBadgeClass = isLocked
-          ? "bg-red-100 text-crimson-700"
+          ? "bg-red-100 text-crimson-800"
           : (isPending ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800");
 
         return `
@@ -2490,9 +3116,9 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-black text-sm text-obsidian">${escapeHtml(sub.studentName)}</span>
                 <span class="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-xs font-bold">${escapeHtml(sub.studentClass)}</span>
-                ${sub.violations > 0 ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-crimson-700 text-xs font-extrabold">Keluar Tab: ${sub.violations}x</span>` : ""}
+                ${sub.violations > 0 ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-crimson-700 text-xs font-extrabold">${sub.violations}x tab</span>` : ""}
               </div>
-              <div class="jp-font text-xs font-bold text-neutral-500 truncate">${escapeHtml(sub.examTitle)}</div>
+              <div class="jp-font text-xs font-bold text-neutral-500 truncate">${escapeHtml(sub.examTitle)} • <span class="font-normal">${escapeHtml(sub.submittedAtLabel || "")}</span></div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeClass}">${escapeHtml(sub.status)}</span>
@@ -2509,13 +3135,13 @@
       state.activeReviewId = subId;
 
       document.getElementById("detail-student-name").textContent = `${sub.studentName} (${sub.studentClass})`;
-      document.getElementById("detail-exam-meta").textContent = `${sub.examTitle} • Keluar Tab: ${sub.violations || 0}x`;
+      document.getElementById("detail-exam-meta").textContent = `${sub.examTitle} • ${sub.submittedAtLabel || ""}`;
       document.getElementById("detail-total-score").textContent = `${sub.totalScore} / 100`;
 
       const body = document.getElementById("detail-modal-body");
       body.innerHTML = (sub.breakdown || []).map((item, idx) => {
         const gradeButtons = item.isManualEssay
-          ? [0, 1, 2, 3, 4].map(pt => `
+          ? Array.from({ length: item.maxPoints + 1 }, (_, pt) => `
               <button type="button" onclick="setBreakdownItemScore(${idx}, ${pt})"
                 class="px-2.5 py-1 rounded-lg text-xs font-black border ${item.points === pt ? "bg-crimson-600 text-white border-crimson-600" : "bg-white text-obsidian border-gray-300"}">
                 ${pt}
@@ -2539,11 +3165,11 @@
             <div class="jp-font text-xs font-bold text-neutral-600 whitespace-pre-line">${escapeHtml(item.prompt)}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-gray-200">
-                <span class="text-[10px] font-extrabold uppercase text-neutral-400 block">Jawaban</span>
+                <span class="text-[10px] font-extrabold uppercase text-neutral-400 block">Jawaban Siswa</span>
                 <span class="jp-font font-bold text-obsidian whitespace-pre-line">${escapeHtml(item.studentAnswer || "-")}</span>
               </div>
               <div class="p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-200">
-                <span class="text-[10px] font-extrabold uppercase text-emerald-700 block">Kunci</span>
+                <span class="text-[10px] font-extrabold uppercase text-emerald-700 block">Kunci Jawaban</span>
                 <span class="jp-font font-bold text-emerald-900">${escapeHtml(item.correctKey)}</span>
               </div>
             </div>
@@ -2558,7 +3184,7 @@
       const sub = state.submissions.find(s => s.id === state.activeReviewId);
       if (!sub) return;
       sub.breakdown[idx].points = Number(pts);
-      sub.totalScore = sub.breakdown.reduce((acc, it) => acc + (Number(it.points) || 0), 0);
+      sub.totalScore = Math.round(sub.breakdown.reduce((acc, it) => acc + (Number(it.points) || 0), 0) * 100) / 100;
       openSubmissionDetailModal(state.activeReviewId);
     }
 
@@ -2566,31 +3192,43 @@
       const sub = state.submissions.find(s => s.id === state.activeReviewId);
       if (!sub) return;
       sub.status = "TERKOREKSI";
+      sub.updatedAtMs = Date.now();
+
+      await persistPermanentRekapAcrossAllLayers(state.submissions, state.deletedIds);
+
       try {
-        await updateDoc(doc(db, "irodori_exam_submissions", sub.id), {
-          breakdown: sub.breakdown,
-          totalScore: sub.totalScore,
-          status: "TERKOREKSI"
-        });
-        showToast("Nilai tersimpan!");
+        await setDoc(getPermanentRekapItemDocRef(sub.id), sub, { merge: true });
+        showToast("Nilai koreksi tersimpan permanen!");
       } catch (e) {
-        showToast("Tersimpan lokal.");
+        showToast("Nilai koreksi tersimpan lokal.");
       }
       closeSubmissionDetailModal();
       renderResultsList();
     }
 
-    async function deleteActiveSubmissionRecord() {
+    async function deleteSingleSubmissionAndUnlock() {
       const sub = state.submissions.find(s => s.id === state.activeReviewId);
       if (!sub) return;
+
       try {
-        await deleteDoc(doc(db, "irodori_exam_submissions", sub.id));
+        const locks = getDeviceLocks();
+        const sig = `${sub.examMode}_${sub.level}_${sub.packageKey}_${normalizeAnswerText(sub.examTitle)}`;
+        delete locks[sig];
+        localStorage.setItem(LOCKS_STORAGE_KEY, JSON.stringify(locks));
       } catch (e) {}
-      state.submissions = state.submissions.filter(s => s.id !== sub.id);
-      clearDeviceExamLockForTitle(sub.examMode || state.examMode, sub.level || state.level, sub.packageKey || state.packageKey, sub.examTitle || state.customExamTitle);
+
+      state.deletedIds.add(sub.id);
+      const remaining = state.submissions.filter(s => s.id !== sub.id);
+      await persistPermanentRekapAcrossAllLayers(remaining, state.deletedIds);
+
+      try {
+        await deleteDoc(getPermanentRekapItemDocRef(sub.id));
+      } catch (e) {}
+
       closeSubmissionDetailModal();
       renderResultsList();
-      showToast("Data dihapus & akses siswa dibuka kembali");
+      syncAllUiFromState();
+      showToast("Data siswa dihapus & kunci dibuka!");
     }
 
     function closeSubmissionDetailModal() {
@@ -2598,35 +3236,247 @@
       state.activeReviewId = null;
     }
 
-    function exportResultsCsv() {
-      if (!state.submissions.length) return;
-      const headers = ["Nama", "Kelas", "Ujian", "Skor", "Status", "Pelanggaran", "Waktu"];
-      const rows = state.submissions.map(s => [
-        `"${(s.studentName || "").replace(/"/g, '""')}"`,
-        `"${(s.studentClass || "").replace(/"/g, '""')}"`,
-        `"${(s.examTitle || "").replace(/"/g, '""')}"`,
-        s.totalScore,
-        `"${s.status}"`,
-        s.violations || 0,
-        `"${s.submittedAtLabel || ""}"`
-      ]);
-      const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    function openResetAllModal() {
+      const inp = document.getElementById("reset-confirm-input");
+      if (inp) inp.value = "";
+      document.getElementById("reset-all-modal").classList.remove("hidden");
+    }
+
+    function closeResetAllModal() {
+      document.getElementById("reset-all-modal").classList.add("hidden");
+    }
+
+    async function confirmResetAllResults() {
+      const val = (document.getElementById("reset-confirm-input").value || "").trim().toUpperCase();
+      if (val !== "HAPUS") {
+        showToast("Ketik HAPUS untuk konfirmasi!", true);
+        return;
+      }
+
+      const oldList = [...state.submissions];
+      oldList.forEach(item => {
+        if (item && item.id) state.deletedIds.add(item.id);
+      });
+
+      await persistPermanentRekapAcrossAllLayers([], state.deletedIds);
+      localStorage.removeItem(LOCKS_STORAGE_KEY);
+
+      for (const item of oldList) {
+        if (item && item.id) {
+          try {
+            await deleteDoc(getPermanentRekapItemDocRef(item.id));
+          } catch (e) {}
+        }
+      }
+
+      closeResetAllModal();
+      renderResultsList();
+      syncAllUiFromState();
+      showToast("Semua data rekap berhasil direset.");
+    }
+
+    // JSON Backup & Restore for 5+ Months Extra Archiving
+    function downloadJsonBackup() {
+      const payload = {
+        app: "TOMONARI インドネシア - Rekap Permanen",
+        exportedAt: new Date().toISOString(),
+        records: state.submissions || []
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rekap_Ujian_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `TOMONARI_Rekap_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast("File backup JSON diunduh!");
+    }
+
+    function triggerJsonRestore() {
+      const inp = document.getElementById("json-restore-input");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    }
+
+    function handleJsonRestoreFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const imported = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
+          if (!imported.length) {
+            showToast("File backup kosong atau tidak valid.", true);
+            return;
+          }
+          imported.forEach(item => {
+            if (item && item.id) state.deletedIds.delete(item.id);
+          });
+          const merged = unionMergePermanentRecords([state.submissions, imported], state.deletedIds);
+          await persistPermanentRekapAcrossAllLayers(merged, state.deletedIds);
+          for (const rec of imported) {
+            if (rec && rec.id) {
+              try {
+                await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true });
+              } catch (err) {}
+            }
+          }
+          renderResultsList();
+          showToast(`${imported.length} data berhasil dipulihkan!`);
+        } catch (err) {
+          showToast("Gagal membaca file JSON backup.", true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Official Printable PDF Report with TOMONARI インドネシア Header Logo
+    function downloadOfficialPdfReport() {
+      const list = getFilteredSubmissions();
+      if (!list.length) {
+        showToast("Belum ada data nilai untuk dicetak PDF.", true);
+        return;
+      }
+
+      const filterTitle = document.getElementById("rekap-filter-package")?.value || "ALL";
+      const headingTitle = filterTitle === "ALL" ? "Semua Paket Ujian" : filterTitle;
+      const totalStudents = list.length;
+      const avgScore = (list.reduce((sum, item) => sum + (Number(item.totalScore) || 0), 0) / totalStudents).toFixed(2);
+      const printDate = new Date().toLocaleString("id-ID", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+
+      const tableRows = list.map((s, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${escapeHtml(s.studentName)}</strong></td>
+          <td>${escapeHtml(s.studentClass)}</td>
+          <td>${escapeHtml(s.examTitle)}</td>
+          <td style="text-align:center; font-weight:800; font-size:13px;">${s.totalScore} / 100</td>
+          <td style="text-align:center;">${s.violations || 0}x</td>
+          <td>${escapeHtml(s.status)}</td>
+          <td style="font-size:10px;">${escapeHtml(s.submittedAtLabel || "")}</td>
+        </tr>
+      `).join("");
+
+      const reportHtml = [
+        "<!DOCTYPE html>",
+        "<html lang=\"id\">",
+        "<head>",
+        "<meta charset=\"UTF-8\">",
+        "<title>TOMONARI インドネシア - Rekap Hasil Ujian</title>",
+        "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
+        "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+        "<link href=\"https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap\" rel=\"stylesheet\">",
+        "<style>",
+        "@page { size: A4 portrait; margin: 14mm; }",
+        "body { font-family: 'Helvetica Neue', Arial, 'Noto Sans JP', sans-serif; color: #0a0a0a; margin: 0; padding: 16px; background: #FFFFFF; }",
+        ".head-bar { border-bottom: 3px solid #dc2626; padding-bottom: 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }",
+        ".logo-stack { text-align: left; line-height: 1; }",
+        ".logo-top { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 900; font-size: 24px; letter-spacing: 0.5px; color: #0a0a0a; }",
+        ".logo-sub { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 2.5px; color: #FF3131; margin-top: 3px; }",
+        ".report-info { text-align: right; }",
+        ".report-title { font-size: 14px; font-weight: 900; color: #0a0a0a; }",
+        ".report-pkg { font-size: 12px; font-weight: 700; color: #dc2626; margin-top: 2px; }",
+        ".report-date { font-size: 10px; color: #52525B; margin-top: 3px; }",
+        ".summary-box { display: flex; gap: 24px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; }",
+        "table { width: 100%; border-collapse: collapse; font-size: 11px; }",
+        "th { background-color: #0a0a0a; color: #FFFFFF; font-weight: 800; text-align: left; padding: 8px 7px; border: 1px solid #0a0a0a; }",
+        "td { padding: 7px; border: 1px solid #CBD5E1; vertical-align: middle; }",
+        "tr:nth-child(even) td { background-color: #F8FAFC; }",
+        ".footer-sign { margin-top: 28px; display: flex; justify-content: flex-end; font-size: 11px; }",
+        ".sign-box { width: 200px; text-align: center; }",
+        ".sign-line { margin-top: 48px; border-top: 1px solid #0a0a0a; padding-top: 4px; font-weight: 700; }",
+        ".no-print-bar { background: #0a0a0a; color: #FFFFFF; padding: 10px 16px; margin-bottom: 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }",
+        ".print-btn { background: #dc2626; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 800; cursor: pointer; }",
+        "@media print { .no-print-bar { display: none !important; } body { padding: 0; } }",
+        "</style>",
+        "</head>",
+        "<body>",
+        "<div class=\"no-print-bar\"><span>Gunakan tombol di kanan untuk menyimpan sebagai PDF / Mencetak.</span><button class=\"print-btn\" onclick=\"window.print()\">Simpan PDF / Print</button></div>",
+        "<div class=\"head-bar\">",
+        "  <div class=\"logo-stack\">",
+        "    <div class=\"logo-top\">TOMONARI</div>",
+        "    <div class=\"logo-sub\">インドネシア</div>",
+        "  </div>",
+        "  <div class=\"report-info\">",
+        "    <div class=\"report-title\">REKAP HASIL UJIAN BAHASA JEPANG</div>",
+        "    <div class=\"report-pkg\">" + escapeHtml(headingTitle) + "</div>",
+        "    <div class=\"report-date\">Dicetak: " + escapeHtml(printDate) + "</div>",
+        "  </div>",
+        "</div>",
+        "<div class=\"summary-box\">",
+        "  <div><strong>Total Peserta:</strong> " + totalStudents + " Siswa</div>",
+        "  <div><strong>Rata-rata Nilai:</strong> " + avgScore + " / 100</div>",
+        "</div>",
+        "<table>",
+        "  <thead>",
+        "    <tr>",
+        "      <th style=\"width:32px; text-align:center;\">No</th>",
+        "      <th>Nama Lengkap</th>",
+        "      <th>Kelas</th>",
+        "      <th>Paket Ujian</th>",
+        "      <th style=\"text-align:center;\">Nilai</th>",
+        "      <th style=\"text-align:center;\">Tab</th>",
+        "      <th>Status</th>",
+        "      <th>Waktu Kirim</th>",
+        "    </tr>",
+        "  </thead>",
+        "  <tbody>" + tableRows + "</tbody>",
+        "</table>",
+        "<div class=\"footer-sign\">",
+        "  <div class=\"sign-box\">",
+        "    <div>Mengetahui,</div>",
+        "    <div class=\"sign-line\">Sensei Pengampu</div>",
+        "  </div>",
+        "</div>",
+        "</body>",
+        "</html>"
+      ].join("\n");
+
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(reportHtml);
+        win.document.close();
+        setTimeout(() => {
+          try { win.print(); } catch (e) {}
+        }, 450);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "fixed";
+        iframe.style.right = "0";
+        iframe.style.bottom = "0";
+        iframe.style.width = "0";
+        iframe.style.height = "0";
+        iframe.style.border = "0";
+        document.body.appendChild(iframe);
+        iframe.contentDocument.open();
+        iframe.contentDocument.write(reportHtml);
+        iframe.contentDocument.close();
+        setTimeout(() => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch (e) {}
+          setTimeout(() => document.body.removeChild(iframe), 2000);
+        }, 450);
+      }
     }
 
     // Expose Global Functions
     Object.assign(window, {
       handleSidebarButtonClick,
       toggleSenseiSidebar,
-      openSenseiAuthModal,
+      handleHeaderRightAction,
       closeSenseiAuthModal,
       verifySenseiPin,
+      openChangePinModal,
+      closeChangePinModal,
+      saveNewSenseiPin,
       exitSenseiMode,
       navigateSenseiTab,
       toggleGlobalSession,
@@ -2641,17 +3491,20 @@
       openBulkImportModal,
       closeBulkImportModal,
       applyBulkImportShotest,
+      toggleOptionDArray,
+      toggleOptionDNested,
       handlePartDSentenceInput,
       updateParticleSlotAnswer,
       addParticleSentenceRow,
       removeParticleSentenceRow,
       updateShotestField,
-      updateSectionAField,
       updateArrayField,
-      updateSectionHMeta,
-      updateSectionHQuestion,
-      handleSectionAImageUpload,
-      handleSectionHImageUpload,
+      updateNestedSectionMeta,
+      updateNestedSectionQuestion,
+      handleSectionImageUpload,
+      removeSectionImage,
+      handleNestedSectionImageUpload,
+      removeNestedSectionImage,
       startStudentExam,
       recordStudentAnswer,
       recordStudentKanjiAnswer,
@@ -2660,12 +3513,19 @@
       confirmAndSubmitExam,
       resetStudentToHome,
       dismissAntiCheatWarning,
+      renderResultsList,
       openSubmissionDetailModal,
       setBreakdownItemScore,
       saveSubmissionManualGrades,
-      deleteActiveSubmissionRecord,
+      deleteSingleSubmissionAndUnlock,
       closeSubmissionDetailModal,
-      exportResultsCsv
+      openResetAllModal,
+      closeResetAllModal,
+      confirmResetAllResults,
+      downloadJsonBackup,
+      triggerJsonRestore,
+      handleJsonRestoreFile,
+      downloadOfficialPdfReport
     });
 
     initFirebaseAndListeners();
