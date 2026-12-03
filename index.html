@@ -62,42 +62,28 @@
       font-family: 'Noto Sans JP', 'Inter', sans-serif;
     }
 
-    /* Futuristic Smooth Dual-Tone Cyan-Blue to Emerald-Green Breathing LED (Sensei Only) */
-    @keyframes futuristicLedBreathe {
+    /* Futuristic Smooth Cyan-Blue to Emerald-Green Breathing LED (Sensei Only) */
+    @keyframes ledFuturisticPulse {
       0%, 100% {
         background: radial-gradient(circle at 35% 35%, #A5F3FC 0%, #06B6D4 55%, #0284C7 100%);
         box-shadow:
           0 0 0 2px rgba(6, 182, 212, 0.22),
-          0 0 10px rgba(6, 182, 212, 0.75),
-          0 0 22px rgba(56, 189, 248, 0.45);
+          0 0 10px rgba(6, 182, 212, 0.85),
+          0 0 22px rgba(2, 132, 199, 0.45);
         transform: scale(0.96);
       }
       50% {
         background: radial-gradient(circle at 35% 35%, #A7F3D0 0%, #10B981 55%, #059669 100%);
         box-shadow:
-          0 0 0 3px rgba(16, 185, 129, 0.26),
-          0 0 12px rgba(16, 185, 129, 0.85),
-          0 0 26px rgba(52, 211, 153, 0.5);
+          0 0 0 3px rgba(16, 185, 129, 0.25),
+          0 0 12px rgba(16, 185, 129, 0.9),
+          0 0 26px rgba(5, 150, 105, 0.5);
         transform: scale(1.06);
       }
     }
     .led-online {
-      position: relative;
       display: inline-block;
-      width: 0.68rem;
-      height: 0.68rem;
-      border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      animation: futuristicLedBreathe 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-      will-change: transform, box-shadow, background;
-    }
-    .led-online::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 9999px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      pointer-events: none;
+      animation: ledFuturisticPulse 3.2s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
     }
 
     /* Push-Layout Sensei Sidebar with Symmetrical Centering Preservation */
@@ -153,7 +139,7 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-obsidian">
 
   <!-- ========================================================= -->
-  <!-- PUSH-LAYOUT SENSEI SIDEBAR                                -->
+  <!-- PUSH-LAYOUT SENSEI SIDEBAR (SENSEI ONLY)                  -->
   <!-- ========================================================= -->
   <aside id="sensei-sidebar" class="hidden fixed top-0 left-0 z-40 h-full w-[17.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
     <div class="h-16 px-5 flex items-center justify-between border-b border-neutral-800">
@@ -189,7 +175,7 @@
       </button>
 
       <button type="button" onclick="navigateSenseiTab('results')" id="nav-tab-results" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-neutral-300 hover:bg-neutral-900 hover:text-white transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
         <span>Rekap &amp; Koreksi</span>
       </button>
     </nav>
@@ -206,7 +192,7 @@
   <!-- ========================================================= -->
   <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
 
-    <!-- Minimalist Header (h-16): Hamburger (≡ - Sensei Only), Red Pill Badge, Blinking LED, SENSEI Button -->
+    <!-- Minimalist Header (h-16): Hamburger & Futuristic LED (Sensei Only), Red Pill Badge, SENSEI Button -->
     <header class="sticky top-0 z-30 h-16 bg-obsidian text-white border-b border-neutral-800">
       <div class="w-full h-full max-w-4xl mx-auto px-5 sm:px-8 flex items-center justify-between">
         <div class="flex items-center gap-3 min-w-0">
@@ -218,7 +204,7 @@
             小テスト
           </span>
 
-          <span id="firebase-led-dot" class="hidden led-online shrink-0"></span>
+          <span id="firebase-led-dot" class="hidden w-3 h-3 rounded-full led-online shrink-0"></span>
         </div>
 
         <button type="button" id="btn-sensei-header" onclick="openSenseiAuthModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-obsidian text-xs font-black uppercase tracking-wider transition shrink-0">
@@ -268,7 +254,7 @@
             </h1>
           </div>
 
-          <form onsubmit="startStudentExam(event)" class="px-6 sm:px-8 py-7 space-y-5">
+          <form id="student-login-form" onsubmit="startStudentExam(event)" class="px-6 sm:px-8 py-7 space-y-5">
             <div>
               <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Nama Lengkap</label>
               <input type="text" id="student-name-input" required placeholder="Masukkan nama lengkap..."
@@ -281,10 +267,27 @@
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold transition">
             </div>
 
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold leading-relaxed text-center">
+              Pengawas aktif: keluar tab lebih dari <strong>3 kali</strong> akan otomatis mengirim jawaban &amp; mengunci ujian.
+            </div>
+
             <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-crimson-600/20 transition">
               MULAI UJIAN
             </button>
           </form>
+
+          <!-- Locked Banner Shown If Student Already Completed or Was Locked Out on This Package -->
+          <div id="student-locked-notice" class="hidden px-6 sm:px-8 py-7 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-crimson-100 text-crimson-600 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <div class="p-4 rounded-2xl bg-crimson-50 border border-crimson-200">
+              <p id="student-locked-title" class="text-sm font-black text-crimson-700">Akses Ujian Terkunci</p>
+              <p id="student-locked-desc" class="text-xs text-neutral-600 mt-1.5 leading-relaxed">
+                Anda sudah menyelesaikan ujian ini atau melampaui batas keluar tab. Jawaban terakhir telah terkirim ke Sensei.
+              </p>
+            </div>
+          </div>
         </div>
 
         <!-- 1C. Active Exam Paper -->
@@ -299,7 +302,7 @@
 
             <div class="flex items-center gap-2.5">
               <div id="violation-pill" class="hidden px-2.5 py-1.5 rounded-xl bg-red-100 text-crimson-700 text-xs font-extrabold">
-                Pelanggaran: <span id="violation-count-label">0</span>
+                Peringatan: <span id="violation-count-label">0</span> / 3
               </div>
               <div class="px-3.5 py-1.5 rounded-xl bg-obsidian text-white font-mono text-sm sm:text-base font-black tracking-wider">
                 <span id="exam-timer-display">20:00</span>
@@ -317,22 +320,23 @@
           </div>
         </div>
 
-        <!-- 1D. Exam Submitted Result Card -->
+        <!-- 1D. Exam Submitted Result Card (NO SCORE DISPLAYED TO STUDENT) -->
         <div id="student-submitted-card" class="hidden w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
-          <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+          <div id="submitted-card-header" class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center">
+            <div id="submitted-icon-box" class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
               <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
             </div>
-            <h2 class="text-xl font-black text-white">Jawaban Terkirim!</h2>
+            <h2 id="submitted-heading" class="text-xl font-black text-white">Jawaban Terkirim!</h2>
             <p id="submitted-exam-title" class="jp-font text-xs text-neutral-300 mt-1">小テスト</p>
           </div>
           <div class="px-6 sm:px-8 py-7 space-y-5 text-center">
-            <div class="p-5 rounded-2xl bg-slate-50 border border-gray-200">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-500">Skor</div>
-              <div id="submitted-score-display" class="text-4xl font-black text-obsidian mt-1">0 <span class="text-lg font-bold text-neutral-400">/ 100</span></div>
-              <div id="submitted-status-note" class="mt-2 inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
-                Selesai
+            <div id="submitted-message-box" class="p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+              <div id="submitted-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                Terkirim ke Sensei
               </div>
+              <p id="submitted-description" class="text-xs text-neutral-600 leading-relaxed pt-1">
+                Terima kasih telah mengerjakan ujian. Jawaban Anda telah masuk ke sistem dan akan dikoreksi oleh Sensei.
+              </p>
             </div>
             <button type="button" onclick="resetStudentToHome()" class="w-full py-3.5 px-5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
               Selesai
@@ -456,7 +460,7 @@
 
         <!-- TAB 2C: REKAP & KOREKSI -->
         <div id="sensei-panel-results" class="hidden space-y-5">
-          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm flex items-center justify-between gap-4">
+          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-base sm:text-lg font-black text-obsidian">Rekap &amp; Koreksi Nilai</h2>
             <button type="button" onclick="exportResultsCsv()" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
               Export CSV
@@ -492,7 +496,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: ANTI-CHEAT WARNING & SIREN + VIBRATION           -->
+  <!-- MODAL 2: ANTI-CHEAT WARNING (MAX 3 WARNINGS)              -->
   <!-- ========================================================= -->
   <div id="anticheat-modal" class="fixed inset-0 z-50 hidden bg-crimson-900/90 backdrop-blur-md flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-md w-full mx-auto overflow-hidden shadow-2xl border-4 border-crimson-600 text-center">
@@ -504,8 +508,13 @@
         <p class="text-xs text-red-300 font-bold mt-1">Dilarang berpindah tab atau meninggalkan layar selama ujian.</p>
       </div>
       <div class="p-6 space-y-4">
-        <div class="p-3 rounded-2xl bg-crimson-50 border border-crimson-200 text-xs font-bold text-crimson-800">
-          Pelanggaran tercatat: <span id="modal-violation-count">1</span>x
+        <div class="p-3.5 rounded-2xl bg-crimson-50 border border-crimson-200 space-y-1">
+          <div class="text-xs font-black text-crimson-800">
+            Peringatan ke-<span id="modal-violation-count">1</span> dari 3
+          </div>
+          <div id="modal-violation-remaining" class="text-[11px] font-bold text-neutral-600">
+            Jika keluar tab lebih dari 3 kali, jawaban otomatis terkirim dan ujian terkunci.
+          </div>
         </div>
         <button type="button" onclick="dismissAntiCheatWarning()" class="w-full py-3.5 px-5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider transition">
           Kembali Mengerjakan
@@ -523,12 +532,12 @@
         <h3 class="text-sm font-black uppercase">Konfirmasi Kirim</h3>
       </div>
       <div class="p-6 space-y-4 text-center">
-        <p class="text-sm text-neutral-700 font-medium">Kirim semua jawaban ujian sekarang?</p>
+        <p class="text-sm text-neutral-700 font-medium">Kirim semua jawaban ujian sekarang? Setelah terkirim Anda tidak dapat mengerjakan ulang.</p>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" onclick="closeConfirmSubmitModal()" class="py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
             Batal
           </button>
-          <button type="button" onclick="confirmAndSubmitExam()" class="py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+          <button type="button" onclick="confirmAndSubmitExam(false, false)" class="py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
             Kirim
           </button>
         </div>
@@ -554,13 +563,18 @@
         </div>
       </div>
       <div id="detail-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50"></div>
-      <div class="px-6 py-4 bg-white border-t border-gray-200 flex items-center justify-end gap-3 shrink-0">
-        <button type="button" onclick="closeSubmissionDetailModal()" class="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
-          Tutup
+      <div class="px-6 py-4 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <button type="button" onclick="deleteActiveSubmissionRecord()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 text-xs font-extrabold uppercase">
+          Hapus &amp; Buka Kunci Siswa
         </button>
-        <button type="button" onclick="saveSubmissionManualGrades()" class="px-6 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
-          Simpan Nilai
-        </button>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="closeSubmissionDetailModal()" class="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
+            Tutup
+          </button>
+          <button type="button" onclick="saveSubmissionManualGrades()" class="px-6 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+            Simpan Nilai
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -616,6 +630,7 @@
       onSnapshot,
       addDoc,
       updateDoc,
+      deleteDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -633,6 +648,7 @@
     const db = getFirestore(app);
 
     const SENSEI_PIN = "089614089622";
+    const MAX_ALLOWED_TAB_WARNINGS = 3; // Maximum 3 warnings; on 4th exit (>3), auto-submit & lock
     const LEVELS = ["入門", "初級１", "初級２"];
     const IRODORI_PACKAGES = [
       { key: "1-6", label: "第１－６課" },
@@ -654,10 +670,12 @@
       currentPackageData: null,
       submissions: [],
       isExamActive: false,
+      isSubmittingNow: false,
       studentName: "",
       studentClass: "",
       studentAnswers: {},
       violations: 0,
+      lastViolationTimestamp: 0,
       timerSeconds: 1200,
       timerInterval: null,
       sirenInterval: null,
@@ -667,7 +685,7 @@
     };
 
     // ---------------------------------------------------------
-    // HELPERS & NORMALIZATION
+    // HELPERS & LOCK STATE MANAGEMENT
     // ---------------------------------------------------------
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -724,6 +742,49 @@
 
     function getPackageDocId(mode, level, pkgKey) {
       return `${mode}_${level}_${pkgKey}`;
+    }
+
+    function getDeviceLockKey() {
+      const pkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
+      const titleSlug = normalizeAnswerText(state.customExamTitle);
+      return `exam_lock_${pkgId}_${titleSlug}`;
+    }
+
+    function setDeviceExamLock(reasonLabel) {
+      try {
+        localStorage.setItem(getDeviceLockKey(), JSON.stringify({
+          locked: true,
+          reason: reasonLabel,
+          studentName: state.studentName,
+          lockedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function getDeviceExamLock() {
+      try {
+        const raw = localStorage.getItem(getDeviceLockKey());
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearDeviceExamLockForTitle(mode, level, pkgKey, examTitle) {
+      try {
+        const pkgId = getPackageDocId(mode, level, pkgKey);
+        const titleSlug = normalizeAnswerText(examTitle);
+        localStorage.removeItem(`exam_lock_${pkgId}_${titleSlug}`);
+      } catch (e) {}
+    }
+
+    function isStudentNameAlreadySubmittedForCurrentExam(name) {
+      const normName = normalizeAnswerText(name);
+      const normTitle = normalizeAnswerText(state.customExamTitle);
+      return state.submissions.some(s =>
+        normalizeAnswerText(s.studentName) === normName &&
+        normalizeAnswerText(s.examTitle) === normTitle
+      );
     }
 
     function buildDefaultShotestSample(level, pkgKey) {
@@ -884,7 +945,7 @@
 
         if ("serviceWorker" in navigator) {
           const swCode = `
-            const CACHE_NAME = 'irodori-shotest-pwa-v2';
+            const CACHE_NAME = 'irodori-shotest-pwa-v3';
             self.addEventListener('install', (event) => {
               self.skipWaiting();
             });
@@ -917,7 +978,7 @@
     async function initFirebaseAndListeners() {
       setupPwaAssets();
 
-      const cached = localStorage.getItem("irodori_exam_settings_v5");
+      const cached = localStorage.getItem("irodori_exam_settings_v6");
       if (cached) {
         try {
           Object.assign(state, JSON.parse(cached));
@@ -941,7 +1002,7 @@
             state.customExamTitle = data.customExamTitle || getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
             state.durationMinutes = Number(data.durationMinutes) || (state.examMode === "shotest" ? 20 : 90);
 
-            localStorage.setItem("irodori_exam_settings_v5", JSON.stringify({
+            localStorage.setItem("irodori_exam_settings_v6", JSON.stringify({
               sessionActive: state.sessionActive,
               examMode: state.examMode,
               level: state.level,
@@ -967,7 +1028,18 @@
           snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
           list.sort((a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0));
           state.submissions = list;
-          if (state.isSensei) renderResultsList();
+
+          // If Sensei deleted the submission for the locked student on this device, automatically unlock
+          const lockInfo = getDeviceExamLock();
+          if (lockInfo && lockInfo.studentName && !isStudentNameAlreadySubmittedForCurrentExam(lockInfo.studentName)) {
+            clearDeviceExamLockForTitle(state.examMode, state.level, state.packageKey, state.customExamTitle);
+          }
+
+          if (state.isSensei) {
+            renderResultsList();
+          } else {
+            syncAllUiFromState();
+          }
         });
 
         await loadPackageData(state.examMode, state.level, state.packageKey);
@@ -1007,7 +1079,7 @@
         durationMinutes: state.durationMinutes,
         updatedAt: serverTimestamp()
       };
-      localStorage.setItem("irodori_exam_settings_v5", JSON.stringify(payload));
+      localStorage.setItem("irodori_exam_settings_v6", JSON.stringify(payload));
       try {
         await setDoc(doc(db, "irodori_exam_config", "global"), payload, { merge: true });
         if (notify) showToast("Pengaturan tersimpan!");
@@ -1040,17 +1112,44 @@
       const badgeEl = document.getElementById("header-mode-badge");
       if (badgeEl) badgeEl.textContent = activeBadge;
 
+      // Sensei-Only Header Controls (Hamburger & Futuristic LED)
+      const sidebarBtn = document.getElementById("btn-sidebar-toggle");
+      const ledDot = document.getElementById("firebase-led-dot");
+      if (sidebarBtn) sidebarBtn.classList.toggle("hidden", !state.isSensei);
+      if (ledDot) ledDot.classList.toggle("hidden", !state.isSensei);
+
       const waitTheme = document.getElementById("waiting-exam-theme");
       const startTheme = document.getElementById("start-exam-theme");
-
       if (waitTheme) waitTheme.textContent = state.customExamTitle;
       if (startTheme) startTheme.textContent = state.customExamTitle;
 
-      // Student Screen Visibility
+      // Student Screen Visibility & Device Lock Check
       const submittedCard = document.getElementById("student-submitted-card");
       if (!state.isExamActive && submittedCard && submittedCard.classList.contains("hidden")) {
         document.getElementById("student-waiting-card").classList.toggle("hidden", state.sessionActive);
         document.getElementById("student-start-card").classList.toggle("hidden", !state.sessionActive);
+
+        const lockInfo = getDeviceExamLock();
+        const loginForm = document.getElementById("student-login-form");
+        const lockedNotice = document.getElementById("student-locked-notice");
+        if (lockInfo && lockInfo.locked) {
+          if (loginForm) loginForm.classList.add("hidden");
+          if (lockedNotice) {
+            lockedNotice.classList.remove("hidden");
+            const titleEl = document.getElementById("student-locked-title");
+            const descEl = document.getElementById("student-locked-desc");
+            if (lockInfo.reason === "CHEAT_LIMIT") {
+              if (titleEl) titleEl.textContent = "Ujian Terkunci (Batas Keluar Tab)";
+              if (descEl) descEl.textContent = `Sesi ujian atas nama ${escapeHtml(lockInfo.studentName || "Siswa")} telah dikunci karena keluar tab lebih dari 3 kali. Jawaban yang sudah dikerjakan telah otomatis dikirim ke Sensei.`;
+            } else {
+              if (titleEl) titleEl.textContent = "Ujian Sudah Selesai";
+              if (descEl) descEl.textContent = `Anda (${escapeHtml(lockInfo.studentName || "Siswa")}) sudah mengumpulkan jawaban untuk ujian ini dan tidak dapat mengerjakan ulang.`;
+            }
+          }
+        } else {
+          if (loginForm) loginForm.classList.remove("hidden");
+          if (lockedNotice) lockedNotice.classList.add("hidden");
+        }
       }
 
       // Capsule Switch Sync
@@ -1166,11 +1265,10 @@
       if (pinVal === SENSEI_PIN) {
         state.isSensei = true;
         closeSenseiAuthModal();
-        document.getElementById("btn-sidebar-toggle").classList.remove("hidden");
-        document.getElementById("firebase-led-dot").classList.remove("hidden");
         document.getElementById("sensei-sidebar").classList.remove("hidden");
         document.getElementById("student-view").classList.add("hidden");
         document.getElementById("sensei-view").classList.remove("hidden");
+        syncAllUiFromState();
         toggleSenseiSidebar(true);
         navigateSenseiTab("control");
         showToast("Mode Sensei aktif");
@@ -1182,8 +1280,6 @@
     function exitSenseiMode() {
       toggleSenseiSidebar(false);
       state.isSensei = false;
-      document.getElementById("btn-sidebar-toggle").classList.add("hidden");
-      document.getElementById("firebase-led-dot").classList.add("hidden");
       document.getElementById("sensei-sidebar").classList.add("hidden");
       document.getElementById("sensei-view").classList.add("hidden");
       document.getElementById("student-view").classList.remove("hidden");
@@ -1600,7 +1696,7 @@
       return html;
     }
 
-    // Focus-Safe Particle Sentence Handler (Never re-renders the active sentence input)
+    // Focus-Safe Particle Sentence Handler (Never re-renders active sentence input)
     function handlePartDSentenceInput(rIdx, val) {
       const pkg = state.currentPackageData;
       const row = pkg.sectionD[rIdx];
@@ -1682,7 +1778,7 @@
     }
 
     // ---------------------------------------------------------
-    // STUDENT EXAM EXECUTION & ANTI-CHEAT MONITOR
+    // STUDENT EXAM EXECUTION & ANTI-CHEAT MONITOR (MAX 3 EXITS)
     // ---------------------------------------------------------
     function startStudentExam(e) {
       e.preventDefault();
@@ -1690,9 +1786,25 @@
         showToast("Sesi belum dibuka.", true);
         return;
       }
+
+      const existingLock = getDeviceExamLock();
+      if (existingLock && existingLock.locked) {
+        syncAllUiFromState();
+        showToast("Akses ujian pada perangkat ini sudah terkunci.", true);
+        return;
+      }
+
       const name = document.getElementById("student-name-input").value.trim();
       const cls = document.getElementById("student-class-input").value.trim();
       if (!name || !cls) return;
+
+      if (isStudentNameAlreadySubmittedForCurrentExam(name)) {
+        state.studentName = name;
+        setDeviceExamLock("ALREADY_SUBMITTED");
+        syncAllUiFromState();
+        showToast("Nama ini sudah mengumpulkan jawaban untuk ujian ini.", true);
+        return;
+      }
 
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1702,10 +1814,12 @@
       } catch (err) {}
 
       state.isExamActive = true;
+      state.isSubmittingNow = false;
       state.studentName = name;
       state.studentClass = cls;
       state.studentAnswers = {};
       state.violations = 0;
+      state.lastViolationTimestamp = 0;
       state.timerSeconds = (Number(state.durationMinutes) || (state.examMode === "shotest" ? 20 : 90)) * 60;
 
       document.getElementById("student-start-card").classList.add("hidden");
@@ -1733,7 +1847,7 @@
         updateTimerDisplay();
         if (state.timerSeconds <= 0) {
           clearInterval(state.timerInterval);
-          confirmAndSubmitExam(true);
+          confirmAndSubmitExam(true, false);
         }
       }, 1000);
     }
@@ -2052,14 +2166,36 @@
     }
 
     // ---------------------------------------------------------
-    // ANTI-CHEAT SIREN & VIBRATION
+    // ANTI-CHEAT SIREN & VIBRATION (MAX 3 WARNINGS, >3 AUTO-SUBMIT)
     // ---------------------------------------------------------
     function triggerViolationAlert() {
-      if (!state.isExamActive) return;
+      if (!state.isExamActive || state.isSubmittingNow) return;
+
+      // Debounce rapid dual-events (e.g., blur + visibilitychange firing within 400ms)
+      const now = Date.now();
+      if (now - state.lastViolationTimestamp < 450) return;
+      state.lastViolationTimestamp = now;
+
       state.violations += 1;
+
+      // If student exited tab MORE than 3 times (i.e. on the 4th violation), immediately auto-submit & lock
+      if (state.violations > MAX_ALLOWED_TAB_WARNINGS) {
+        confirmAndSubmitExam(false, true);
+        return;
+      }
+
       document.getElementById("violation-pill").classList.remove("hidden");
       document.getElementById("violation-count-label").textContent = String(state.violations);
       document.getElementById("modal-violation-count").textContent = String(state.violations);
+
+      const remaining = MAX_ALLOWED_TAB_WARNINGS - state.violations;
+      const remEl = document.getElementById("modal-violation-remaining");
+      if (remEl) {
+        remEl.textContent = remaining === 0
+          ? "PERINGATAN TERAKHIR (3/3)! Jika keluar tab 1 kali lagi, jawaban otomatis terkirim dan ujian terkunci."
+          : `Sisa toleransi: ${remaining} kali lagi sebelum otomatis terkirim & terkunci.`;
+      }
+
       document.getElementById("anticheat-modal").classList.remove("hidden");
       startSirenAndVibration();
     }
@@ -2132,7 +2268,7 @@
     });
 
     // ---------------------------------------------------------
-    // GRADING & SUBMISSION
+    // GRADING & SUBMISSION (SCORES COMPLETED ITEMS ONLY; HIDDEN FROM STUDENT)
     // ---------------------------------------------------------
     function openConfirmSubmitModal() {
       document.getElementById("confirm-submit-modal").classList.remove("hidden");
@@ -2142,7 +2278,10 @@
       document.getElementById("confirm-submit-modal").classList.add("hidden");
     }
 
-    async function confirmAndSubmitExam(isAutoTimeout = false) {
+    async function confirmAndSubmitExam(isAutoTimeout = false, isCheatLimitExceeded = false) {
+      if (state.isSubmittingNow) return;
+      state.isSubmittingNow = true;
+
       closeConfirmSubmitModal();
       stopSirenAndVibration();
       document.getElementById("anticheat-modal").classList.add("hidden");
@@ -2153,6 +2292,7 @@
       const itemsBreakdown = [];
       let autoScore = 0;
 
+      // Calculate score strictly from what the student has already answered so far
       if (state.examMode === "shotest") {
         pkg.questions.forEach((q, idx) => {
           const ans = state.studentAnswers[`q_${idx}`];
@@ -2257,6 +2397,10 @@
         });
       }
 
+      const submissionStatus = isCheatLimitExceeded
+        ? "TERKUNCI (>3x KELUAR TAB)"
+        : (state.examMode === "irodori" ? "MENUNGGU KOREKSI" : "SELESAI");
+
       const submissionRecord = {
         studentName: state.studentName,
         studentClass: state.studentClass,
@@ -2265,13 +2409,17 @@
         level: state.level,
         packageKey: state.packageKey,
         totalScore: autoScore,
-        status: state.examMode === "irodori" ? "MENUNGGU KOREKSI" : "SELESAI",
+        status: submissionStatus,
         violations: state.violations,
         autoTimeout: Boolean(isAutoTimeout),
+        cheatLocked: Boolean(isCheatLimitExceeded),
         submittedAtMs: Date.now(),
         submittedAtLabel: new Date().toLocaleString("id-ID"),
         breakdown: itemsBreakdown
       };
+
+      // Lock exam on this device so student cannot retake it
+      setDeviceExamLock(isCheatLimitExceeded ? "CHEAT_LIMIT" : "COMPLETED");
 
       try {
         await addDoc(collection(db, "irodori_exam_submissions"), submissionRecord);
@@ -2280,18 +2428,36 @@
         state.submissions.unshift(submissionRecord);
       }
 
+      // Render Student Confirmation Card WITHOUT ANY SCORE DISPLAY
       document.getElementById("student-exam-paper").classList.add("hidden");
       document.getElementById("student-submitted-card").classList.remove("hidden");
       document.getElementById("submitted-exam-title").textContent = state.customExamTitle;
-      document.getElementById("submitted-score-display").innerHTML = `${autoScore} <span class="text-lg font-bold text-neutral-400">/ 100</span>`;
-      const noteEl = document.getElementById("submitted-status-note");
-      if (state.examMode === "irodori") {
-        noteEl.textContent = "Menunggu Koreksi Essay";
-        noteEl.className = "mt-2 inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800";
+
+      const headerEl = document.getElementById("submitted-card-header");
+      const iconBox = document.getElementById("submitted-icon-box");
+      const headingEl = document.getElementById("submitted-heading");
+      const badgeEl = document.getElementById("submitted-status-badge");
+      const descEl = document.getElementById("submitted-description");
+
+      if (isCheatLimitExceeded) {
+        headerEl.className = "bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-crimson-600 text-center";
+        iconBox.className = "w-12 h-12 rounded-2xl bg-crimson-600/20 text-crimson-500 flex items-center justify-center mx-auto mb-3";
+        iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+        headingEl.textContent = "Ujian Dihentikan & Terkunci";
+        badgeEl.textContent = "Otomatis Terkirim (>3x Keluar Tab)";
+        badgeEl.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-crimson-100 text-crimson-700";
+        descEl.textContent = "Anda keluar tab lebih dari 3 kali. Jawaban yang sudah sempat dikerjakan telah otomatis dikirim ke Sensei dan sesi ujian Anda dikunci.";
       } else {
-        noteEl.textContent = "Selesai";
-        noteEl.className = "mt-2 inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
+        headerEl.className = "bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center";
+        iconBox.className = "w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3";
+        iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+        headingEl.textContent = "Jawaban Terkirim!";
+        badgeEl.textContent = "Terkirim ke Sensei";
+        badgeEl.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
+        descEl.textContent = "Terima kasih telah mengerjakan ujian. Jawaban Anda telah masuk ke sistem dan akan dikoreksi oleh Sensei.";
       }
+
+      state.isSubmittingNow = false;
     }
 
     function resetStudentToHome() {
@@ -2300,7 +2466,7 @@
     }
 
     // ---------------------------------------------------------
-    // RESULTS & MANUAL ESSAY GRADING
+    // RESULTS & MANUAL ESSAY GRADING (SENSEI ONLY)
     // ---------------------------------------------------------
     function renderResultsList() {
       const container = document.getElementById("results-list-container");
@@ -2312,6 +2478,11 @@
 
       container.innerHTML = state.submissions.map(sub => {
         const isPending = sub.status === "MENUNGGU KOREKSI";
+        const isLocked = sub.cheatLocked || (sub.status || "").includes("TERKUNCI");
+        const statusBadgeClass = isLocked
+          ? "bg-red-100 text-crimson-700"
+          : (isPending ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800");
+
         return `
           <div onclick="openSubmissionDetailModal('${escapeHtml(sub.id)}')"
             class="bg-white rounded-2xl border border-gray-200 hover:border-crimson-600 px-5 py-4 shadow-sm cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2319,12 +2490,12 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-black text-sm text-obsidian">${escapeHtml(sub.studentName)}</span>
                 <span class="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-xs font-bold">${escapeHtml(sub.studentClass)}</span>
-                ${sub.violations > 0 ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-crimson-700 text-xs font-extrabold">${sub.violations}x</span>` : ""}
+                ${sub.violations > 0 ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-crimson-700 text-xs font-extrabold">Keluar Tab: ${sub.violations}x</span>` : ""}
               </div>
               <div class="jp-font text-xs font-bold text-neutral-500 truncate">${escapeHtml(sub.examTitle)}</div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isPending ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${escapeHtml(sub.status)}</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeClass}">${escapeHtml(sub.status)}</span>
               <span class="px-3 py-1 rounded-xl bg-obsidian text-white font-black text-xs">${sub.totalScore} / 100</span>
             </div>
           </div>
@@ -2338,7 +2509,7 @@
       state.activeReviewId = subId;
 
       document.getElementById("detail-student-name").textContent = `${sub.studentName} (${sub.studentClass})`;
-      document.getElementById("detail-exam-meta").textContent = `${sub.examTitle}`;
+      document.getElementById("detail-exam-meta").textContent = `${sub.examTitle} • Keluar Tab: ${sub.violations || 0}x`;
       document.getElementById("detail-total-score").textContent = `${sub.totalScore} / 100`;
 
       const body = document.getElementById("detail-modal-body");
@@ -2407,6 +2578,19 @@
       }
       closeSubmissionDetailModal();
       renderResultsList();
+    }
+
+    async function deleteActiveSubmissionRecord() {
+      const sub = state.submissions.find(s => s.id === state.activeReviewId);
+      if (!sub) return;
+      try {
+        await deleteDoc(doc(db, "irodori_exam_submissions", sub.id));
+      } catch (e) {}
+      state.submissions = state.submissions.filter(s => s.id !== sub.id);
+      clearDeviceExamLockForTitle(sub.examMode || state.examMode, sub.level || state.level, sub.packageKey || state.packageKey, sub.examTitle || state.customExamTitle);
+      closeSubmissionDetailModal();
+      renderResultsList();
+      showToast("Data dihapus & akses siswa dibuka kembali");
     }
 
     function closeSubmissionDetailModal() {
@@ -2479,6 +2663,7 @@
       openSubmissionDetailModal,
       setBreakdownItemScore,
       saveSubmissionManualGrades,
+      deleteActiveSubmissionRecord,
       closeSubmissionDetailModal,
       exportResultsCsv
     });
