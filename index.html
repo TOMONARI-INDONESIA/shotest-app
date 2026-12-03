@@ -96,7 +96,7 @@
     }
     @media (min-width: 1024px) {
       body.sidebar-open #main-wrapper {
-        padding-left: 17.5rem;
+        padding-left: 16.5rem;
       }
     }
 
@@ -149,9 +149,9 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- PUSH-LAYOUT SENSEI SIDEBAR (HIDDEN FOR STUDENTS)          -->
+  <!-- STREAMLINED PUSH-LAYOUT SENSEI SIDEBAR (NO DUPLICATES)    -->
   <!-- ========================================================= -->
-  <aside id="sensei-sidebar" class="hidden fixed top-0 left-0 z-40 h-full w-[17.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
+  <aside id="sensei-sidebar" class="hidden fixed top-0 left-0 z-40 h-full w-[16.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
     <div class="h-16 px-5 flex items-center justify-between border-b border-neutral-800">
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-crimson-600"></span>
@@ -162,32 +162,7 @@
       </button>
     </div>
 
-    <!-- Clean Capsule Toggle (ON / OFF) -->
-    <div class="px-5 py-4 border-b border-neutral-800 flex items-center justify-between">
-      <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-300">Sesi Ujian</span>
-      <button type="button" id="sidebar-capsule-toggle" onclick="toggleGlobalSession()" role="switch" aria-checked="false" class="capsule-track">
-        <span class="text-[10px] font-black text-white pl-0.5 select-none">ON</span>
-        <span class="text-[10px] font-black text-neutral-400 ml-auto pr-0.5 select-none">OFF</span>
-        <span class="capsule-knob"></span>
-      </button>
-    </div>
-
-    <!-- Quick Mode Switcher inside Sidebar -->
-    <div class="px-5 py-3.5 border-b border-neutral-800 space-y-2">
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Mode Ujian Aktif</div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="switchExamMode('shotest')" id="sidebar-mode-shotest"
-          class="jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-crimson-600 text-white border border-crimson-500 transition">
-          小テスト
-        </button>
-        <button type="button" onclick="switchExamMode('irodori')" id="sidebar-mode-irodori"
-          class="jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-700 transition">
-          いろどり試験
-        </button>
-      </div>
-    </div>
-
-    <!-- Navigation Links -->
+    <!-- Navigation Links Only -->
     <nav class="p-4 space-y-2 flex-1 overflow-y-auto">
       <button type="button" onclick="navigateSenseiTab('control')" id="nav-tab-control" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-crimson-600 text-white transition">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -200,11 +175,8 @@
       </button>
     </nav>
 
-    <!-- PIN Change & Exit Sensei -->
-    <div class="p-4 border-t border-neutral-800 space-y-2">
-      <button type="button" onclick="openChangePinModal()" class="w-full py-2.5 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white text-xs font-extrabold uppercase tracking-wider border border-neutral-700 transition">
-        Ganti PIN Sensei
-      </button>
+    <!-- Exit Sensei Footer Only -->
+    <div class="p-4 border-t border-neutral-800">
       <button type="button" onclick="exitSenseiMode()" class="w-full py-2.5 px-4 rounded-xl bg-crimson-600/20 hover:bg-crimson-600 text-crimson-300 hover:text-white text-xs font-extrabold uppercase tracking-wider border border-crimson-700/60 transition">
         Keluar Mode Sensei
       </button>
@@ -294,8 +266,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Kelas / Keterangan</label>
-              <input type="text" id="student-class-input" required placeholder="Contoh: Kelas A"
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Kelas</label>
+              <input type="text" id="student-class-input" required placeholder="Contoh: JFT 83"
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold transition">
             </div>
 
@@ -473,7 +445,7 @@
           <div id="editor-workspace" class="space-y-4"></div>
         </div>
 
-        <!-- TAB 2B: REKAP NILAI PERMANEN & PDF RESMI -->
+        <!-- TAB 2B: REKAP NILAI PERMANEN & MANAJEMEN PER KELAS -->
         <div id="sensei-panel-results" class="hidden space-y-5">
           <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -498,7 +470,13 @@
               </div>
             </div>
 
-            <!-- Filter by Exam Package & Search Class/Name -->
+            <!-- Dynamic Class Filter Capsule Bar -->
+            <div class="pt-3 border-t border-gray-100 space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-500">Kelompok Kelas</div>
+              <div id="rekap-class-pills" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Filter by Exam Package & Search Name -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
               <div>
                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-neutral-500 mb-1">Filter Paket Ujian</label>
@@ -515,7 +493,7 @@
             </div>
           </div>
 
-          <div id="results-list-container" class="space-y-3"></div>
+          <div id="results-list-container" class="space-y-4"></div>
         </div>
 
       </section>
@@ -539,40 +517,6 @@
         <button type="submit" class="w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider transition">
           Masuk
         </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL 1B: CHANGE SENSEI PIN                               -->
-  <!-- ========================================================= -->
-  <div id="change-pin-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
-    <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
-      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between">
-        <span class="font-black text-xs uppercase tracking-wider">Ganti PIN Sensei</span>
-        <button type="button" onclick="closeChangePinModal()" class="text-neutral-400 hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form onsubmit="saveNewSenseiPin(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">PIN Baru (Minimal 4 Karakter)</label>
-          <input type="password" id="new-sensei-pin-input" required minlength="4" placeholder="Masukkan PIN baru..."
-            class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center font-mono text-base tracking-widest">
-        </div>
-        <div>
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Konfirmasi PIN Baru</label>
-          <input type="password" id="confirm-sensei-pin-input" required minlength="4" placeholder="Ulangi PIN baru..."
-            class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center font-mono text-base tracking-widest">
-        </div>
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <button type="button" onclick="closeChangePinModal()" class="py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
-            Batal
-          </button>
-          <button type="submit" class="py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
-            Simpan PIN
-          </button>
-        </div>
       </form>
     </div>
   </div>
@@ -688,15 +632,15 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 6: DOUBLE CONFIRMATION RESET ALL RESULTS            -->
+  <!-- MODAL 6: DOUBLE CONFIRMATION DELETE CLASS / RESET ALL     -->
   <!-- ========================================================= -->
   <div id="reset-all-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
       <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600">
-        <h3 class="text-sm font-black uppercase text-crimson-500">Hapus Permanen Semua Rekap?</h3>
+        <h3 id="reset-modal-title" class="text-sm font-black uppercase text-crimson-500">Hapus Permanen Semua Rekap?</h3>
       </div>
       <div class="p-6 space-y-4">
-        <p class="text-xs text-neutral-700 leading-relaxed">
+        <p id="reset-modal-desc" class="text-xs text-neutral-700 leading-relaxed">
           Seluruh data rekap nilai akan dihapus permanen dari semua penyimpanan lokal dan server. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.
         </p>
         <input type="text" id="reset-confirm-input" placeholder="Ketik HAPUS"
@@ -706,7 +650,7 @@
             Batal
           </button>
           <button type="button" onclick="confirmResetAllResults()" class="py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
-            Reset Semua
+            Hapus Permanen
           </button>
         </div>
       </div>
@@ -748,8 +692,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const DEFAULT_SENSEI_PIN = "089614089622";
-    const PIN_STORAGE_KEY = "tomonari_sensei_pin_v1";
+    const SENSEI_PIN = "089614089622";
     const APP_ID = "tomonari-exam-app";
     const REKAP_PRIMARY_KEY = "tomonari_shotest_rekap_v2";
     const REKAP_MIRROR_KEY = "tomonari_shotest_rekap_mirror";
@@ -772,7 +715,6 @@
 
     const state = {
       isSensei: false,
-      senseiPin: localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_SENSEI_PIN,
       sessionActive: false,
       examMode: "shotest",
       level: "入門",
@@ -785,6 +727,8 @@
       submissions: [],
       deletedIds: new Set(),
       deviceLocksCache: {},
+      activeRekapClass: "ALL",
+      pendingDeleteClass: null,
       isExamActive: false,
       isSubmitting: false,
       isCurrentlyAway: false,
@@ -940,17 +884,29 @@
       try { localStorage.setItem(REKAP_LEGACY_KEY, payload); } catch (e) {}
     }
 
+    function normalizeClassLabel(rawClass) {
+      const cleaned = String(rawClass || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toUpperCase();
+      return cleaned || "Tanpa Kelas";
+    }
+
     function unionMergePermanentRecords(listsArray, deletedSet) {
       const del = deletedSet || new Set();
       const map = new Map();
       (listsArray || []).forEach(list => {
         (list || []).forEach(item => {
           if (!item || !item.id || del.has(item.id)) return;
-          const prev = map.get(item.id);
-          const itemTs = Number(item.updatedAtMs || item.submittedAtMs || 0);
+          const normalizedItem = {
+            ...item,
+            studentClass: normalizeClassLabel(item.studentClass)
+          };
+          const prev = map.get(normalizedItem.id);
+          const itemTs = Number(normalizedItem.updatedAtMs || normalizedItem.submittedAtMs || 0);
           const prevTs = prev ? Number(prev.updatedAtMs || prev.submittedAtMs || 0) : -1;
           if (!prev || itemTs >= prevTs) {
-            map.set(item.id, item);
+            map.set(normalizedItem.id, normalizedItem);
           }
         });
       });
@@ -1009,7 +965,7 @@
       if (locks[sig] && locks[sig].locked) return true;
 
       const normInputName = normalizeAnswerText(studentNameInput);
-      const normInputClass = normalizeAnswerText(studentClassInput);
+      const normInputClass = normalizeClassLabel(studentClassInput);
       if (normInputName) {
         const foundSub = (state.submissions || []).find(sub => {
           if (!sub) return false;
@@ -1020,7 +976,7 @@
             normalizeAnswerText(sub.examTitle) === normalizeAnswerText(state.customExamTitle);
           if (!samePackage) return false;
           const sameName = normalizeAnswerText(sub.studentName) === normInputName;
-          const sameClass = !normInputClass || normalizeAnswerText(sub.studentClass) === normInputClass;
+          const sameClass = !studentClassInput || normalizeClassLabel(sub.studentClass) === normInputClass;
           return sameName && sameClass;
         });
         if (foundSub) return true;
@@ -1590,32 +1546,17 @@
         document.getElementById("student-start-card").classList.toggle("hidden", !state.sessionActive);
       }
 
-      const sideCap = document.getElementById("sidebar-capsule-toggle");
       const ctrlCap = document.getElementById("control-capsule-toggle");
       const ctrlText = document.getElementById("control-session-text");
-      [sideCap, ctrlCap].forEach(el => {
-        if (!el) return;
-        el.classList.toggle("is-on", state.sessionActive);
-        el.setAttribute("aria-checked", String(state.sessionActive));
-      });
+      if (ctrlCap) {
+        ctrlCap.classList.toggle("is-on", state.sessionActive);
+        ctrlCap.setAttribute("aria-checked", String(state.sessionActive));
+      }
       if (ctrlText) {
         ctrlText.textContent = state.sessionActive ? "ON" : "OFF";
         ctrlText.className = state.sessionActive
           ? "text-xs font-black uppercase text-crimson-600"
           : "text-xs font-black uppercase text-neutral-500";
-      }
-
-      const sideSho = document.getElementById("sidebar-mode-shotest");
-      const sideIro = document.getElementById("sidebar-mode-irodori");
-      if (sideSho) {
-        sideSho.className = state.examMode === "shotest"
-          ? "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-crimson-600 text-white border border-crimson-500 transition"
-          : "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-700 transition";
-      }
-      if (sideIro) {
-        sideIro.className = state.examMode === "irodori"
-          ? "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-crimson-600 text-white border border-crimson-500 transition"
-          : "jp-font py-2 px-2.5 rounded-xl text-xs font-black bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-700 transition";
       }
 
       const btnSho = document.getElementById("btn-mode-shotest");
@@ -1676,7 +1617,7 @@
     }
 
     // ---------------------------------------------------------
-    // SENSEI CONTROLS, PIN MANAGEMENT & NAVIGATION
+    // SENSEI CONTROLS & NAVIGATION
     // ---------------------------------------------------------
     function handleSidebarButtonClick() {
       if (!state.isSensei) return;
@@ -1709,8 +1650,7 @@
     function verifySenseiPin(e) {
       e.preventDefault();
       const pinVal = (document.getElementById("sensei-pin-input").value || "").trim();
-      const validPin = localStorage.getItem(PIN_STORAGE_KEY) || state.senseiPin || DEFAULT_SENSEI_PIN;
-      if (pinVal === validPin) {
+      if (pinVal === SENSEI_PIN) {
         state.isSensei = true;
         closeSenseiAuthModal();
         document.getElementById("sidebar-toggle-btn").classList.remove("hidden");
@@ -1725,38 +1665,6 @@
       } else {
         showToast("PIN salah!", true);
       }
-    }
-
-    function openChangePinModal() {
-      const a = document.getElementById("new-sensei-pin-input");
-      const b = document.getElementById("confirm-sensei-pin-input");
-      if (a) a.value = "";
-      if (b) b.value = "";
-      document.getElementById("change-pin-modal").classList.remove("hidden");
-    }
-
-    function closeChangePinModal() {
-      document.getElementById("change-pin-modal").classList.add("hidden");
-    }
-
-    function saveNewSenseiPin(e) {
-      e.preventDefault();
-      const newPin = (document.getElementById("new-sensei-pin-input").value || "").trim();
-      const confirmPin = (document.getElementById("confirm-sensei-pin-input").value || "").trim();
-      if (newPin.length < 4) {
-        showToast("PIN minimal 4 karakter!", true);
-        return;
-      }
-      if (newPin !== confirmPin) {
-        showToast("Konfirmasi PIN tidak cocok!", true);
-        return;
-      }
-      state.senseiPin = newPin;
-      try {
-        localStorage.setItem(PIN_STORAGE_KEY, newPin);
-      } catch (err) {}
-      closeChangePinModal();
-      showToast("PIN Sensei berhasil diperbarui!");
     }
 
     function exitSenseiMode() {
@@ -1783,7 +1691,7 @@
       });
       if (tabName === "control") renderEditorWorkspace();
       if (tabName === "results") {
-        populateRekapPackageFilter();
+        populateRekapFilters();
         renderResultsList();
       }
       if (window.innerWidth < 1024) toggleSenseiSidebar(false);
@@ -2376,7 +2284,7 @@
         return;
       }
       const name = document.getElementById("student-name-input").value.trim();
-      const cls = document.getElementById("student-class-input").value.trim();
+      const cls = normalizeClassLabel(document.getElementById("student-class-input").value);
       if (!name || !cls) return;
 
       if (isCurrentPackageLockedForStudent(name, cls)) {
@@ -3044,7 +2952,7 @@
       const submissionRecord = {
         id: submissionId,
         studentName: state.studentName,
-        studentClass: state.studentClass,
+        studentClass: normalizeClassLabel(state.studentClass),
         examMode: state.examMode,
         examTitle: state.customExamTitle,
         level: state.level,
@@ -3062,7 +2970,7 @@
       };
 
       // Absolute Session Lock immediately upon ANY submission (Normal, Timeout, or Violation)
-      await setDeviceLockForPackage(getCurrentLockSignature(), true, state.studentName, state.studentClass);
+      await setDeviceLockForPackage(getCurrentLockSignature(), true, state.studentName, submissionRecord.studentClass);
 
       // Layer 1 & 2: Dual LocalStorage + IndexedDB
       const merged = unionMergePermanentRecords([[submissionRecord], state.submissions], state.deletedIds);
@@ -3099,33 +3007,100 @@
     }
 
     // ---------------------------------------------------------
-    // PERMANENT REKAP, FILTERING, BACKUP/RESTORE & OFFICIAL PDF
+    // CLASS-GROUPED PERMANENT REKAP, BACKUP/RESTORE & OFFICIAL PDF
     // ---------------------------------------------------------
-    function populateRekapPackageFilter() {
-      const selectEl = document.getElementById("rekap-filter-package");
-      if (!selectEl) return;
-      const currentVal = selectEl.value || "ALL";
-      const titles = Array.from(new Set((state.submissions || []).map(s => s.examTitle).filter(Boolean)));
-      selectEl.innerHTML = `<option value="ALL">Semua Paket Ujian (${(state.submissions || []).length})</option>` +
-        titles.map(t => `<option value="${escapeHtml(t)}" ${currentVal === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+    function selectRekapClass(clsName) {
+      state.activeRekapClass = clsName || "ALL";
+      renderResultsList();
     }
 
-    function getFilteredSubmissions() {
+    function populateRekapFilters() {
+      const allSubs = state.submissions || [];
+
+      // Class Pills
+      const classCounts = new Map();
+      allSubs.forEach(s => {
+        const cls = normalizeClassLabel(s.studentClass);
+        classCounts.set(cls, (classCounts.get(cls) || 0) + 1);
+      });
+
+      const sortedClasses = Array.from(classCounts.keys()).sort();
+      if (state.activeRekapClass !== "ALL" && !classCounts.has(state.activeRekapClass)) {
+        state.activeRekapClass = "ALL";
+      }
+
+      const pillsContainer = document.getElementById("rekap-class-pills");
+      if (pillsContainer) {
+        const allPill = `
+          <button type="button" onclick="selectRekapClass('ALL')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition ${state.activeRekapClass === "ALL" ? "bg-obsidian text-white border-obsidian" : "bg-white text-obsidian border-gray-300 hover:border-crimson-600"}">
+            Semua Kelas (${allSubs.length})
+          </button>
+        `;
+        const clsPills = sortedClasses.map(cls => `
+          <button type="button" onclick="selectRekapClass('${escapeHtml(cls)}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition ${state.activeRekapClass === cls ? "bg-obsidian text-white border-obsidian" : "bg-white text-obsidian border-gray-300 hover:border-crimson-600"}">
+            ${escapeHtml(cls)} (${classCounts.get(cls)})
+          </button>
+        `).join("");
+        pillsContainer.innerHTML = allPill + clsPills;
+      }
+
+      // Package Dropdown
+      const selectEl = document.getElementById("rekap-filter-package");
+      if (selectEl) {
+        const currentVal = selectEl.value || "ALL";
+        const titles = Array.from(new Set(allSubs.map(s => s.examTitle).filter(Boolean)));
+        selectEl.innerHTML = `<option value="ALL">Semua Paket Ujian (${allSubs.length})</option>` +
+          titles.map(t => `<option value="${escapeHtml(t)}" ${currentVal === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+      }
+    }
+
+    function getFilteredSubmissions(overrideClass = null) {
+      const targetClass = overrideClass || state.activeRekapClass || "ALL";
       const pkgFilter = (document.getElementById("rekap-filter-package")?.value) || "ALL";
       const searchQ = (document.getElementById("rekap-search-input")?.value || "").trim().toLowerCase();
 
       return (state.submissions || []).filter(sub => {
+        const subClass = normalizeClassLabel(sub.studentClass);
+        if (targetClass !== "ALL" && subClass !== targetClass) return false;
         if (pkgFilter !== "ALL" && sub.examTitle !== pkgFilter) return false;
         if (searchQ) {
-          const hay = `${sub.studentName || ""} ${sub.studentClass || ""} ${sub.examTitle || ""}`.toLowerCase();
+          const hay = `${sub.studentName || ""} ${subClass} ${sub.examTitle || ""}`.toLowerCase();
           if (!hay.includes(searchQ)) return false;
         }
         return true;
       });
     }
 
+    function renderStudentRowCard(sub) {
+      const isPending = sub.status === "MENUNGGU KOREKSI";
+      const isViolation = sub.violationLocked || String(sub.status || "").includes("TERKUNCI");
+      const statusBadgeClass = isViolation
+        ? "bg-red-100 text-crimson-800"
+        : (isPending ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800");
+
+      return `
+        <div onclick="openSubmissionDetailModal('${escapeHtml(sub.id)}')"
+          class="bg-slate-50/70 hover:bg-crimson-50/40 rounded-2xl border border-gray-200 hover:border-crimson-600 px-4 py-3.5 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-black text-sm text-obsidian">${escapeHtml(sub.studentName)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-gray-200 text-neutral-700 text-xs font-bold">${escapeHtml(normalizeClassLabel(sub.studentClass))}</span>
+              ${sub.violations > 0 ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-crimson-700 text-xs font-extrabold">${sub.violations}x tab</span>` : ""}
+            </div>
+            <div class="jp-font text-xs font-bold text-neutral-500 truncate">${escapeHtml(sub.examTitle)} • <span class="font-normal">${escapeHtml(sub.submittedAtLabel || "")}</span></div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeClass}">${escapeHtml(sub.status)}</span>
+            <span class="px-3 py-1 rounded-xl bg-obsidian text-white font-black text-xs">${sub.totalScore} / 100</span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderResultsList() {
-      populateRekapPackageFilter();
+      populateRekapFilters();
       const container = document.getElementById("results-list-container");
       const subLabel = document.getElementById("rekap-summary-subtitle");
       if (!container) return;
@@ -3143,27 +3118,38 @@
         return;
       }
 
-      container.innerHTML = filtered.map(sub => {
-        const isPending = sub.status === "MENUNGGU KOREKSI";
-        const isViolation = sub.violationLocked || String(sub.status || "").includes("TERKUNCI");
-        const statusBadgeClass = isViolation
-          ? "bg-red-100 text-crimson-800"
-          : (isPending ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800");
+      // Group filtered submissions by normalized class
+      const grouped = new Map();
+      filtered.forEach(sub => {
+        const cls = normalizeClassLabel(sub.studentClass);
+        if (!grouped.has(cls)) grouped.set(cls, []);
+        grouped.get(cls).push(sub);
+      });
 
+      const classKeys = Array.from(grouped.keys()).sort();
+      container.innerHTML = classKeys.map(cls => {
+        const items = grouped.get(cls);
+        const classAvg = (items.reduce((acc, s) => acc + (Number(s.totalScore) || 0), 0) / items.length).toFixed(1);
         return `
-          <div onclick="openSubmissionDetailModal('${escapeHtml(sub.id)}')"
-            class="bg-white rounded-2xl border border-gray-200 hover:border-crimson-600 px-5 py-4 shadow-sm cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-black text-sm text-obsidian">${escapeHtml(sub.studentName)}</span>
-                <span class="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-xs font-bold">${escapeHtml(sub.studentClass)}</span>
-                ${sub.violations > 0 ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-crimson-700 text-xs font-extrabold">${sub.violations}x tab</span>` : ""}
+          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-6 py-5 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3.5 py-1 rounded-full bg-obsidian text-white text-xs font-black tracking-wide">${escapeHtml(cls)}</span>
+                <span class="text-xs font-extrabold text-neutral-600">${items.length} Siswa • Rata-rata: <strong class="text-obsidian">${classAvg}</strong></span>
               </div>
-              <div class="jp-font text-xs font-bold text-neutral-500 truncate">${escapeHtml(sub.examTitle)} • <span class="font-normal">${escapeHtml(sub.submittedAtLabel || "")}</span></div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="downloadOfficialPdfReport('${escapeHtml(cls)}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-extrabold uppercase tracking-wider transition">
+                  PDF Kelas Ini
+                </button>
+                <button type="button" onclick="deleteClassSubmissions('${escapeHtml(cls)}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 border border-crimson-200 text-[11px] font-extrabold uppercase tracking-wider transition">
+                  Hapus Kelas
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeClass}">${escapeHtml(sub.status)}</span>
-              <span class="px-3 py-1 rounded-xl bg-obsidian text-white font-black text-xs">${sub.totalScore} / 100</span>
+            <div class="space-y-2.5">
+              ${items.map(renderStudentRowCard).join("")}
             </div>
           </div>
         `;
@@ -3175,7 +3161,7 @@
       if (!sub) return;
       state.activeReviewId = subId;
 
-      document.getElementById("detail-student-name").textContent = `${sub.studentName} (${sub.studentClass})`;
+      document.getElementById("detail-student-name").textContent = `${sub.studentName} (${normalizeClassLabel(sub.studentClass)})`;
       document.getElementById("detail-exam-meta").textContent = `${sub.examTitle} • ${sub.submittedAtLabel || ""}`;
       document.getElementById("detail-total-score").textContent = `${sub.totalScore} / 100`;
 
@@ -3273,13 +3259,26 @@
       state.activeReviewId = null;
     }
 
+    function deleteClassSubmissions(clsName) {
+      state.pendingDeleteClass = clsName;
+      document.getElementById("reset-modal-title").textContent = `Hapus Permanen Kelas ${clsName}?`;
+      document.getElementById("reset-modal-desc").innerHTML = `Seluruh data rekap nilai untuk kelas <strong>${escapeHtml(clsName)}</strong> akan dihapus permanen. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.`;
+      const inp = document.getElementById("reset-confirm-input");
+      if (inp) inp.value = "";
+      document.getElementById("reset-all-modal").classList.remove("hidden");
+    }
+
     function openResetAllModal() {
+      state.pendingDeleteClass = null;
+      document.getElementById("reset-modal-title").textContent = "Hapus Permanen Semua Rekap?";
+      document.getElementById("reset-modal-desc").innerHTML = `Seluruh data rekap nilai akan dihapus permanen dari semua penyimpanan lokal dan server. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.`;
       const inp = document.getElementById("reset-confirm-input");
       if (inp) inp.value = "";
       document.getElementById("reset-all-modal").classList.remove("hidden");
     }
 
     function closeResetAllModal() {
+      state.pendingDeleteClass = null;
       document.getElementById("reset-all-modal").classList.add("hidden");
     }
 
@@ -3290,16 +3289,27 @@
         return;
       }
 
-      const oldList = [...state.submissions];
-      oldList.forEach(item => {
+      const targetClass = state.pendingDeleteClass;
+      const toDelete = targetClass
+        ? state.submissions.filter(s => normalizeClassLabel(s.studentClass) === targetClass)
+        : [...state.submissions];
+
+      toDelete.forEach(item => {
         if (item && item.id) state.deletedIds.add(item.id);
       });
 
-      state.deviceLocksCache = {};
-      try { localStorage.removeItem(LOCKS_STORAGE_KEY); } catch (e) {}
-      await persistPermanentRekapAcrossAllLayers([], state.deletedIds);
+      const remaining = targetClass
+        ? state.submissions.filter(s => normalizeClassLabel(s.studentClass) !== targetClass)
+        : [];
 
-      for (const item of oldList) {
+      if (!targetClass) {
+        state.deviceLocksCache = {};
+        try { localStorage.removeItem(LOCKS_STORAGE_KEY); } catch (e) {}
+      }
+
+      await persistPermanentRekapAcrossAllLayers(remaining, state.deletedIds);
+
+      for (const item of toDelete) {
         if (item && item.id) {
           try {
             await deleteDoc(getPermanentRekapItemDocRef(item.id));
@@ -3310,7 +3320,7 @@
       closeResetAllModal();
       renderResultsList();
       syncAllUiFromState();
-      showToast("Semua data rekap berhasil direset.");
+      showToast(targetClass ? `Rekap kelas ${targetClass} dihapus.` : "Semua data rekap berhasil direset.");
     }
 
     // JSON Backup & Restore for 5+ Months Extra Archiving
@@ -3371,34 +3381,71 @@
       reader.readAsText(file);
     }
 
-    // Official Printable PDF Report with TOMONARI インドネシア Header Logo
-    function downloadOfficialPdfReport() {
-      const list = getFilteredSubmissions();
+    // Official Printable PDF Report with TOMONARI インドネシア Header Logo & Per-Class Grouping
+    function downloadOfficialPdfReport(targetClass = null) {
+      const effectiveClass = targetClass || state.activeRekapClass || "ALL";
+      const list = getFilteredSubmissions(effectiveClass);
       if (!list.length) {
         showToast("Belum ada data nilai untuk dicetak PDF.", true);
         return;
       }
 
       const filterTitle = document.getElementById("rekap-filter-package")?.value || "ALL";
-      const headingTitle = filterTitle === "ALL" ? "Semua Paket Ujian" : filterTitle;
+      const headingPkg = filterTitle === "ALL" ? "Semua Paket Ujian" : filterTitle;
+      const headingClass = effectiveClass === "ALL" ? "Semua Kelas" : effectiveClass;
       const totalStudents = list.length;
       const avgScore = (list.reduce((sum, item) => sum + (Number(item.totalScore) || 0), 0) / totalStudents).toFixed(2);
       const printDate = new Date().toLocaleString("id-ID", {
         weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
       });
 
-      const tableRows = list.map((s, idx) => `
-        <tr>
-          <td style="text-align:center;">${idx + 1}</td>
-          <td><strong>${escapeHtml(s.studentName)}</strong></td>
-          <td>${escapeHtml(s.studentClass)}</td>
-          <td>${escapeHtml(s.examTitle)}</td>
-          <td style="text-align:center; font-weight:800; font-size:13px;">${s.totalScore} / 100</td>
-          <td style="text-align:center;">${s.violations || 0}x</td>
-          <td>${escapeHtml(s.status)}</td>
-          <td style="font-size:10px;">${escapeHtml(s.submittedAtLabel || "")}</td>
-        </tr>
-      `).join("");
+      const grouped = new Map();
+      list.forEach(s => {
+        const cls = normalizeClassLabel(s.studentClass);
+        if (!grouped.has(cls)) grouped.set(cls, []);
+        grouped.get(cls).push(s);
+      });
+
+      const sectionsHtml = Array.from(grouped.keys()).sort().map(cls => {
+        const rows = grouped.get(cls);
+        const clsAvg = (rows.reduce((sum, item) => sum + (Number(item.totalScore) || 0), 0) / rows.length).toFixed(2);
+        const tableRows = rows.map((s, idx) => `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><strong>${escapeHtml(s.studentName)}</strong></td>
+            <td>${escapeHtml(cls)}</td>
+            <td>${escapeHtml(s.examTitle)}</td>
+            <td style="text-align:center; font-weight:800; font-size:13px;">${s.totalScore} / 100</td>
+            <td style="text-align:center;">${s.violations || 0}x</td>
+            <td>${escapeHtml(s.status)}</td>
+            <td style="font-size:10px;">${escapeHtml(s.submittedAtLabel || "")}</td>
+          </tr>
+        `).join("");
+
+        return `
+          <div class="class-block">
+            <div class="class-bar">
+              <span>KELAS: ${escapeHtml(cls)} (${rows.length} Siswa)</span>
+              <span>Rata-rata Kelas: ${clsAvg} / 100</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:32px; text-align:center;">No</th>
+                  <th>Nama Lengkap</th>
+                  <th>Kelas</th>
+                  <th>Paket Ujian</th>
+                  <th style="text-align:center;">Nilai</th>
+                  <th style="text-align:center;">Tab</th>
+                  <th>Status</th>
+                  <th>Waktu Kirim</th>
+                </tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
 
       const reportHtml = [
         "<!DOCTYPE html>",
@@ -3420,9 +3467,11 @@
         ".report-title { font-size: 14px; font-weight: 900; color: #09090B; }",
         ".report-pkg { font-size: 12px; font-weight: 700; color: #DC2626; margin-top: 2px; }",
         ".report-date { font-size: 10px; color: #52525B; margin-top: 3px; }",
-        ".summary-box { display: flex; gap: 24px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; }",
+        ".summary-box { display: flex; flex-wrap: wrap; gap: 20px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; }",
+        ".class-block { margin-bottom: 18px; page-break-inside: avoid; }",
+        ".class-bar { background: #18181B; color: #FFFFFF; padding: 7px 11px; border-radius: 6px 6px 0 0; font-size: 11px; font-weight: 800; display: flex; justify-content: space-between; }",
         "table { width: 100%; border-collapse: collapse; font-size: 11px; }",
-        "th { background-color: #09090B; color: #FFFFFF; font-weight: 800; text-align: left; padding: 8px 7px; border: 1px solid #09090B; }",
+        "th { background-color: #27272A; color: #FFFFFF; font-weight: 800; text-align: left; padding: 7px; border: 1px solid #27272A; }",
         "td { padding: 7px; border: 1px solid #CBD5E1; vertical-align: middle; }",
         "tr:nth-child(even) td { background-color: #F8FAFC; }",
         ".footer-sign { margin-top: 28px; display: flex; justify-content: flex-end; font-size: 11px; }",
@@ -3442,29 +3491,16 @@
         "  </div>",
         "  <div class=\"report-info\">",
         "    <div class=\"report-title\">REKAP HASIL UJIAN BAHASA JEPANG</div>",
-        "    <div class=\"report-pkg\">" + escapeHtml(headingTitle) + "</div>",
+        "    <div class=\"report-pkg\">" + escapeHtml(headingPkg) + " — " + escapeHtml(headingClass) + "</div>",
         "    <div class=\"report-date\">Dicetak: " + escapeHtml(printDate) + "</div>",
         "  </div>",
         "</div>",
         "<div class=\"summary-box\">",
+        "  <div><strong>Kelas:</strong> " + escapeHtml(headingClass) + "</div>",
         "  <div><strong>Total Peserta:</strong> " + totalStudents + " Siswa</div>",
         "  <div><strong>Rata-rata Nilai:</strong> " + avgScore + " / 100</div>",
         "</div>",
-        "<table>",
-        "  <thead>",
-        "    <tr>",
-        "      <th style=\"width:32px; text-align:center;\">No</th>",
-        "      <th>Nama Lengkap</th>",
-        "      <th>Kelas</th>",
-        "      <th>Paket Ujian</th>",
-        "      <th style=\"text-align:center;\">Nilai</th>",
-        "      <th style=\"text-align:center;\">Tab</th>",
-        "      <th>Status</th>",
-        "      <th>Waktu Kirim</th>",
-        "    </tr>",
-        "  </thead>",
-        "  <tbody>" + tableRows + "</tbody>",
-        "</table>",
+        sectionsHtml,
         "<div class=\"footer-sign\">",
         "  <div class=\"sign-box\">",
         "    <div>Mengetahui,</div>",
@@ -3512,9 +3548,6 @@
       handleHeaderRightAction,
       closeSenseiAuthModal,
       verifySenseiPin,
-      openChangePinModal,
-      closeChangePinModal,
-      saveNewSenseiPin,
       exitSenseiMode,
       navigateSenseiTab,
       toggleGlobalSession,
@@ -3551,12 +3584,14 @@
       confirmAndSubmitExam,
       resetStudentToHome,
       dismissAntiCheatWarning,
+      selectRekapClass,
       renderResultsList,
       openSubmissionDetailModal,
       setBreakdownItemScore,
       saveSubmissionManualGrades,
       deleteSingleSubmissionAndUnlock,
       closeSubmissionDetailModal,
+      deleteClassSubmissions,
       openResetAllModal,
       closeResetAllModal,
       confirmResetAllResults,
