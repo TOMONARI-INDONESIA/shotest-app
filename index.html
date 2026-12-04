@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>小テスト・いろどり試験</title>
+  <title>小テスト・いろどり試験・音読チェック — TOMONARI インドネシア</title>
 
   <!-- PWA & Apple iOS/iPadOS Meta Tags -->
   <meta name="theme-color" content="#09090B">
@@ -1696,7 +1696,7 @@
         if (favLink) favLink.href = pngUrl;
 
         const manifestObj = {
-          name: "小テスト・いろどり試験",
+          name: "小テスト・いろどり試験・音読チェック — TOMONARI インドネシア",
           short_name: "TOMONARI 試験",
           start_url: ".",
           display: "standalone",
@@ -3729,7 +3729,15 @@
             correctKey: item.hiraganaReading,
             points: pts,
             maxPoints: maxPerPassage,
-            isManualEssay: false
+            isManualEssay: false,
+            // Simpan hasil per-kemunculan agar Sensei dapat mengoreksi tiap item secara manual.
+            ondokuReviewResults: evalRes.kanjiResults.map(result => ({
+              kanji: result.kanji,
+              expected: result.expected,
+              ok: Boolean(result.ok),
+              autoOk: Boolean(result.ok),
+              manualOverride: false
+            }))
           });
         });
       } else if (state.examMode === "shotest") {
@@ -4150,6 +4158,28 @@
               <div class="flex items-center gap-1">${gradeButtons}</div>
             </div>
             <div class="jp-font text-xs font-bold text-neutral-600 whitespace-pre-line">${escapeHtml(item.prompt)}</div>
+            ${Array.isArray(item.ondokuReviewResults) && item.ondokuReviewResults.length ? `
+              <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-black text-indigo-900">KOREKSI BACAAN PER KATA</span>
+                  <span class="text-[10px] font-bold text-indigo-700">Hijau = benar • Merah = salah</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${item.ondokuReviewResults.map((r, rIdx) => `
+                    <button type="button"
+                      ${state.isSensei ? `onclick="toggleOndokuReviewResult(${idx}, ${rIdx})"` : "disabled"}
+                      title="${r.manualOverride ? "Dikoreksi manual oleh Sensei" : "Hasil otomatis"}"
+                      class="jp-font px-2.5 py-1.5 rounded-lg border text-xs font-extrabold transition ${r.ok
+                        ? "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200"
+                        : "bg-red-100 text-red-800 border-red-300 hover:bg-red-200"} ${state.isSensei ? "cursor-pointer" : "cursor-default"}">
+                      ${r.ok ? "✓" : "✕"} ${escapeHtml(r.kanji)} (${escapeHtml(r.expected)})
+                      ${r.manualOverride ? " • Manual" : ""}
+                    </button>
+                  `).join("")}
+                </div>
+                ${state.isSensei ? `<p class="text-[10px] text-indigo-700">Klik kata merah untuk menjadikannya benar. Klik kembali untuk membatalkan koreksi. Nilai paragraf akan dihitung ulang.</p>` : ""}
+              </div>
+            ` : (sub.examMode === "ondoku" ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800">Data rincian kata tidak tersedia untuk hasil lama ini. Hasil ujian baru akan mendukung koreksi per kata.</div>` : "")}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-gray-200">
                 <span class="text-[10px] font-extrabold uppercase text-neutral-400 block">Jawaban Siswa</span>
@@ -4167,6 +4197,38 @@
       document.getElementById("submission-detail-modal").classList.remove("hidden");
     }
 
+    function toggleOndokuReviewResult(breakdownIdx, resultIdx) {
+      const sub = state.submissions.find(s => s.id === state.activeReviewId);
+      if (!sub || !state.isSensei || sub.examMode !== "ondoku") return;
+      const item = (sub.breakdown || [])[breakdownIdx];
+      if (!item || !Array.isArray(item.ondokuReviewResults)) return;
+      const result = item.ondokuReviewResults[resultIdx];
+      if (!result) return;
+
+      // Toggle status per kemunculan; tidak mengubah kata lain yang sama.
+      result.ok = !result.ok;
+      result.manualOverride = result.ok !== Boolean(result.autoOk);
+      const total = item.ondokuReviewResults.length;
+      const correct = item.ondokuReviewResults.filter(r => r.ok).length;
+      const maxPoints = Number(item.maxPoints) || 0;
+      item.points = total ? Math.round((correct / total) * maxPoints * 100) / 100 : 0;
+      item.label = `Bacaan #${breakdownIdx + 1} (${correct}/${total} Kanji benar)`;
+
+      const wrongList = item.ondokuReviewResults
+        .filter(r => !r.ok)
+        .map(r => `${r.kanji} -> ${r.expected}`)
+        .join(", ");
+      item.studentAnswer = String(item.studentAnswer || "").split("\n\n[Koreksi Sensei:")[0]
+        + `\n\n[Koreksi Sensei: ${correct}/${total} benar${wrongList ? " | Perlu diperbaiki: " + wrongList : ""}]`;
+
+      sub.totalScore = Math.round((sub.breakdown || []).reduce((sum, row) => sum + (Number(row.points) || 0), 0) * 100) / 100;
+      sub.manualOndokuReview = true;
+      sub.status = "MENUNGGU KOREKSI";
+      const scoreEl = document.getElementById("detail-total-score");
+      if (scoreEl) scoreEl.textContent = `${sub.totalScore} / 100`;
+      openSubmissionDetailModal(sub.id);
+    }
+
     function setBreakdownItemScore(idx, pts) {
       const sub = state.submissions.find(s => s.id === state.activeReviewId);
       if (!sub) return;
@@ -4179,6 +4241,7 @@
       const sub = state.submissions.find(s => s.id === state.activeReviewId);
       if (!sub) return;
       sub.status = "TERKOREKSI";
+      sub.manualReviewedAtMs = Date.now();
       sub.updatedAtMs = Date.now();
 
       await persistPermanentRekapAcrossAllLayers(state.submissions, state.deletedIds);
@@ -4561,6 +4624,7 @@
       selectRekapClassFilter,
       renderResultsList,
       openSubmissionDetailModal,
+      toggleOndokuReviewResult,
       setBreakdownItemScore,
       saveSubmissionManualGrades,
       deleteSingleSubmissionAndUnlock,
