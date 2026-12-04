@@ -1099,21 +1099,88 @@
         .replace(/[。．.！!？?、,〜～・「」『』（）()*＊]/g, "");
     }
 
-    // Automatically inserts readable Japanese phrase spacing (wakachigaki) after particles & punctuation
-    function formatJapanesePhraseSpacing(rawText) {
-      const text = String(rawText || "").trim();
-      if (!text) return "";
-      return text
-        .split(/\n+/)
-        .map(line => {
-          const compact = line.replace(/[ 　]+/g, "");
-          return compact
-            .replace(/([。、！？])/g, "$1　")
-            .replace(/(は|が|を|に|へ|で|と|から|まで|ので|けれど|ですが|ます|です)([^\s　。、！？])/g, "$1　$2")
-            .replace(/　+/g, "　")
-            .trim();
-        })
-        .join("\n\n");
+    // Smart Kanji-Hiragana-Katakana-Number Equivalence Generator for Speech Recognition
+    function expandJapaneseSpeechEquivalents(kanjiToken, readingToken) {
+      const variants = new Set();
+      const addNorm = (val) => {
+        const n = normalizeJapaneseReading(val);
+        if (n) variants.add(n);
+      };
+
+      addNorm(kanjiToken);
+      addNorm(readingToken);
+
+      const rawCombined = `${kanjiToken || ""}|${readingToken || ""}`;
+
+      // Map common Japanese Kanji / Number transcriptions produced automatically by Google/Apple STT
+      const synonymGroups = [
+        ["1階", "一階", "いっかい"],
+        ["三百円", "300円", "さんびゃくえん"],
+        ["千八百円", "1800円", "1,800円", "せんはっぴゃくえん"],
+        ["二万円", "2万円", "20000円", "20,000円", "にまんえん"],
+        ["私", "わたし"],
+        ["東", "ひがし"],
+        ["会社", "かいしゃ"],
+        ["高い", "たかい"],
+        ["低い", "ひくい"],
+        ["小さい", "ちいさい"],
+        ["駅", "えき"],
+        ["西", "にし", "西ぐち", "西口", "にしぐち"],
+        ["乗って", "のって", "乗る", "のる"],
+        ["行きます", "いきます", "行って", "いって", "行く", "いく"],
+        ["入口", "入り口", "いりぐち"],
+        ["押す", "おす", "押すと", "おすと"],
+        ["中", "なか"],
+        ["入ります", "はいります", "入る", "はいる"],
+        ["出口", "でぐち"],
+        ["後ろ", "うしろ"],
+        ["引く", "ひく", "引くと", "ひくと"],
+        ["外", "そと"],
+        ["出られます", "でられます", "出られる", "でられる"],
+        ["昼休み", "ひるやすみ"],
+        ["横", "よこ"],
+        ["大きい", "おおきい"],
+        ["安い", "やすい"],
+        ["買います", "かいます", "買う", "かう"],
+        ["夜", "よる"],
+        ["日本語", "にほんご"],
+        ["勉強", "べんきょう", "勉強します", "べんきょうします"],
+        ["来週", "らいしゅう"],
+        ["金曜日", "きんようび"],
+        ["休み", "やすみ"],
+        ["国", "くに"],
+        ["友達", "ともだち"],
+        ["来ます", "きます", "来る", "くる"],
+        ["北", "きた"],
+        ["旅行", "りょこう", "旅行します", "りょこうします"],
+        ["前", "まえ"],
+        ["会います", "あいます", "会う", "あう"],
+        ["予定", "よてい"],
+        ["有名", "ゆうめい", "有名な", "ゆうめいな"],
+        ["温泉", "おんせん"],
+        ["南", "みなみ"],
+        ["映画", "えいが"],
+        ["見ます", "みます", "見る", "みる"]
+      ];
+
+      synonymGroups.forEach(group => {
+        const hit = group.some(term => {
+          const nt = normalizeJapaneseReading(term);
+          return nt && (normalizeJapaneseReading(kanjiToken) === nt || normalizeJapaneseReading(readingToken) === nt || rawCombined.includes(term));
+        });
+        if (hit) {
+          group.forEach(term => addNorm(term));
+        }
+      });
+
+      // Also match verb/adjective stem (strip trailing okurigana) when STT inflects slightly
+      const stripOkurigana = (s) => String(s || "").replace(/[ぁ-んァ-ン]+$/g, "");
+      const kanjiStem = stripOkurigana(kanjiToken);
+      if (kanjiStem && /[\u4e00-\u9faf]/.test(kanjiStem)) {
+        addNorm(kanjiStem);
+      }
+
+      return Array.from(variants);
     }
 
     function checkMultiKeyMatch(studentInput, keyString) {
@@ -1198,11 +1265,8 @@
       }
 
       const kanjiResults = targets.map(t => {
-        const expectedNorm = normalizeJapaneseReading(t.reading);
-        const kanjiNorm = normalizeJapaneseReading(t.kanji);
-        const matched =
-          (expectedNorm && normSpoken.includes(expectedNorm)) ||
-          (kanjiNorm && normSpoken.includes(kanjiNorm));
+        const equivalents = expandJapaneseSpeechEquivalents(t.kanji, t.reading);
+        const matched = equivalents.some(eq => eq && normSpoken.includes(eq));
         return {
           kanji: t.kanji,
           expected: t.reading,
