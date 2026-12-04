@@ -1302,12 +1302,49 @@
         .filter(Boolean);
     }
 
-    // Sequential Cursor-Based Ondoku Evaluation
+    // Build every visible occurrence in passage order. Repeated words (e.g. 会社)
+    // must receive independent results instead of sharing one color/result.
+    function getOndokuTargetOccurrences(item) {
+      const rawPassage = String(item && item.passage || "");
+      const passage = /[ 　]/.test(rawPassage) ? rawPassage : formatJapanesePhraseSpacing(rawPassage);
+      const targets = parseKanjiTargetList(item && item.kanjiTargets);
+      const candidates = [];
+
+      targets.forEach(target => {
+        const chars = Array.from(target.kanji);
+        if (!chars.length) return;
+        const pattern = chars.map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s　]*");
+        const re = new RegExp(pattern, "gu");
+        let match;
+        while ((match = re.exec(passage)) !== null) {
+          candidates.push({
+            kanji: target.kanji,
+            reading: target.reading,
+            text: match[0],
+            start: match.index,
+            end: match.index + match[0].length
+          });
+          if (!match[0].length) re.lastIndex++;
+        }
+      });
+
+      candidates.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+      const occurrences = [];
+      let occupiedUntil = -1;
+      candidates.forEach(candidate => {
+        if (candidate.start < occupiedUntil) return;
+        occurrences.push(candidate);
+        occupiedUntil = candidate.end;
+      });
+      return occurrences;
+    }
+
+    // Sequential Cursor-Based Ondoku Evaluation (one result per visible occurrence)
     function evaluateOndokuPassage(item, spokenRaw) {
       const spokenText = String(spokenRaw || "").trim();
       const normSpoken = normalizeJapaneseReading(spokenText);
       const normTargetFull = normalizeJapaneseReading(item.hiraganaReading);
-      const targets = parseKanjiTargetList(item.kanjiTargets);
+      const targets = getOndokuTargetOccurrences(item);
 
       if (!normSpoken) {
         return {
@@ -2783,23 +2820,28 @@
     }
 
     function setOndokuControlsUi(idx, recording) {
-      const btn = document.getElementById(`ondoku-rec-btn-${idx}`);
+      // Hanya satu paragraf yang boleh aktif direkam/diperiksa pada satu waktu.
+      const recButtons = document.querySelectorAll('[id^="ondoku-rec-btn-"]');
+      recButtons.forEach(button => {
+        const buttonIdx = Number(button.id.replace("ondoku-rec-btn-", ""));
+        const isActivePassage = recording && buttonIdx === idx;
+        const isBlockedPassage = recording && buttonIdx !== idx;
+        button.disabled = isActivePassage || isBlockedPassage;
+        if (isActivePassage) {
+          button.className = "px-4 py-2.5 rounded-xl bg-neutral-200 text-neutral-500 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-not-allowed";
+          button.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-crimson-600 animate-ping"></span><span>Sedang Merekam...</span>`;
+        } else if (isBlockedPassage) {
+          button.className = "px-4 py-2.5 rounded-xl bg-neutral-100 text-neutral-400 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-not-allowed opacity-60";
+          button.innerHTML = `<span>Menunggu paragraf aktif</span>`;
+        } else {
+          button.className = "px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition";
+          button.innerHTML = `<span>● Mulai Rekam Bacaan</span>`;
+        }
+      });
+
       const stopBtn = document.getElementById(`ondoku-stop-btn-${idx}`);
       const waveBox = document.getElementById(`ondoku-wave-${idx}`);
-      if (btn) {
-        if (recording) {
-          btn.disabled = true;
-          btn.className = "px-4 py-2.5 rounded-xl bg-neutral-200 text-neutral-500 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-not-allowed";
-          btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-crimson-600 animate-ping"></span><span>Sedang Merekam...</span>`;
-        } else {
-          btn.disabled = false;
-          btn.className = "px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition";
-          btn.innerHTML = `<span>● Mulai Rekam Bacaan</span>`;
-        }
-      }
-      if (stopBtn) {
-        stopBtn.classList.toggle("hidden", !recording);
-      }
+      if (stopBtn) stopBtn.classList.toggle("hidden", !recording);
       if (waveBox) {
         waveBox.classList.toggle("hidden", !recording);
         waveBox.classList.toggle("inline-flex", recording);
@@ -2954,6 +2996,7 @@
             targetInp.scrollTop = targetInp.scrollHeight;
           }
           recordStudentAnswer(`ondoku_${idx}`, liveCombined);
+          updateOndokuLiveFeedback(idx);
         };
 
         rec.onerror = (ev) => {
@@ -3016,7 +3059,42 @@
       launchSession();
     }
 
-    function runOnlineKanjiCheck(idx, notifyIfEmpty = true) {
+
+    // Render each occurrence independently in the exact reading order.
+    function renderOndokuColoredPassage(item, kanjiResults, finalizeColors = true) {
+      const rawPassage = String(item && item.passage || "");
+      const passage = /[ 　]/.test(rawPassage) ? rawPassage : formatJapanesePhraseSpacing(rawPassage);
+      const occurrences = getOndokuTargetOccurrences(item);
+      if (!occurrences.length) return escapeHtml(passage).replace(/\n/g, "<br>");
+
+      let html = "";
+      let last = 0;
+      occurrences.forEach((occurrence, occurrenceIndex) => {
+        html += escapeHtml(passage.slice(last, occurrence.start));
+        const result = (kanjiResults || [])[occurrenceIndex];
+        const status = result && result.ok ? "correct" : (finalizeColors && result ? "wrong" : "pending");
+        // Warna diterapkan hanya pada glyph/huruf; tanpa blok latar, garis, atau padding.
+        const style = status === "correct"
+          ? "color:#15803d;"
+          : status === "wrong"
+            ? "color:#dc2626;"
+            : "color:inherit;";
+        html += `<span class="ondoku-word-${status}" data-ondoku-occurrence="${occurrenceIndex}" style="${style}" title="${status === "correct" ? "Benar" : status === "wrong" ? "Salah / belum terbaca" : "Menunggu hasil bacaan"}">${escapeHtml(occurrence.text)}</span>`;
+        last = occurrence.end;
+      });
+      html += escapeHtml(passage.slice(last));
+      return html.replace(/\n/g, "<br>");
+    }
+
+    function updateOndokuLiveFeedback(idx) {
+      // Saat mikrofon aktif, transkrip hanya boleh memperbarui paragraf yang sedang dibaca.
+      if (isRecordingActive && activeRecIndex !== idx) return;
+      runOnlineKanjiCheck(idx, false, !isRecordingActive || activeRecIndex !== idx);
+    }
+
+    function runOnlineKanjiCheck(idx, notifyIfEmpty = true, finalizeColors = true) {
+      // Cegah pemeriksaan paragraf lain ketika siswa masih membaca paragraf aktif.
+      if (isRecordingActive && activeRecIndex !== idx) return;
       const pkg = state.currentPackageData;
       if (!pkg || !pkg.passages || !pkg.passages[idx]) return;
       const item = pkg.passages[idx];
@@ -3028,6 +3106,10 @@
       if (!box) return;
 
       const evalRes = evaluateOndokuPassage(item, spoken);
+      const passageEl = document.getElementById(`ondoku-passage-${idx}`);
+      if (passageEl) {
+        passageEl.innerHTML = renderOndokuColoredPassage(item, evalRes.kanjiResults, finalizeColors);
+      }
       if (!evalRes.hasInput) {
         if (notifyIfEmpty) showToast("Rekam suara atau ketik bacaan terlebih dahulu!", true);
         box.classList.add("hidden");
@@ -3204,7 +3286,7 @@
 
               <!-- Wide Horizontal Reading Box with Phrase Spacing & Generous Line Height -->
               <div class="w-full p-5 sm:p-8 rounded-2xl bg-slate-50 border border-gray-200 overflow-x-auto">
-                <div class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.07em] leading-[2.45]">${escapeHtml(displayPassage || "-")}</div>
+                <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.07em] leading-[2.45]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
@@ -3232,7 +3314,7 @@
 
               <div>
                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Hasil Transkrip Suara Real-Time / Ketik Cara Baca Hiragana</label>
-                <textarea id="ondoku-input-${idx}" rows="3" oninput="recordStudentAnswer('ondoku_${idx}', this.value)"
+                <textarea id="ondoku-input-${idx}" rows="3" oninput="recordStudentAnswer('ondoku_${idx}', this.value); updateOndokuLiveFeedback(${idx})"
                   placeholder="Suara Anda akan langsung muncul kata demi kata di sini saat merekam, atau ketik cara baca Hiragana..."
                   class="jp-font w-full px-4 py-3 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm sm:text-base font-bold leading-relaxed"></textarea>
               </div>
@@ -4450,6 +4532,7 @@
       stopOndokuRecording,
       clearOndokuTranscript,
       runOnlineKanjiCheck,
+      updateOndokuLiveFeedback,
       openBulkImportModal,
       closeBulkImportModal,
       applyBulkImportShotest,
