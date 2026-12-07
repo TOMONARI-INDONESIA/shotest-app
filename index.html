@@ -1211,19 +1211,44 @@
         .replace(/([えけせてねへめれげぜでべぺ])い/g, "$1");
     }
 
+    // Natural Japanese Word-Boundary Spacing via native Intl.Segmenter('ja', { granularity: 'word' })
+    // Never splits words mid-token (e.g., です, とても, にほん, できます, がいこく人, たいへん stay intact)
     function formatJapanesePhraseSpacing(rawText) {
-      return String(rawText || "")
+      const source = String(rawText || "");
+      const particles = new Set(["は", "が", "を", "に", "へ", "で", "と", "から", "まで", "より", "の", "も", "や", "か", "ね", "よ"]);
+
+      if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+        const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
+        return source
+          .split(/\r?\n/)
+          .map(line => {
+            const cleanedLine = line.replace(/[ 　]+/g, "").trim();
+            if (!cleanedLine) return "";
+
+            const segments = Array.from(segmenter.segment(cleanedLine));
+            let result = "";
+            for (let i = 0; i < segments.length; i++) {
+              const seg = segments[i].segment;
+              const nextSeg = segments[i + 1] ? segments[i + 1].segment : "";
+              result += seg;
+
+              if (!nextSeg) continue;
+              // Add natural phrase space after punctuation or standalone particles, never inside a word
+              if (/^[。、！？]$/.test(seg)) {
+                result += "　";
+              } else if (particles.has(seg) && !/^[。、！？）」』】]/.test(nextSeg)) {
+                result += "　";
+              }
+            }
+            return result.replace(/　{2,}/g, "　").trim();
+          })
+          .join("\n");
+      }
+
+      // Safe fallback if Intl.Segmenter is unavailable: only space after Japanese punctuation
+      return source
         .split(/\r?\n/)
-        .map(line => {
-          const trimmed = line.trim();
-          if (!trimmed) return "";
-          return trimmed
-            .replace(/[ 　]+/g, "")
-            .replace(/([。、！？])/g, "$1　")
-            .replace(/(は|が|を|に|へ|で|と|から|まで|より|の)(?=[^\s　。、！？])/g, "$1　")
-            .replace(/　{2,}/g, "　")
-            .trim();
-        })
+        .map(line => line.trim().replace(/([。、！？])(?=[^\s　。、！？])/g, "$1　"))
         .join("\n");
     }
 
@@ -1418,8 +1443,7 @@
 
     // Build every visible occurrence in passage order with exact paragraphIndex and following hiragana context
     function getOndokuTargetOccurrences(item) {
-      const rawPassage = String((item && item.passage) || "");
-      const passage = /[ 　]/.test(rawPassage) ? rawPassage : formatJapanesePhraseSpacing(rawPassage);
+      const passage = String((item && item.passage) || "");
       const targets = parseKanjiTargetList(item && item.kanjiTargets);
 
       const paragraphSpans = [];
@@ -3353,8 +3377,7 @@
     }
 
     function renderOndokuColoredPassage(item, kanjiResults, finalizeColors = true) {
-      const rawPassage = String((item && item.passage) || "");
-      const passage = /[ 　]/.test(rawPassage) ? rawPassage : formatJapanesePhraseSpacing(rawPassage);
+      const passage = String((item && item.passage) || "");
       const occurrences = getOndokuTargetOccurrences(item);
       if (!occurrences.length) return escapeHtml(passage).replace(/\n/g, "<br>");
 
@@ -3594,9 +3617,9 @@
               <span class="text-xs font-bold text-neutral-500">Bacalah secara berurutan per paragraf — huruf hijau otomatis terkunci</span>
             </div>
 
-            <!-- Wide Horizontal Reading Box with Phrase Spacing & Direct Green Kanji Highlight -->
+            <!-- Wide Horizontal Reading Box with Natural Spacing & Direct Green Kanji Highlight -->
             <div class="w-full p-5 sm:p-8 rounded-2xl bg-slate-50 border border-gray-200 overflow-x-auto">
-              <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.07em] leading-[2.45]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
+              <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.05em] leading-[2.4]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
