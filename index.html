@@ -306,20 +306,31 @@
           <form onsubmit="startStudentExam(event)" class="px-6 sm:px-8 py-7 space-y-5">
             <div id="device-locked-notice" class="hidden p-4 rounded-2xl bg-crimson-50 border border-crimson-200 text-center space-y-1">
               <p class="text-xs font-black text-crimson-700 uppercase">Akses Ujian Terkunci</p>
-              <p class="text-xs text-neutral-700 leading-relaxed">
+              <p id="device-locked-desc" class="text-xs text-neutral-700 leading-relaxed">
                 Anda sudah menyelesaikan ujian ini atau sesi pada perangkat ini telah dikunci. Hubungi Sensei jika perlu membuka kunci.
+              </p>
+            </div>
+
+            <!-- Single-Passage Selector for 音読チェック -->
+            <div id="student-ondoku-picker-wrap" class="hidden space-y-2">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-crimson-700">Pilih Soal / Bacaan Latihan</label>
+              <select id="student-ondoku-select" onchange="handleStudentOndokuPassageChange(this.value)"
+                class="jp-font w-full px-4 py-3 rounded-xl border-2 border-crimson-200 bg-crimson-50/40 focus:border-crimson-600 focus:outline-none text-sm font-bold text-obsidian transition">
+              </select>
+              <p class="text-[11px] text-neutral-500 font-medium">
+                Setiap siswa mengerjakan 1 soal bacaan pilihan. Perangkat dapat dipakai bergantian oleh siswa berbeda, namun nama yang sama tidak bisa mengulang soal bacaan yang sama.
               </p>
             </div>
 
             <div>
               <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Nama Lengkap</label>
-              <input type="text" id="student-name-input" required placeholder="Masukkan nama lengkap..."
+              <input type="text" id="student-name-input" required oninput="syncStudentStartLockPreview()" placeholder="Masukkan nama lengkap..."
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold transition">
             </div>
 
             <div>
               <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Kelas / Keterangan</label>
-              <input type="text" id="student-class-input" required placeholder="Contoh: JFT 83"
+              <input type="text" id="student-class-input" required oninput="syncStudentStartLockPreview()" placeholder="Contoh: JFT 83"
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold transition">
             </div>
 
@@ -443,6 +454,14 @@
                   class="jp-font w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold bg-white">
                 </select>
               </div>
+            </div>
+
+            <!-- Default Ondoku Passage Selector for Sensei -->
+            <div id="sensei-ondoku-default-box" class="hidden pt-2 border-t border-gray-100">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-crimson-700 mb-1.5">Soal Default 音読チェック (Pilihan Awal Siswa)</label>
+              <select id="sensei-ondoku-default-select" onchange="selectDefaultOndokuPassageIndex(this.value)"
+                class="jp-font w-full px-4 py-2.5 rounded-xl border-2 border-crimson-200 bg-crimson-50/40 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+              </select>
             </div>
 
             <!-- Symmetrical Badge Name, Exam Title & Duration -->
@@ -617,7 +636,7 @@
         <h3 class="text-sm font-black uppercase">Konfirmasi Kirim</h3>
       </div>
       <div class="p-6 space-y-4 text-center">
-        <p id="confirm-submit-desc" class="text-sm text-neutral-700 font-medium">Kirim semua jawaban ujian sekarang? Setelah dikirim, perangkat dan nama Anda terkunci dan tidak dapat mengulang paket ini.</p>
+        <p id="confirm-submit-desc" class="text-sm text-neutral-700 font-medium">Kirim semua jawaban ujian sekarang?</p>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" onclick="closeConfirmSubmitModal()" class="py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
             Batal
@@ -785,6 +804,7 @@
       examMode: "shotest",
       level: "入門",
       packageKey: "1",
+      selectedOndokuPassageIndex: 0,
       customBadgeName: "小テスト",
       customExamTitle: "いろどり入門 第１課 小テスト",
       durationMinutes: 20,
@@ -979,14 +999,53 @@
     }
 
     // ---------------------------------------------------------
-    // STRICT DEVICE & DUPLICATE-NAME LOCKING (ALL MODES INCLUDING 音読チェック)
+    // ONDOKU PASSAGE SELECTION & LOCKING RULES:
+    // - 音読チェック: UNLOCKED per device (multi-student rotation allowed),
+    //   LOCKED per Student Name + Specific Reading Passage!
+    // - 小テスト & いろどり試験: LOCKED per Device AND per Student Name.
     // ---------------------------------------------------------
+    function getAvailableOndokuPassages() {
+      const pkg = state.currentPackageData;
+      if (pkg && Array.isArray(pkg.passages) && pkg.passages.length) {
+        return pkg.passages;
+      }
+      return buildDefaultOndokuSample(state.level, state.packageKey).passages;
+    }
+
+    function getClampedOndokuPassageIndex() {
+      const list = getAvailableOndokuPassages();
+      const rawIdx = Number(state.selectedOndokuPassageIndex) || 0;
+      if (rawIdx < 0 || rawIdx >= list.length) {
+        state.selectedOndokuPassageIndex = 0;
+        return 0;
+      }
+      return rawIdx;
+    }
+
+    function getOndokuPassageLabel(item, idx) {
+      const customTitle = String((item && item.title) || "").trim();
+      if (customTitle) return `Soal #${idx + 1} — ${customTitle}`;
+      const rawPassage = String((item && item.passage) || "").replace(/[ 　\n]+/g, " ").trim();
+      const snippet = rawPassage ? rawPassage.slice(0, 26) + (rawPassage.length > 26 ? "..." : "") : "Teks Bacaan";
+      return `Soal #${idx + 1} (${snippet})`;
+    }
+
+    function buildEffectiveExamTitle() {
+      if (state.examMode === "ondoku") {
+        const list = getAvailableOndokuPassages();
+        const idx = getClampedOndokuPassageIndex();
+        const item = list[idx];
+        return `${state.customExamTitle} [${getOndokuPassageLabel(item, idx)}]`;
+      }
+      return state.customExamTitle;
+    }
+
     function buildLockSignature(mode, level, pkgKey, examTitle) {
       return `${mode}_${level}_${pkgKey}_${normalizeAnswerText(examTitle)}`;
     }
 
     function getCurrentLockSignature() {
-      return buildLockSignature(state.examMode, state.level, state.packageKey, state.customExamTitle);
+      return buildLockSignature(state.examMode, state.level, state.packageKey, buildEffectiveExamTitle());
     }
 
     function getDeviceLocks() {
@@ -1018,26 +1077,43 @@
     function checkRecordsForDuplicateName(recordsList, studentNameInput) {
       const normInputName = normalizeAnswerText(studentNameInput);
       if (!normInputName) return false;
-      const normCurrentTitle = normalizeAnswerText(state.customExamTitle);
+      const targetTitle = normalizeAnswerText(buildEffectiveExamTitle());
+      const currentOndokuIdx = getClampedOndokuPassageIndex();
 
       return (recordsList || []).some(sub => {
         if (!sub || state.deletedIds.has(sub.id)) return false;
-        const samePackage =
-          sub.examMode === state.examMode &&
-          sub.level === state.level &&
-          String(sub.packageKey || "") === String(state.packageKey || "") &&
-          normalizeAnswerText(sub.examTitle) === normCurrentTitle;
-        if (!samePackage) return false;
-        return normalizeAnswerText(sub.studentName) === normInputName;
+        if (sub.examMode !== state.examMode) return false;
+        if (sub.level !== state.level) return false;
+        if (String(sub.packageKey || "") !== String(state.packageKey || "")) return false;
+        if (normalizeAnswerText(sub.studentName) !== normInputName) return false;
+
+        if (state.examMode === "ondoku") {
+          if (typeof sub.ondokuPassageIndex === "number") {
+            return sub.ondokuPassageIndex === currentOndokuIdx;
+          }
+          return normalizeAnswerText(sub.examTitle) === targetTitle;
+        }
+        return normalizeAnswerText(sub.examTitle) === targetTitle;
       });
     }
 
     function isCurrentPackageLockedForStudent(studentNameInput = "", studentClassInput = "") {
+      // For 'ondoku', NEVER lock the device so sequential students can take turns on the same device.
+      // Only lock if the SAME student name already submitted this specific reading passage.
+      if (state.examMode === "ondoku") {
+        if (!String(studentNameInput || "").trim()) return false;
+        const localRecords = readAllFromDualLocalStorage();
+        if (checkRecordsForDuplicateName(state.submissions, studentNameInput)) return true;
+        if (checkRecordsForDuplicateName(localRecords, studentNameInput)) return true;
+        return false;
+      }
+
+      // For 'shotest' and 'irodori', enforce BOTH device lock AND duplicate name lock
       const locks = getDeviceLocks();
       const sig = getCurrentLockSignature();
       if (locks[sig] && locks[sig].locked) return true;
 
-      if (studentNameInput) {
+      if (String(studentNameInput || "").trim()) {
         const localRecords = readAllFromDualLocalStorage();
         if (checkRecordsForDuplicateName(state.submissions, studentNameInput)) return true;
         if (checkRecordsForDuplicateName(localRecords, studentNameInput)) return true;
@@ -1311,6 +1387,7 @@
         passages: [
           {
             no: 1,
+            title: "会社とビルの紹介（1階・出口・昼休み）",
             passage: "私は　東のまちにある　会社で　はたらいています。　会社のビルは　高いですが、　私のへやは　低い　いすとつくえがある　小さいへやです。　まいあさ、　駅の西ぐちから　バスに乗って　会社へ行きます。　会社の入口は　1階にあって、　ドアを押すと　中へ入ります。　出口は　ビルの後ろにあって、　ドアを引くと　外へ出られます。\n\n昼休みには、　よく　会社の横にある　大きいスーパーへ　行きます。　そこで　安いおべんとうを　買います。　三百円ですから、　とてもたすかります。　夜は　うちで　日本語を　勉強します。\n\n来週の金曜日は　会社が休みです。　国から　友達が来ますから、　いっしょに　北のまちへ　旅行します。　駅の前で　友達と会います。　旅行の予定は　たくさんあります。　まず、　有名な温泉に　入ります。　そのあと、　南のまちへいって　映画を見ます。　チケットは　千八百円です。　おみやげも　たくさん買いますから、　二万円くらい　もっていきます。　来週の休みが　とても　たのしみです。",
             hiraganaReading: "わたしはひがしのまちにあるかいしゃではたらいています。かいしゃのビルはたかいですが、わたしのへやはひくいいすとつくえがあるちいさいへやです。まいあさ、えきのにしぐちからバスにのってかいしゃへいきます。かいしゃのいりぐちはいっかいにあって、ドアをおすとなかへはいります。でぐちはビルのうしろにあって、ドアをひくとそとへでられます。ひるやすみには、よくかいしゃのよこにあるおおきいスーパーへいきます。そこでやすいおべんとうをかいます。さんびゃくえんですから、とてもたすかります。よるはうちでにほんごをべんきょうします。らいしゅうのきんようびはかいしゃがやすみです。くにからともだちがきますから、いっしょにきたのまちへりょこうします。えきのまえでともだちとあいます。りょこうのよていはたくさんあります。まず、ゆうめいなおんせんにはいります。そのあと、みなみのまちへいってえいがをみます。チケットはせんはっぴゃくえんです。おみやげもたくさんかいますから、にまんえんくらいもっていきます。らいしゅうのやすみがとてもたのしみです。",
             kanjiTargets: "私=わたし, 東=ひがし, 会社=かいしゃ, 高い=たかい, 低い=ひくい, 小さい=ちいさい, 駅=えき, 西=にし, 乗って=のって, 行きます=いきます, 入口=いりぐち, 1階=いっかい, 押す=おす, 中=なか, 入ります=はいります, 出口=でぐち, 後ろ=うしろ, 引く=ひく, 外=そと, 出られます=でられます, 昼休み=ひるやすみ, 横=よこ, 大きい=おおきい, 安い=やすい, 買います=かいます, 三百円=さんびゃくえん, 夜=よる, 日本語=にほんご, 勉強=べんきょう, 来週=らいしゅう, 金曜日=きんようび, 休み=やすみ, 国=くに, 友達=ともだち, 来ます=きます, 北=きた, 旅行=りょこう, 前=まえ, 会います=あいます, 予定=よてい, 有名=ゆうめい, 温泉=おんせん, 南=みなみ, 映画=えいが, 見ます=みます, 千八百円=せんはっぴゃくえん, 二万円=にまんえん"
@@ -1345,7 +1422,6 @@
       const passage = /[ 　]/.test(rawPassage) ? rawPassage : formatJapanesePhraseSpacing(rawPassage);
       const targets = parseKanjiTargetList(item && item.kanjiTargets);
 
-      // Compute paragraph boundaries split by double newlines (\n\n)
       const paragraphSpans = [];
       const paraParts = passage.split(/\n\s*\n/);
       let searchFrom = 0;
@@ -1440,7 +1516,6 @@
       }
 
       if (targets.length > 0) {
-        // Group occurrences by paragraphIndex sequentially
         const maxParaIdx = targets.reduce((m, t) => Math.max(m, t.paragraphIndex || 0), 0);
         const kanjiResults = new Array(targets.length);
         let cursorPos = 0;
@@ -1457,8 +1532,6 @@
           const paraExpectedMora = targets[paraIndices[0]].paragraphExpectedMora || 40;
           const paraStartCursor = cursorPos;
 
-          // If previous paragraph has NOT reached >=65% completion and >=60% mora advancement,
-          // keep this entire paragraph STRICTLY LOCKED (unless an occurrence was already locked green).
           if (!previousParagraphUnlocked) {
             paraIndices.forEach(occIdx => {
               const alreadyGreen = Boolean(lockedArr[occIdx]);
@@ -1490,13 +1563,11 @@
                   if (foundIdx === -1) break;
                   const endOffset = foundIdx + eq.length;
 
-                  // For short words (<= 3 mora), verify following context character if available in speech stream
                   let contextValid = true;
                   if (baseReadingLen <= 3 && t.followingContext && endOffset < localWindow.length) {
                     const spokenAfter = localWindow.slice(endOffset, endOffset + 3);
                     const firstCtxChar = t.followingContext.charAt(0);
                     if (spokenAfter.length >= 1 && firstCtxChar && !spokenAfter.includes(firstCtxChar)) {
-                      // Allow match only if it's very close to current cursor (within 5 mora)
                       if (foundIdx > 5) contextValid = false;
                     }
                   }
@@ -1549,7 +1620,6 @@
             };
           });
 
-          // Check whether Paragraph p meets threshold to unlock Paragraph p + 1
           const paraGreenCount = paraIndices.filter(i => kanjiResults[i] && kanjiResults[i].ok).length;
           const paraCompletionRatio = paraGreenCount / paraIndices.length;
           const moraConsumedInPara = cursorPos - paraStartCursor;
@@ -1886,6 +1956,9 @@
       state.examMode = parsed.examMode || "shotest";
       state.level = parsed.level || "入門";
       state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : "1");
+      if (typeof parsed.selectedOndokuPassageIndex === "number") {
+        state.selectedOndokuPassageIndex = parsed.selectedOndokuPassageIndex;
+      }
       state.customBadgeName = parsed.customBadgeName || (state.examMode === "shotest" ? "小テスト" : (state.examMode === "ondoku" ? "音読チェック" : "いろどり試験"));
       state.customExamTitle = parsed.customExamTitle || getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
       state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "ondoku" ? 15 : 20));
@@ -1947,6 +2020,7 @@
               examMode: state.examMode,
               level: state.level,
               packageKey: state.packageKey,
+              selectedOndokuPassageIndex: state.selectedOndokuPassageIndex,
               customBadgeName: state.customBadgeName,
               customExamTitle: state.customExamTitle,
               durationMinutes: state.durationMinutes
@@ -2022,6 +2096,7 @@
         state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
       }
       if (state.isSensei) renderEditorWorkspace();
+      syncAllUiFromState();
     }
 
     async function saveSettingsToCloud(notify = true) {
@@ -2032,6 +2107,7 @@
         examMode: state.examMode,
         level: state.level,
         packageKey: state.packageKey,
+        selectedOndokuPassageIndex: state.selectedOndokuPassageIndex,
         customBadgeName: state.customBadgeName,
         customExamTitle: state.customExamTitle,
         durationMinutes: state.durationMinutes,
@@ -2043,6 +2119,7 @@
         examMode: state.examMode,
         level: state.level,
         packageKey: state.packageKey,
+        selectedOndokuPassageIndex: state.selectedOndokuPassageIndex,
         customBadgeName: state.customBadgeName,
         customExamTitle: state.customExamTitle,
         durationMinutes: state.durationMinutes
@@ -2068,6 +2145,7 @@
       } catch (e) {
         if (notify) showToast("Soal tersimpan lokal.");
       }
+      syncAllUiFromState();
     }
 
     // ---------------------------------------------------------
@@ -2086,6 +2164,33 @@
         headerContainer.classList.toggle("max-w-6xl", isWideOndoku);
         headerContainer.classList.toggle("max-w-4xl", !isWideOndoku);
       }
+    }
+
+    function syncStudentStartLockPreview() {
+      const lockNotice = document.getElementById("device-locked-notice");
+      const lockDesc = document.getElementById("device-locked-desc");
+      const nameVal = document.getElementById("student-name-input")?.value || "";
+      const classVal = document.getElementById("student-class-input")?.value || "";
+      const locked = isCurrentPackageLockedForStudent(nameVal, classVal);
+
+      if (lockNotice) {
+        lockNotice.classList.toggle("hidden", !locked);
+      }
+      if (lockDesc && locked) {
+        lockDesc.textContent = state.examMode === "ondoku"
+          ? "Nama ini sudah menyelesaikan soal bacaan tersebut. Silakan pilih soal bacaan lain atau hubungi Sensei jika perlu membuka kunci."
+          : "Anda sudah menyelesaikan ujian ini atau sesi pada perangkat ini telah dikunci. Hubungi Sensei jika perlu membuka kunci.";
+      }
+    }
+
+    function handleStudentOndokuPassageChange(val) {
+      state.selectedOndokuPassageIndex = Math.max(0, parseInt(val || "0", 10));
+      syncStudentStartLockPreview();
+    }
+
+    function selectDefaultOndokuPassageIndex(val) {
+      state.selectedOndokuPassageIndex = Math.max(0, parseInt(val || "0", 10));
+      syncAllUiFromState();
     }
 
     function syncAllUiFromState() {
@@ -2116,12 +2221,27 @@
       if (waitTheme) waitTheme.textContent = state.customExamTitle;
       if (startTheme) startTheme.textContent = state.customExamTitle;
 
-      const lockNotice = document.getElementById("device-locked-notice");
-      const nameVal = document.getElementById("student-name-input")?.value || "";
-      const classVal = document.getElementById("student-class-input")?.value || "";
-      if (lockNotice) {
-        lockNotice.classList.toggle("hidden", !isCurrentPackageLockedForStudent(nameVal, classVal));
+      // Populate single-passage selector for both Student Start Card and Sensei Control Panel when in 音読チェック
+      const isOndoku = state.examMode === "ondoku";
+      const studentPickerWrap = document.getElementById("student-ondoku-picker-wrap");
+      const studentPickerSelect = document.getElementById("student-ondoku-select");
+      const senseiDefaultBox = document.getElementById("sensei-ondoku-default-box");
+      const senseiDefaultSelect = document.getElementById("sensei-ondoku-default-select");
+
+      if (studentPickerWrap) studentPickerWrap.classList.toggle("hidden", !isOndoku);
+      if (senseiDefaultBox) senseiDefaultBox.classList.toggle("hidden", !isOndoku);
+
+      if (isOndoku) {
+        const passagesList = getAvailableOndokuPassages();
+        const clampedIdx = getClampedOndokuPassageIndex();
+        const optionsHtml = passagesList.map((item, idx) =>
+          `<option value="${idx}" ${idx === clampedIdx ? "selected" : ""}>${escapeHtml(getOndokuPassageLabel(item, idx))}</option>`
+        ).join("");
+        if (studentPickerSelect) studentPickerSelect.innerHTML = optionsHtml;
+        if (senseiDefaultSelect) senseiDefaultSelect.innerHTML = optionsHtml;
       }
+
+      syncStudentStartLockPreview();
 
       const submittedCard = document.getElementById("student-submitted-card");
       if (!state.isExamActive && submittedCard && submittedCard.classList.contains("hidden")) {
@@ -2299,6 +2419,7 @@
     async function switchExamMode(mode) {
       state.examMode = mode;
       state.packageKey = mode === "irodori" ? "1-6" : "1";
+      state.selectedOndokuPassageIndex = 0;
       state.customBadgeName = mode === "shotest" ? "小テスト" : (mode === "ondoku" ? "音読チェック" : "いろどり試験");
       state.durationMinutes = mode === "irodori" ? 90 : (mode === "ondoku" ? 15 : 20);
       state.customExamTitle = getDefaultPackageTitle(mode, state.level, state.packageKey);
@@ -2309,6 +2430,7 @@
 
     async function selectIrodoriLevel(lvl) {
       state.level = lvl;
+      state.selectedOndokuPassageIndex = 0;
       state.customExamTitle = getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
       await loadPackageData(state.examMode, state.level, state.packageKey);
       syncAllUiFromState();
@@ -2317,6 +2439,7 @@
 
     async function selectExamPackage(pkgKey) {
       state.packageKey = pkgKey;
+      state.selectedOndokuPassageIndex = 0;
       state.customExamTitle = getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
       await loadPackageData(state.examMode, state.level, state.packageKey);
       syncAllUiFromState();
@@ -2347,8 +2470,10 @@
     function loadCurrentModeSampleTemplate() {
       if (state.examMode === "ondoku") {
         state.currentPackageData = buildDefaultOndokuSample(state.level, state.packageKey);
+        state.selectedOndokuPassageIndex = 0;
         renderEditorWorkspace();
-        showToast("Teks bacaan panjang ber-spasi & daftar Kanji dimuat!");
+        syncAllUiFromState();
+        showToast("Contoh teks bacaan & daftar Kanji dimuat!");
         return;
       }
       state.currentPackageData = buildDefaultShotestSample(state.level, state.packageKey);
@@ -2369,17 +2494,20 @@
       if (!state.currentPackageData || !Array.isArray(state.currentPackageData.passages)) {
         state.currentPackageData = buildDefaultOndokuSample(state.level, state.packageKey);
       }
-      if (state.currentPackageData.passages.length >= 10) {
-        showToast("Maksimal 10 bacaan per paket!", true);
+      if (state.currentPackageData.passages.length >= 15) {
+        showToast("Maksimal 15 soal bacaan per paket!", true);
         return;
       }
+      const nextNo = state.currentPackageData.passages.length + 1;
       state.currentPackageData.passages.push({
-        no: state.currentPackageData.passages.length + 1,
+        no: nextNo,
+        title: `Latihan Bacaan Kanji #${nextNo}`,
         passage: "",
         hiraganaReading: "",
         kanjiTargets: ""
       });
       renderEditorWorkspace();
+      syncAllUiFromState();
     }
 
     function removeOndokuSentenceRow(idx) {
@@ -2387,12 +2515,19 @@
       if (state.currentPackageData.passages.length <= 1) return;
       state.currentPackageData.passages.splice(idx, 1);
       state.currentPackageData.passages.forEach((s, i) => { s.no = i + 1; });
+      if (state.selectedOndokuPassageIndex >= state.currentPackageData.passages.length) {
+        state.selectedOndokuPassageIndex = 0;
+      }
       renderEditorWorkspace();
+      syncAllUiFromState();
     }
 
     function updateOndokuField(idx, field, val) {
       if (!state.currentPackageData || !state.currentPackageData.passages[idx]) return;
       state.currentPackageData.passages[idx][field] = val;
+      if (field === "title") {
+        syncAllUiFromState();
+      }
     }
 
     function openBulkImportModal() {
@@ -2556,27 +2691,38 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 3: 音読チェック (Long-Passage Reading & Online Kanji Check - Locked Per Device & Name)
+      // MODE 3: 音読チェック (Individual Selectable Passages — 100 Poin Per Selected Passage)
       if (state.examMode === "ondoku") {
         const list = Array.isArray(pkg.passages) && pkg.passages.length
           ? pkg.passages
           : (pkg.passages = buildDefaultOndokuSample(state.level, state.packageKey).passages);
-        const ptsEach = (100 / list.length).toFixed(1).replace(/\.0$/, "");
 
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-1">
-            <div>Mode <span class="text-crimson-700 font-black">音読チェック（長文音読・漢字読みチェック）</span> — ${list.length} Teks Bacaan (${ptsEach} Poin/Bacaan, Total 100 Poin)</div>
-            <div class="text-neutral-600 font-medium">Pisahkan antar-paragraf dengan baris kosong (<code class="bg-white px-1 rounded border">Enter 2x</code>). Setiap paragraf dikoreksi secara berurutan dari awal hingga akhir, dan perangkat + nama siswa otomatis dikunci setelah pengiriman.</div>
+            <div>Mode <span class="text-crimson-700 font-black">音読チェック（長文音読・漢字読みチェック）</span> — ${list.length} Pilihan Soal Bacaan (100 Poin per Soal Terpilih)</div>
+            <div class="text-neutral-600 font-medium">Setiap soal berdiri sendiri (tidak digabung). Siswa memilih 1 soal bacaan sebelum mulai, beberapa siswa dapat memakai perangkat yang sama secara berturut-turut, namun nama yang sama tidak bisa mengulang soal bacaan yang sama.</div>
           </div>
           <div class="space-y-4">
             ${list.map((item, idx) => `
               <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-3.5">
-                <div class="flex items-center justify-between">
-                  <span class="px-3 py-1 rounded-lg bg-crimson-600 text-white text-xs font-black">Bacaan #${idx + 1} (${ptsEach}点)</span>
-                  ${list.length > 1 ? `<button type="button" onclick="removeOndokuSentenceRow(${idx})" class="px-3 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>` : ""}
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-lg bg-crimson-600 text-white text-xs font-black">Soal Bacaan #${idx + 1} (100点)</span>
+                    ${idx === getClampedOndokuPassageIndex() ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-black">Default Aktif</span>` : ""}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${idx !== getClampedOndokuPassageIndex() ? `<button type="button" onclick="selectDefaultOndokuPassageIndex(${idx})" class="px-3 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-obsidian text-[11px] font-bold transition">Jadikan Default</button>` : ""}
+                    ${list.length > 1 ? `<button type="button" onclick="removeOndokuSentenceRow(${idx})" class="px-3 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>` : ""}
+                  </div>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">1. Paragraf / Kalimat Panjang Ber-Kanji (Tampil Melebar di Layar Siswa)</label>
+                  <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">Judul Soal Bacaan (Tampil di Pilihan Siswa)</label>
+                  <input type="text" value="${escapeHtml(item.title || "")}" oninput="updateOndokuField(${idx}, 'title', this.value)"
+                    placeholder="Contoh: 第1課 自己紹介 / 会社とビルの紹介..."
+                    class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">1. Paragraf / Kalimat Panjang Ber-Kanji (Pisahkan paragraf dengan Enter 2x)</label>
                   <textarea rows="6" oninput="updateOndokuField(${idx}, 'passage', this.value)"
                     placeholder="Tempel teks bacaan panjang bahasa Jepang..."
                     class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm sm:text-base font-bold leading-relaxed">${escapeHtml(item.passage || "")}</textarea>
@@ -3038,10 +3184,10 @@
       recordStudentAnswer(`ondoku_${idx}`, "");
       const box = document.getElementById(`ondoku-feedback-${idx}`);
       if (box) box.classList.add("hidden");
-      const pkg = state.currentPackageData;
+      const list = getAvailableOndokuPassages();
       const passageEl = document.getElementById(`ondoku-passage-${idx}`);
-      if (passageEl && pkg && pkg.passages && pkg.passages[idx]) {
-        passageEl.innerHTML = renderOndokuColoredPassage(pkg.passages[idx], [], false);
+      if (passageEl && list[idx]) {
+        passageEl.innerHTML = renderOndokuColoredPassage(list[idx], [], false);
       }
       const statusEl = document.getElementById(`ondoku-rec-status-${idx}`);
       if (statusEl) {
@@ -3206,7 +3352,6 @@
       launchSession();
     }
 
-    // Render each occurrence independently in the exact reading order.
     function renderOndokuColoredPassage(item, kanjiResults, finalizeColors = true) {
       const rawPassage = String((item && item.passage) || "");
       const passage = /[ 　]/.test(rawPassage) ? rawPassage : formatJapanesePhraseSpacing(rawPassage);
@@ -3238,9 +3383,9 @@
 
     function runOnlineKanjiCheck(idx, notifyIfEmpty = true, finalizeColors = true) {
       if (isRecordingActive && activeRecIndex !== idx) return;
-      const pkg = state.currentPackageData;
-      if (!pkg || !pkg.passages || !pkg.passages[idx]) return;
-      const item = pkg.passages[idx];
+      const list = getAvailableOndokuPassages();
+      if (!list[idx]) return;
+      const item = list[idx];
       const spoken = String(state.studentAnswers[`ondoku_${idx}`] || "");
 
       const box = document.getElementById(`ondoku-feedback-${idx}`);
@@ -3289,6 +3434,13 @@
       const cls = document.getElementById("student-class-input").value.trim();
       if (!name || !cls) return;
 
+      if (state.examMode === "ondoku") {
+        const pickerEl = document.getElementById("student-ondoku-select");
+        if (pickerEl) {
+          state.selectedOndokuPassageIndex = Math.max(0, parseInt(pickerEl.value || "0", 10));
+        }
+      }
+
       const startBtn = document.getElementById("btn-start-exam-submit");
       if (startBtn) {
         startBtn.disabled = true;
@@ -3306,8 +3458,13 @@
       }
 
       if (isLocked) {
-        document.getElementById("device-locked-notice").classList.remove("hidden");
-        showToast("Nama atau perangkat ini sudah mengerjakan ujian dan terkunci!", true);
+        syncStudentStartLockPreview();
+        showToast(
+          state.examMode === "ondoku"
+            ? "Nama ini sudah mengerjakan soal bacaan tersebut! Pilih soal lain atau hubungi Sensei."
+            : "Nama atau perangkat ini sudah mengerjakan ujian dan terkunci!",
+          true
+        );
         return;
       }
 
@@ -3336,7 +3493,7 @@
       document.getElementById("student-submitted-card").classList.add("hidden");
       document.getElementById("student-exam-paper").classList.remove("hidden");
 
-      document.getElementById("paper-exam-title").textContent = state.customExamTitle;
+      document.getElementById("paper-exam-title").textContent = buildEffectiveExamTitle();
       document.getElementById("paper-student-info").textContent = `${name} (${normalizeClassLabel(cls)})`;
       document.getElementById("violation-pill").classList.add("hidden");
 
@@ -3413,63 +3570,61 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 3: 音読チェック (Direct Passage Reading with Paragraph-by-Paragraph Gate, Permanent Green Kanji Lock & No Transcript Box)
+      // MODE 3: 音読チェック (Renders ONLY the 1 Selected Reading Passage per Session)
       if (state.examMode === "ondoku") {
-        const list = Array.isArray(pkg.passages) && pkg.passages.length
-          ? pkg.passages
-          : buildDefaultOndokuSample(state.level, state.packageKey).passages;
-        document.getElementById("paper-total-count").textContent = String(list.length);
+        const list = getAvailableOndokuPassages();
+        const idx = getClampedOndokuPassageIndex();
+        const item = list[idx];
+        document.getElementById("paper-total-count").textContent = "1";
 
-        container.innerHTML = list.map((item, idx) => {
-          return `
-            <div class="w-full bg-white rounded-3xl border border-gray-200 px-5 sm:px-9 py-6 sm:py-8 shadow-sm space-y-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3.5">
-                <div class="flex items-center gap-2.5">
-                  <span class="px-3.5 py-1 rounded-full bg-crimson-600 text-white text-xs font-black">Bacaan #${idx + 1}</span>
-                  <span id="ondoku-wave-${idx}" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-crimson-50 border border-crimson-200">
-                    <span class="voice-wave-bar"></span>
-                    <span class="voice-wave-bar"></span>
-                    <span class="voice-wave-bar"></span>
-                    <span class="voice-wave-bar"></span>
-                    <span class="voice-wave-bar"></span>
-                    <span class="text-[10px] font-black text-crimson-700 ml-1">LIVE MIC</span>
-                  </span>
-                </div>
-                <span class="text-xs font-bold text-neutral-500">Bacalah secara berurutan per paragraf — huruf hijau otomatis terkunci</span>
+        container.innerHTML = `
+          <div class="w-full bg-white rounded-3xl border border-gray-200 px-5 sm:px-9 py-6 sm:py-8 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="px-3.5 py-1 rounded-full bg-crimson-600 text-white text-xs font-black">${escapeHtml(getOndokuPassageLabel(item, idx))}</span>
+                <span id="ondoku-wave-${idx}" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-crimson-50 border border-crimson-200">
+                  <span class="voice-wave-bar"></span>
+                  <span class="voice-wave-bar"></span>
+                  <span class="voice-wave-bar"></span>
+                  <span class="voice-wave-bar"></span>
+                  <span class="voice-wave-bar"></span>
+                  <span class="text-[10px] font-black text-crimson-700 ml-1">LIVE MIC</span>
+                </span>
               </div>
-
-              <!-- Wide Horizontal Reading Box with Phrase Spacing & Direct Green Kanji Highlight -->
-              <div class="w-full p-5 sm:p-8 rounded-2xl bg-slate-50 border border-gray-200 overflow-x-auto">
-                <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.07em] leading-[2.45]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" id="ondoku-rec-btn-${idx}" onclick="startOndokuRecording(${idx})"
-                  class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition">
-                  <span>● Mulai Rekam Bacaan</span>
-                </button>
-                <button type="button" id="ondoku-stop-btn-${idx}" onclick="stopOndokuRecording(true)"
-                  class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-black uppercase tracking-wider transition">
-                  ■ Hentikan Rekam
-                </button>
-                <button type="button" onclick="clearOndokuTranscript(${idx})"
-                  class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase tracking-wider transition">
-                  Ulangi / Hapus Bacaan
-                </button>
-                <button type="button" onclick="runOnlineKanjiCheck(${idx}, true)"
-                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition">
-                  Periksa Bacaan
-                </button>
-              </div>
-
-              <div id="ondoku-rec-status-${idx}" class="text-xs font-semibold text-neutral-500">
-                Tekan "Mulai Rekam Bacaan" lalu baca paragraf secara berurutan dari atas. Huruf Kanji yang benar akan langsung berubah hijau dan terkunci.
-              </div>
-
-              <div id="ondoku-feedback-${idx}" class="hidden"></div>
+              <span class="text-xs font-bold text-neutral-500">Bacalah secara berurutan per paragraf — huruf hijau otomatis terkunci</span>
             </div>
-          `;
-        }).join("");
+
+            <!-- Wide Horizontal Reading Box with Phrase Spacing & Direct Green Kanji Highlight -->
+            <div class="w-full p-5 sm:p-8 rounded-2xl bg-slate-50 border border-gray-200 overflow-x-auto">
+              <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.07em] leading-[2.45]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="ondoku-rec-btn-${idx}" onclick="startOndokuRecording(${idx})"
+                class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition">
+                <span>● Mulai Rekam Bacaan</span>
+              </button>
+              <button type="button" id="ondoku-stop-btn-${idx}" onclick="stopOndokuRecording(true)"
+                class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-black uppercase tracking-wider transition">
+                ■ Hentikan Rekam
+              </button>
+              <button type="button" onclick="clearOndokuTranscript(${idx})"
+                class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase tracking-wider transition">
+                Ulangi / Hapus Bacaan
+              </button>
+              <button type="button" onclick="runOnlineKanjiCheck(${idx}, true)"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition">
+                Periksa Bacaan
+              </button>
+            </div>
+
+            <div id="ondoku-rec-status-${idx}" class="text-xs font-semibold text-neutral-500">
+              Tekan "Mulai Rekam Bacaan" lalu baca paragraf secara berurutan dari atas. Huruf Kanji yang benar akan langsung berubah hijau dan terkunci.
+            </div>
+
+            <div id="ondoku-feedback-${idx}" class="hidden"></div>
+          </div>
+        `;
 
         updateAnsweredCounter();
         return;
@@ -3700,14 +3855,10 @@
     function updateAnsweredCounter() {
       let filled = 0;
       if (state.examMode === "ondoku") {
-        const list = (state.currentPackageData && Array.isArray(state.currentPackageData.passages))
-          ? state.currentPackageData.passages
-          : [];
-        list.forEach((_, idx) => {
-          const hasSpoken = String(state.studentAnswers[`ondoku_${idx}`] || "").trim() !== "";
-          const hasGreen = Array.isArray(state.lockedOndokuGreen[idx]) && state.lockedOndokuGreen[idx].some(Boolean);
-          if (hasSpoken || hasGreen) filled++;
-        });
+        const idx = getClampedOndokuPassageIndex();
+        const hasSpoken = String(state.studentAnswers[`ondoku_${idx}`] || "").trim() !== "";
+        const hasGreen = Array.isArray(state.lockedOndokuGreen[idx]) && state.lockedOndokuGreen[idx].some(Boolean);
+        if (hasSpoken || hasGreen) filled = 1;
       } else {
         Object.values(state.studentAnswers).forEach(v => {
           if (typeof v === "object" && v !== null) {
@@ -3827,12 +3978,17 @@
     });
 
     // ---------------------------------------------------------
-    // GRADING & 3-LAYER PERMANENT SUBMISSION + STRICT DEVICE/NAME LOCK
+    // GRADING & 3-LAYER PERMANENT SUBMISSION
+    // - 音読チェック: Saves per-passage result, does NOT lock device,
+    //   locks ONLY the same student name for that reading passage.
+    // - 小テスト & いろどり試験: Locks both device and student name.
     // ---------------------------------------------------------
     function openConfirmSubmitModal() {
       const descEl = document.getElementById("confirm-submit-desc");
       if (descEl) {
-        descEl.textContent = "Kirim semua jawaban ujian sekarang? Setelah dikirim, perangkat dan nama Anda terkunci dan tidak dapat mengulang paket ini.";
+        descEl.textContent = state.examMode === "ondoku"
+          ? "Kirim hasil bacaan 音読チェック sekarang? Setelah dikirim, siswa berikutnya dapat langsung mengisi namanya pada perangkat ini."
+          : "Kirim semua jawaban ujian sekarang? Setelah dikirim, Anda tidak dapat masuk ulang mengerjakan paket ini.";
       }
       document.getElementById("confirm-submit-modal").classList.remove("hidden");
     }
@@ -3858,42 +4014,38 @@
       const pkg = state.currentPackageData;
       const itemsBreakdown = [];
       let autoScore = 0;
+      const isOndoku = state.examMode === "ondoku";
+      const activeOndokuIdx = getClampedOndokuPassageIndex();
 
-      if (state.examMode === "ondoku") {
-        const list = Array.isArray(pkg.passages) && pkg.passages.length
-          ? pkg.passages
-          : buildDefaultOndokuSample(state.level, state.packageKey).passages;
-        const maxPerPassage = Math.round((100 / list.length) * 100) / 100;
+      if (isOndoku) {
+        const list = getAvailableOndokuPassages();
+        const item = list[activeOndokuIdx];
+        const spoken = String(state.studentAnswers[`ondoku_${activeOndokuIdx}`] || "");
+        const evalRes = evaluateOndokuPassage(item, spoken, activeOndokuIdx);
+        autoScore = Math.round(evalRes.scoreRatio * 100 * 100) / 100;
 
-        list.forEach((item, idx) => {
-          const spoken = String(state.studentAnswers[`ondoku_${idx}`] || "");
-          const evalRes = evaluateOndokuPassage(item, spoken, idx);
-          const pts = Math.round(evalRes.scoreRatio * maxPerPassage * 100) / 100;
-          autoScore += pts;
+        const wrongList = evalRes.kanjiResults
+          .filter(k => !k.ok)
+          .map(k => `${k.kanji} -> ${k.expected}`)
+          .join(", ");
 
-          const wrongList = evalRes.kanjiResults
-            .filter(k => !k.ok)
-            .map(k => `${k.kanji} -> ${k.expected}`)
-            .join(", ");
-
-          itemsBreakdown.push({
-            label: `Bacaan #${idx + 1} (${wrongList ? "Ada Kanji Belum Terbaca" : "Semua Benar"})`,
-            prompt: item.passage,
-            studentAnswer: spoken
-              ? `${spoken}\n\n[Hasil Koreksi: ${evalRes.summaryText}${wrongList ? " | Belum terbaca: " + wrongList : ""}]`
-              : "(Tidak ada bacaan)",
-            correctKey: item.hiraganaReading,
-            points: pts,
-            maxPoints: maxPerPassage,
-            isManualEssay: false,
-            ondokuReviewResults: evalRes.kanjiResults.map(result => ({
-              kanji: result.kanji,
-              expected: result.expected,
-              ok: Boolean(result.ok),
-              autoOk: Boolean(result.ok),
-              manualOverride: false
-            }))
-          });
+        itemsBreakdown.push({
+          label: `${getOndokuPassageLabel(item, activeOndokuIdx)} (${wrongList ? "Ada Kanji Belum Terbaca" : "Semua Benar"})`,
+          prompt: item.passage,
+          studentAnswer: spoken
+            ? `${spoken}\n\n[Hasil Koreksi: ${evalRes.summaryText}${wrongList ? " | Belum terbaca: " + wrongList : ""}]`
+            : "(Tidak ada bacaan)",
+          correctKey: item.hiraganaReading,
+          points: autoScore,
+          maxPoints: 100,
+          isManualEssay: false,
+          ondokuReviewResults: evalRes.kanjiResults.map(result => ({
+            kanji: result.kanji,
+            expected: result.expected,
+            ok: Boolean(result.ok),
+            autoOk: Boolean(result.ok),
+            manualOverride: false
+          }))
         });
       } else if (state.examMode === "shotest") {
         pkg.questions.forEach((q, idx) => {
@@ -4053,10 +4205,11 @@
 
       autoScore = Math.round(autoScore * 100) / 100;
       const normalizedClass = normalizeClassLabel(state.studentClass);
+      const effectiveTitle = buildEffectiveExamTitle();
 
       const submissionId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const submissionStatus = isViolationLocked
-        ? "TERKUNCI (>3X KELUAR TAB)"
+        ? (isOndoku ? "SELESAI (>3X TAB)" : "TERKUNCI (>3X KELUAR TAB)")
         : (state.examMode === "irodori" ? "MENUNGGU KOREKSI" : "SELESAI");
 
       const submissionRecord = {
@@ -4064,13 +4217,14 @@
         studentName: state.studentName,
         studentClass: normalizedClass,
         examMode: state.examMode,
-        examTitle: state.customExamTitle,
+        examTitle: effectiveTitle,
         level: state.level,
         packageKey: state.packageKey,
+        ...(isOndoku ? { ondokuPassageIndex: activeOndokuIdx } : {}),
         totalScore: autoScore,
         status: submissionStatus,
-        locked: true,
-        violationLocked: Boolean(isViolationLocked),
+        locked: !isOndoku,
+        violationLocked: Boolean(isViolationLocked && !isOndoku),
         violations: state.violations,
         autoTimeout: Boolean(isAutoTimeout),
         submittedAtMs: Date.now(),
@@ -4079,8 +4233,10 @@
         breakdown: itemsBreakdown
       };
 
-      // Lock device and duplicate student name strictly across ALL modes (including 音読チェック)
-      await setDeviceLockForPackage(getCurrentLockSignature(), true, state.studentName, normalizedClass);
+      // Lock device ONLY for 'shotest' and 'irodori'; NEVER lock device for 'ondoku'
+      if (!isOndoku) {
+        await setDeviceLockForPackage(getCurrentLockSignature(), true, state.studentName, normalizedClass);
+      }
 
       const merged = unionMergePermanentRecords([[submissionRecord], state.submissions], state.deletedIds);
       await persistPermanentRekapAcrossAllLayers(merged, state.deletedIds);
@@ -4092,18 +4248,22 @@
       // Show Student Confirmation Screen WITHOUT ANY SCORE DISPLAY
       document.getElementById("student-exam-paper").classList.add("hidden");
       document.getElementById("student-submitted-card").classList.remove("hidden");
-      document.getElementById("submitted-exam-title").textContent = state.customExamTitle;
+      document.getElementById("submitted-exam-title").textContent = effectiveTitle;
 
       const noteEl = document.getElementById("submitted-status-note");
       const msgEl = document.getElementById("submitted-detail-message");
       if (isViolationLocked) {
         noteEl.textContent = "Otomatis Terkirim (Batas Keluar Tab Terlampaui)";
         noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-crimson-800";
-        msgEl.textContent = "Sistem mendeteksi lebih dari 3 kali keluar tab. Jawaban yang sudah sempat dikerjakan telah dikirim otomatis ke Sensei dan sesi terkunci.";
+        msgEl.textContent = isOndoku
+          ? "Sistem mendeteksi lebih dari 3 kali keluar tab. Hasil bacaan Anda telah dikirim otomatis ke Sensei."
+          : "Sistem mendeteksi lebih dari 3 kali keluar tab. Jawaban yang sudah sempat dikerjakan telah dikirim otomatis ke Sensei dan sesi terkunci.";
       } else {
         noteEl.textContent = "Terkirim ke Sensei";
         noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
-        msgEl.textContent = "Terima kasih. Lembar jawaban Anda telah masuk ke sistem untuk diperiksa dan dinilai oleh Sensei.";
+        msgEl.textContent = isOndoku
+          ? "Terima kasih. Hasil bacaan 音読チェック Anda telah tersimpan. Tekan 'Selesai' agar siswa berikutnya dapat langsung memasukkan namanya."
+          : "Terima kasih. Lembar jawaban Anda telah masuk ke sistem untuk diperiksa dan dinilai oleh Sensei.";
       }
 
       state.isSubmitting = false;
@@ -4111,6 +4271,10 @@
 
     function resetStudentToHome() {
       document.getElementById("student-submitted-card").classList.add("hidden");
+      if (state.examMode === "ondoku") {
+        const nameInp = document.getElementById("student-name-input");
+        if (nameInp) nameInp.value = "";
+      }
       syncAllUiFromState();
     }
 
@@ -4354,7 +4518,9 @@
       const correct = item.ondokuReviewResults.filter(r => r.ok).length;
       const maxPoints = Number(item.maxPoints) || 0;
       item.points = total ? Math.round((correct / total) * maxPoints * 100) / 100 : 0;
-      item.label = `Bacaan #${breakdownIdx + 1} (${correct}/${total} Kanji benar)`;
+
+      const basePrefix = String(item.label || "").split(" (")[0];
+      item.label = `${basePrefix} (${correct}/${total} Kanji benar)`;
 
       const wrongList = item.ondokuReviewResults
         .filter(r => !r.ok)
@@ -4724,6 +4890,9 @@
       switchExamMode,
       selectIrodoriLevel,
       selectExamPackage,
+      selectDefaultOndokuPassageIndex,
+      handleStudentOndokuPassageChange,
+      syncStudentStartLockPreview,
       updateCustomAppSettings,
       saveSettingsToCloud,
       saveCurrentPackageToCloud,
