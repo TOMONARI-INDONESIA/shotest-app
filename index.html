@@ -1213,18 +1213,21 @@
 
     // Natural Japanese Word-Boundary Spacing via native Intl.Segmenter('ja', { granularity: 'word' })
     // Never splits words mid-token (e.g., です, とても, にほん, できます, がいこく人, たいへん stay intact)
+    // Also converts single newlines between paragraphs into clear double-newline paragraph breaks (\n\n)
     function formatJapanesePhraseSpacing(rawText) {
-      const source = String(rawText || "");
+      const source = String(rawText || "").replace(/\r\n/g, "\n").trim();
+      if (!source) return "";
       const particles = new Set(["は", "が", "を", "に", "へ", "で", "と", "から", "まで", "より", "の", "も", "や", "か", "ね", "よ"]);
+
+      const lines = source
+        .split(/\n+/)
+        .map(line => line.replace(/[ 　]+/g, "").trim())
+        .filter(Boolean);
 
       if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
         const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
-        return source
-          .split(/\r?\n/)
-          .map(line => {
-            const cleanedLine = line.replace(/[ 　]+/g, "").trim();
-            if (!cleanedLine) return "";
-
+        return lines
+          .map(cleanedLine => {
             const segments = Array.from(segmenter.segment(cleanedLine));
             let result = "";
             for (let i = 0; i < segments.length; i++) {
@@ -1233,7 +1236,6 @@
               result += seg;
 
               if (!nextSeg) continue;
-              // Add natural phrase space after punctuation or standalone particles, never inside a word
               if (/^[。、！？]$/.test(seg)) {
                 result += "　";
               } else if (particles.has(seg) && !/^[。、！？）」』】]/.test(nextSeg)) {
@@ -1242,14 +1244,24 @@
             }
             return result.replace(/　{2,}/g, "　").trim();
           })
-          .join("\n");
+          .join("\n\n");
       }
 
-      // Safe fallback if Intl.Segmenter is unavailable: only space after Japanese punctuation
-      return source
-        .split(/\r?\n/)
-        .map(line => line.trim().replace(/([。、！？])(?=[^\s　。、！？])/g, "$1　"))
-        .join("\n");
+      return lines
+        .map(line => line.replace(/([。、！？])(?=[^\s　。、！？])/g, "$1　"))
+        .join("\n\n");
+    }
+
+    // Automatically ensure airy wakachigaki phrase spacing & clear paragraph breaks for student display
+    function getDisplayOndokuPassage(item) {
+      const raw = String((item && item.passage) || "").replace(/\r\n/g, "\n").trim();
+      if (!raw) return "";
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const needsPhraseSpacing = lines.some(l => !/[ 　]/.test(l));
+      if (needsPhraseSpacing) {
+        return formatJapanesePhraseSpacing(lines.join("\n"));
+      }
+      return lines.join("\n\n");
     }
 
     function expandJapaneseSpeechEquivalents(kanjiToken, readingToken) {
@@ -1322,7 +1334,55 @@
         ["見ます", "みます", "見る", "みる"],
         ["お土産", "おみやげ", "土産", "みやげ"],
         ["持っていきます", "持って行きます", "もっていきます"],
-        ["楽しみ", "たのしみ"]
+        ["楽しみ", "たのしみ"],
+        ["去年", "きょねん"],
+        ["日本", "にほん", "にっぽん"],
+        ["学校", "がっこう"],
+        ["学生", "がくせい"],
+        ["毎日", "まいにち"],
+        ["忙しい", "いそがしい"],
+        ["元気", "げんき"],
+        ["働く", "はたらく"],
+        ["仕事", "しごと"],
+        ["作る", "つくる"],
+        ["家族", "かぞく"],
+        ["4人", "四人", "よにん"],
+        ["両親", "りょうしん"],
+        ["兄", "あに"],
+        ["犬", "いぬ"],
+        ["先週", "せんしゅう"],
+        ["夕方", "ゆうがた"],
+        ["公園", "こうえん"],
+        ["出かける", "でかける"],
+        ["外国人", "がいこくじん"],
+        ["英語", "えいご"],
+        ["上手", "じょうず"],
+        ["アメリカ人", "あめりかじん"],
+        ["楽しく", "たのしく"],
+        ["話す", "はなす"],
+        ["趣味", "しゅみ"],
+        ["音楽", "おんがく"],
+        ["習っています", "ならっています"],
+        ["四つ", "よっつ"],
+        ["季節", "きせつ"],
+        ["春", "はる"],
+        ["花", "はな"],
+        ["夏", "なつ"],
+        ["暑い", "あつい"],
+        ["秋", "あき"],
+        ["同じ", "おなじ"],
+        ["冬", "ふゆ"],
+        ["寒い", "さむい"],
+        ["今日", "きょう"],
+        ["天気", "てんき"],
+        ["晴れ", "はれ"],
+        ["昨日", "きのう"],
+        ["強い", "つよい"],
+        ["風", "かぜ"],
+        ["雨", "あめ"],
+        ["明日", "あした"],
+        ["寒く", "さむく"],
+        ["雪", "ゆき"]
       ];
 
       synonymGroups.forEach(group => {
@@ -1443,7 +1503,7 @@
 
     // Build every visible occurrence in passage order with exact paragraphIndex and following hiragana context
     function getOndokuTargetOccurrences(item) {
-      const passage = String((item && item.passage) || "");
+      const passage = getDisplayOndokuPassage(item);
       const targets = parseKanjiTargetList(item && item.kanjiTargets);
 
       const paragraphSpans = [];
@@ -2746,7 +2806,7 @@
                     class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
                 </div>
                 <div>
-                  <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">1. Paragraf / Kalimat Panjang Ber-Kanji (Pisahkan paragraf dengan Enter 2x)</label>
+                  <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">1. Paragraf / Kalimat Panjang Ber-Kanji (Pisahkan paragraf dengan Enter)</label>
                   <textarea rows="6" oninput="updateOndokuField(${idx}, 'passage', this.value)"
                     placeholder="Tempel teks bacaan panjang bahasa Jepang..."
                     class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm sm:text-base font-bold leading-relaxed">${escapeHtml(item.passage || "")}</textarea>
@@ -3377,26 +3437,48 @@
     }
 
     function renderOndokuColoredPassage(item, kanjiResults, finalizeColors = true) {
-      const passage = String((item && item.passage) || "");
+      const passage = getDisplayOndokuPassage(item);
       const occurrences = getOndokuTargetOccurrences(item);
-      if (!occurrences.length) return escapeHtml(passage).replace(/\n/g, "<br>");
 
-      let html = "";
-      let last = 0;
-      occurrences.forEach((occurrence, occurrenceIndex) => {
-        html += escapeHtml(passage.slice(last, occurrence.start));
-        const result = (kanjiResults || [])[occurrenceIndex];
-        const status = result && result.ok ? "correct" : (finalizeColors && result ? "wrong" : "pending");
-        const style = status === "correct"
-          ? "color:#15803d;"
-          : status === "wrong"
-            ? "color:#dc2626;"
-            : "color:inherit;";
-        html += `<span class="ondoku-word-${status}" data-ondoku-occurrence="${occurrenceIndex}" style="${style}" title="${status === "correct" ? "Benar & Terkunci Hijau" : status === "wrong" ? "Belum terbaca" : "Menunggu hasil bacaan"}">${escapeHtml(occurrence.text)}</span>`;
-        last = occurrence.end;
+      const renderParagraphBlock = (segmentHtml) =>
+        `<p class="mb-5 last:mb-0 leading-[2.45] tracking-[0.06em]">${segmentHtml}</p>`;
+
+      if (!occurrences.length) {
+        return passage
+          .split(/\n\s*\n/)
+          .map(p => renderParagraphBlock(escapeHtml(p)))
+          .join("");
+      }
+
+      const paraParts = passage.split(/\n\s*\n/);
+      let searchFrom = 0;
+      const paraBounds = paraParts.map(part => {
+        const foundPos = passage.indexOf(part, searchFrom);
+        const start = foundPos !== -1 ? foundPos : searchFrom;
+        const end = start + part.length;
+        searchFrom = end;
+        return { start, end };
       });
-      html += escapeHtml(passage.slice(last));
-      return html.replace(/\n/g, "<br>");
+
+      return paraBounds.map(bound => {
+        let html = "";
+        let last = bound.start;
+        occurrences.forEach((occurrence, occurrenceIndex) => {
+          if (occurrence.start < bound.start || occurrence.end > bound.end) return;
+          html += escapeHtml(passage.slice(last, occurrence.start));
+          const result = (kanjiResults || [])[occurrenceIndex];
+          const status = result && result.ok ? "correct" : (finalizeColors && result ? "wrong" : "pending");
+          const style = status === "correct"
+            ? "color:#15803d;"
+            : status === "wrong"
+              ? "color:#dc2626;"
+              : "color:inherit;";
+          html += `<span class="ondoku-word-${status}" data-ondoku-occurrence="${occurrenceIndex}" style="${style}" title="${status === "correct" ? "Benar & Terkunci Hijau" : status === "wrong" ? "Belum terbaca" : "Menunggu hasil bacaan"}">${escapeHtml(occurrence.text)}</span>`;
+          last = occurrence.end;
+        });
+        html += escapeHtml(passage.slice(last, bound.end));
+        return renderParagraphBlock(html);
+      }).join("");
     }
 
     function updateOndokuLiveFeedback(idx) {
@@ -3407,10 +3489,10 @@
     function runOnlineKanjiCheck(idx, notifyIfEmpty = true, finalizeColors = true) {
       if (isRecordingActive && activeRecIndex !== idx) return;
       const list = getAvailableOndokuPassages();
-      if (!list[idx]) return;
       const item = list[idx];
-      const spoken = String(state.studentAnswers[`ondoku_${idx}`] || "");
+      if (!item) return;
 
+      const spoken = String(state.studentAnswers[`ondoku_${idx}`] || "");
       const box = document.getElementById(`ondoku-feedback-${idx}`);
       if (!box) return;
 
@@ -3420,14 +3502,14 @@
         passageEl.innerHTML = renderOndokuColoredPassage(item, evalRes.kanjiResults, finalizeColors);
       }
       if (!evalRes.hasInput) {
-        if (notifyIfEmpty) showToast("Tekan 'Mulai Rekam Bacaan' terlebih dahulu!", true);
+        if (notifyIfEmpty) showToast("Tekan 'Mulai Rekam Bacaan' untuk membaca terlebih dahulu!", true);
         box.classList.add("hidden");
         return;
       }
 
       box.classList.remove("hidden");
       const badgesHtml = evalRes.kanjiResults.map(kr => kr.ok
-        ? `<span class="jp-font inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black">Benar: ${escapeHtml(kr.kanji)} (${escapeHtml(kr.expected)})</span>`
+        ? `<span class="jp-font inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black">✓ ${escapeHtml(kr.kanji)} (${escapeHtml(kr.expected)})</span>`
         : `<span class="jp-font inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-100 text-crimson-800 border border-red-300 text-xs font-black">Belum terbaca: ${escapeHtml(kr.kanji)} (${escapeHtml(kr.expected)})</span>`
       ).join("");
 
@@ -3457,35 +3539,26 @@
       const cls = document.getElementById("student-class-input").value.trim();
       if (!name || !cls) return;
 
-      if (state.examMode === "ondoku") {
-        const pickerEl = document.getElementById("student-ondoku-select");
-        if (pickerEl) {
-          state.selectedOndokuPassageIndex = Math.max(0, parseInt(pickerEl.value || "0", 10));
-        }
-      }
-
       const startBtn = document.getElementById("btn-start-exam-submit");
       if (startBtn) {
         startBtn.disabled = true;
         startBtn.textContent = "MEMERIKSA AKSES...";
       }
 
-      let isLocked = false;
-      try {
-        isLocked = await verifyStudentCanStartExamLive(name, cls);
-      } finally {
-        if (startBtn) {
-          startBtn.disabled = false;
-          startBtn.textContent = "MULAI UJIAN";
-        }
+      const isLocked = await verifyStudentCanStartExamLive(name, cls);
+
+      if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = "MULAI UJIAN";
       }
 
       if (isLocked) {
         syncStudentStartLockPreview();
+        document.getElementById("device-locked-notice").classList.remove("hidden");
         showToast(
           state.examMode === "ondoku"
-            ? "Nama ini sudah mengerjakan soal bacaan tersebut! Pilih soal lain atau hubungi Sensei."
-            : "Nama atau perangkat ini sudah mengerjakan ujian dan terkunci!",
+            ? "Nama ini sudah menyelesaikan soal bacaan tersebut. Pilih soal lain atau hubungi Sensei!"
+            : "Anda sudah menyelesaikan ujian ini atau akses terkunci!",
           true
         );
         return;
@@ -3593,7 +3666,7 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 3: 音読チェック (Renders ONLY the 1 Selected Reading Passage per Session)
+      // MODE 3: 音読チェック (Renders ONLY the single selected passage — Clean Screen without Live Transcript Box)
       if (state.examMode === "ondoku") {
         const list = getAvailableOndokuPassages();
         const idx = getClampedOndokuPassageIndex();
@@ -3619,7 +3692,7 @@
 
             <!-- Wide Horizontal Reading Box with Natural Spacing & Direct Green Kanji Highlight -->
             <div class="w-full p-5 sm:p-8 rounded-2xl bg-slate-50 border border-gray-200 overflow-x-auto">
-              <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian whitespace-pre-line tracking-[0.05em] leading-[2.4]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
+              <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -3642,7 +3715,7 @@
             </div>
 
             <div id="ondoku-rec-status-${idx}" class="text-xs font-semibold text-neutral-500">
-              Tekan "Mulai Rekam Bacaan" lalu baca paragraf secara berurutan dari atas. Huruf Kanji yang benar akan langsung berubah hijau dan terkunci.
+              Tekan "Mulai Rekam Bacaan" untuk mulai membaca. Setiap huruf Kanji yang terbaca benar akan langsung menyala hijau dan terkunci.
             </div>
 
             <div id="ondoku-feedback-${idx}" class="hidden"></div>
@@ -3877,19 +3950,17 @@
 
     function updateAnsweredCounter() {
       let filled = 0;
+      Object.values(state.studentAnswers).forEach(v => {
+        if (typeof v === "object" && v !== null) {
+          if ((v.reading || "").trim() || (v.meaning || "").trim()) filled++;
+        } else if (String(v || "").trim() !== "") {
+          filled++;
+        }
+      });
       if (state.examMode === "ondoku") {
         const idx = getClampedOndokuPassageIndex();
-        const hasSpoken = String(state.studentAnswers[`ondoku_${idx}`] || "").trim() !== "";
-        const hasGreen = Array.isArray(state.lockedOndokuGreen[idx]) && state.lockedOndokuGreen[idx].some(Boolean);
-        if (hasSpoken || hasGreen) filled = 1;
-      } else {
-        Object.values(state.studentAnswers).forEach(v => {
-          if (typeof v === "object" && v !== null) {
-            if ((v.reading || "").trim() || (v.meaning || "").trim()) filled++;
-          } else if (String(v || "").trim() !== "") {
-            filled++;
-          }
-        });
+        const hasLocked = Array.isArray(state.lockedOndokuGreen[idx]) && state.lockedOndokuGreen[idx].some(Boolean);
+        if (hasLocked && filled === 0) filled = 1;
       }
       const el = document.getElementById("paper-answered-count");
       if (el) el.textContent = String(filled);
@@ -4002,15 +4073,12 @@
 
     // ---------------------------------------------------------
     // GRADING & 3-LAYER PERMANENT SUBMISSION
-    // - 音読チェック: Saves per-passage result, does NOT lock device,
-    //   locks ONLY the same student name for that reading passage.
-    // - 小テスト & いろどり試験: Locks both device and student name.
     // ---------------------------------------------------------
     function openConfirmSubmitModal() {
       const descEl = document.getElementById("confirm-submit-desc");
       if (descEl) {
         descEl.textContent = state.examMode === "ondoku"
-          ? "Kirim hasil bacaan 音読チェック sekarang? Setelah dikirim, siswa berikutnya dapat langsung mengisi namanya pada perangkat ini."
+          ? "Kirim hasil bacaan 音読チェック sekarang? Setelah dikirim, nama Anda terkunci pada soal bacaan ini dan siswa berikutnya dapat langsung bergantian."
           : "Kirim semua jawaban ujian sekarang? Setelah dikirim, Anda tidak dapat masuk ulang mengerjakan paket ini.";
       }
       document.getElementById("confirm-submit-modal").classList.remove("hidden");
@@ -4037,15 +4105,15 @@
       const pkg = state.currentPackageData;
       const itemsBreakdown = [];
       let autoScore = 0;
-      const isOndoku = state.examMode === "ondoku";
-      const activeOndokuIdx = getClampedOndokuPassageIndex();
 
-      if (isOndoku) {
+      if (state.examMode === "ondoku") {
         const list = getAvailableOndokuPassages();
-        const item = list[activeOndokuIdx];
-        const spoken = String(state.studentAnswers[`ondoku_${activeOndokuIdx}`] || "");
-        const evalRes = evaluateOndokuPassage(item, spoken, activeOndokuIdx);
-        autoScore = Math.round(evalRes.scoreRatio * 100 * 100) / 100;
+        const idx = getClampedOndokuPassageIndex();
+        const item = list[idx];
+        const spoken = String(state.studentAnswers[`ondoku_${idx}`] || "");
+        const evalRes = evaluateOndokuPassage(item, spoken, idx);
+        const pts = Math.round(evalRes.scoreRatio * 100 * 100) / 100;
+        autoScore = pts;
 
         const wrongList = evalRes.kanjiResults
           .filter(k => !k.ok)
@@ -4053,13 +4121,13 @@
           .join(", ");
 
         itemsBreakdown.push({
-          label: `${getOndokuPassageLabel(item, activeOndokuIdx)} (${wrongList ? "Ada Kanji Belum Terbaca" : "Semua Benar"})`,
+          label: `${getOndokuPassageLabel(item, idx)} (${wrongList ? "Ada Kanji Belum Terbaca" : "Semua Benar"})`,
           prompt: item.passage,
-          studentAnswer: spoken
-            ? `${spoken}\n\n[Hasil Koreksi: ${evalRes.summaryText}${wrongList ? " | Belum terbaca: " + wrongList : ""}]`
+          studentAnswer: spoken || evalRes.hasInput
+            ? `${spoken || "(Terekam & terkunci hijau)"}\n\n[Hasil Koreksi: ${evalRes.summaryText}${wrongList ? " | Belum terbaca: " + wrongList : ""}]`
             : "(Tidak ada bacaan)",
           correctKey: item.hiraganaReading,
-          points: autoScore,
+          points: pts,
           maxPoints: 100,
           isManualEssay: false,
           ondokuReviewResults: evalRes.kanjiResults.map(result => ({
@@ -4229,6 +4297,7 @@
       autoScore = Math.round(autoScore * 100) / 100;
       const normalizedClass = normalizeClassLabel(state.studentClass);
       const effectiveTitle = buildEffectiveExamTitle();
+      const isOndoku = state.examMode === "ondoku";
 
       const submissionId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const submissionStatus = isViolationLocked
@@ -4243,11 +4312,11 @@
         examTitle: effectiveTitle,
         level: state.level,
         packageKey: state.packageKey,
-        ...(isOndoku ? { ondokuPassageIndex: activeOndokuIdx } : {}),
+        ondokuPassageIndex: isOndoku ? getClampedOndokuPassageIndex() : null,
         totalScore: autoScore,
         status: submissionStatus,
-        locked: !isOndoku,
-        violationLocked: Boolean(isViolationLocked && !isOndoku),
+        locked: true,
+        violationLocked: Boolean(isViolationLocked),
         violations: state.violations,
         autoTimeout: Boolean(isAutoTimeout),
         submittedAtMs: Date.now(),
@@ -4256,7 +4325,7 @@
         breakdown: itemsBreakdown
       };
 
-      // Lock device ONLY for 'shotest' and 'irodori'; NEVER lock device for 'ondoku'
+      // Lock device ONLY for 'shotest' and 'irodori'; NEVER lock device for 'ondoku' so multiple students can take turns
       if (!isOndoku) {
         await setDeviceLockForPackage(getCurrentLockSignature(), true, state.studentName, normalizedClass);
       }
@@ -4278,14 +4347,12 @@
       if (isViolationLocked) {
         noteEl.textContent = "Otomatis Terkirim (Batas Keluar Tab Terlampaui)";
         noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-crimson-800";
-        msgEl.textContent = isOndoku
-          ? "Sistem mendeteksi lebih dari 3 kali keluar tab. Hasil bacaan Anda telah dikirim otomatis ke Sensei."
-          : "Sistem mendeteksi lebih dari 3 kali keluar tab. Jawaban yang sudah sempat dikerjakan telah dikirim otomatis ke Sensei dan sesi terkunci.";
+        msgEl.textContent = "Sistem mendeteksi lebih dari 3 kali keluar tab. Hasil bacaan/jawaban Anda telah dikirim otomatis ke Sensei.";
       } else {
         noteEl.textContent = "Terkirim ke Sensei";
         noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
         msgEl.textContent = isOndoku
-          ? "Terima kasih. Hasil bacaan 音読チェック Anda telah tersimpan. Tekan 'Selesai' agar siswa berikutnya dapat langsung memasukkan namanya."
+          ? "Terima kasih. Hasil bacaan Anda telah terkirim. Tekan 'Selesai' agar siswa berikutnya dapat memasukkan namanya pada perangkat ini."
           : "Terima kasih. Lembar jawaban Anda telah masuk ke sistem untuk diperiksa dan dinilai oleh Sensei.";
       }
 
