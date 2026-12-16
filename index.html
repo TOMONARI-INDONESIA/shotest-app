@@ -191,7 +191,9 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-obsidian">
 
-  <!-- LEAN SENSEI SIDEBAR -->
+  <!-- ========================================================= -->
+  <!-- LEAN SENSEI SIDEBAR                                       -->
+  <!-- ========================================================= -->
   <aside id="sensei-sidebar" class="hidden fixed top-0 left-0 z-40 h-full w-[17.5rem] bg-obsidian text-white transform -translate-x-full border-r border-neutral-800 flex flex-col shadow-2xl">
     <div class="h-16 px-5 flex items-center justify-between border-b border-neutral-800">
       <div class="flex items-center gap-2.5">
@@ -211,7 +213,7 @@
 
       <button type="button" onclick="navigateSenseiTab('results')" id="nav-tab-results" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-neutral-300 hover:bg-neutral-900 hover:text-white transition">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span>Rekap Nilai Online</span>
+        <span>Rekap Nilai</span>
       </button>
     </nav>
 
@@ -222,10 +224,12 @@
     </div>
   </aside>
 
-  <!-- MAIN CONTENT WRAPPER -->
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT WRAPPER                                      -->
+  <!-- ========================================================= -->
   <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
 
-    <!-- Clean Minimalist Header -->
+    <!-- Header -->
     <header class="sticky top-0 z-30 h-16 bg-obsidian text-white border-b border-neutral-800">
       <div id="header-inner-container" class="w-full h-full max-w-4xl mx-auto px-5 sm:px-8 flex items-center justify-between transition-all duration-300">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -237,10 +241,10 @@
             小テスト
           </span>
 
-          <span id="firebase-led-dot" title="Status Sinkronisasi Server" class="hidden w-3 h-3 rounded-full led-futuristic ring-2 ring-white/15 shrink-0"></span>
+          <span id="firebase-led-dot" title="Status Server Firebase" class="hidden w-3 h-3 rounded-full led-futuristic ring-2 ring-white/15 shrink-0"></span>
 
-          <button type="button" id="cloud-sync-pill" onclick="reconnectCloudNow()" title="Klik untuk menyambung ulang ke Cloud Firebase"
-            class="hidden px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:opacity-90 transition truncate max-w-[175px] sm:max-w-xs">
+          <button type="button" id="cloud-status-pill" onclick="reconnectCloudManually()" title="Klik untuk menyambungkan ulang ke server Firebase"
+            class="hidden px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition truncate max-w-[14rem] sm:max-w-xs">
             CONNECTING...
           </button>
         </div>
@@ -251,10 +255,12 @@
       </div>
     </header>
 
-    <!-- Symmetrical Centered Main Container -->
+    <!-- Main Container -->
     <main id="main-content-container" class="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-6 sm:py-10 flex flex-col transition-all duration-300">
 
-      <!-- VIEW 1: STUDENT AREA -->
+      <!-- ========================================================= -->
+      <!-- VIEW 1: STUDENT AREA                                      -->
+      <!-- ========================================================= -->
       <section id="student-view" class="w-full flex-1 flex flex-col">
 
         <!-- 1A. Student Waiting Card -->
@@ -271,14 +277,13 @@
               いろどり入門 第１課 小テスト
             </h1>
           </div>
-          <div class="px-6 sm:px-8 py-7 space-y-3">
+          <div class="px-6 sm:px-8 py-7">
             <div class="p-4 rounded-2xl bg-crimson-50 border border-crimson-100 text-center">
               <p class="text-sm font-extrabold text-crimson-700">Ujian belum dibuka oleh Sensei.</p>
               <p class="text-xs text-neutral-600 mt-1.5 leading-relaxed">
-                Tunggu instruksi dari Sensei. Layar ini akan otomatis terbuka saat sesi diaktifkan secara online.
+                Tunggu instruksi dari Sensei. Layar ini akan otomatis terbuka saat sesi diaktifkan.
               </p>
             </div>
-            <div id="student-cloud-alert" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-center text-[11px] font-bold text-amber-800"></div>
           </div>
         </div>
 
@@ -305,13 +310,13 @@
               </p>
             </div>
 
-            <!-- Selectable Individual Passage Dropdown (Shown ONLY in 音読チェック mode) -->
+            <!-- Selectable Passage Picker (Shown ONLY in 音読チェック) -->
             <div id="student-ondoku-picker-box" class="hidden">
               <label class="block text-xs font-extrabold uppercase tracking-wider text-crimson-700 mb-2">Pilih Soal / Bacaan Latihan</label>
               <select id="student-ondoku-passage-select" onchange="handleStudentOndokuPassageChange(this.value)"
                 class="jp-font w-full px-4 py-3 rounded-xl border-2 border-crimson-200 bg-crimson-50/30 focus:border-crimson-600 focus:outline-none text-sm font-bold text-obsidian transition">
               </select>
-              <p class="text-[11px] text-neutral-500 mt-1.5">Pilih 1 bacaan untuk diperiksa. Perangkat dapat dipakai bergantian oleh siswa lain, tetapi nama yang sama tidak bisa mengulang soal yang sama.</p>
+              <p class="text-[11px] text-neutral-500 mt-1.5">Pilih 1 bacaan untuk diperiksa. Nama yang sama tidak dapat mengulang soal bacaan yang sama.</p>
             </div>
 
             <div>
@@ -362,7 +367,7 @@
           </div>
         </div>
 
-        <!-- 1D. Exam Submitted Result Card (ZERO SCORE DISPLAY) -->
+        <!-- 1D. Exam Submitted Card (No Score Display) -->
         <div id="student-submitted-card" class="hidden w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
           <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-emerald-500 text-center">
             <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
@@ -374,10 +379,10 @@
           <div class="px-6 sm:px-8 py-7 space-y-5 text-center">
             <div class="p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-2.5">
               <div id="submitted-status-note" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
-                Terkirim Online ke Sensei
+                Terkirim ke Sensei
               </div>
               <p id="submitted-detail-message" class="text-xs text-neutral-600 leading-relaxed">
-                Terima kasih. Lembar jawaban Anda telah masuk ke server online untuk diperiksa dan dinilai oleh Sensei.
+                Terima kasih. Lembar jawaban Anda telah masuk ke sistem untuk diperiksa dan dinilai oleh Sensei.
               </p>
             </div>
             <button type="button" onclick="resetStudentToHome()" class="w-full py-3.5 px-5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
@@ -388,21 +393,10 @@
 
       </section>
 
-      <!-- VIEW 2: SENSEI DASHBOARD -->
+      <!-- ========================================================= -->
+      <!-- VIEW 2: SENSEI DASHBOARD                                  -->
+      <!-- ========================================================= -->
       <section id="sensei-view" class="hidden w-full space-y-6">
-
-        <!-- Cloud Rules Guidance Banner (Shown ONLY if Firestore Rules block online writes) -->
-        <div id="cloud-rules-banner" class="hidden bg-red-50 border-2 border-crimson-600 rounded-3xl p-5 shadow-sm space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black text-crimson-700 uppercase">Koneksi Online Firestore Terblokir Rules</span>
-            <button type="button" onclick="reconnectCloudNow()" class="px-3.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase">
-              Coba Sambung Ulang
-            </button>
-          </div>
-          <p id="cloud-rules-detail" class="text-xs text-neutral-700 leading-relaxed">
-            Buka Firebase Console proyek <strong>system-ujian</strong> → <strong>Firestore Database → Rules</strong>, ubah menjadi <code class="bg-white px-1.5 py-0.5 rounded border">allow read, write: if true;</code> lalu klik <strong>Publish</strong>.
-          </p>
-        </div>
 
         <!-- TAB 2A: KONTROL & EDITOR SOAL -->
         <div id="sensei-panel-control" class="space-y-6">
@@ -419,7 +413,7 @@
               </div>
             </div>
 
-            <!-- Symmetrical 4-Column Mode Selector -->
+            <!-- 4-Column Mode Selector -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <button type="button" onclick="switchExamMode('shotest')" id="btn-mode-shotest"
                 class="p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition">
@@ -442,11 +436,11 @@
               <button type="button" onclick="switchExamMode('bunpou')" id="btn-mode-bunpou"
                 class="p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600">
                 <div class="jp-font text-base font-black text-obsidian">文法試験</div>
-                <div class="jp-font text-xs text-neutral-500 mt-1">50問・四択 (50分)</div>
+                <div class="jp-font text-xs text-neutral-500 mt-1">多パッケージ・四択 (50分)</div>
               </button>
             </div>
 
-            <!-- Symmetrical Level & Package Selector -->
+            <!-- Level & Package Selector -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">レベル</label>
@@ -458,14 +452,29 @@
               </div>
 
               <div>
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">試験範囲</label>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-2">試験範囲 / Paket Latihan</label>
                 <select id="package-select" onchange="selectExamPackage(this.value)"
                   class="jp-font w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold bg-white">
                 </select>
+                <!-- Bunpou Multi-Package Manager Bar -->
+                <div id="bunpou-package-manager-bar" class="hidden flex flex-wrap items-center gap-1.5 mt-2">
+                  <button type="button" onclick="openBunpouPackageModal('create')"
+                    class="px-3 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-extrabold transition">
+                    + Paket Baru
+                  </button>
+                  <button type="button" onclick="openBunpouPackageModal('rename')"
+                    class="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-[11px] font-extrabold transition">
+                    Ubah Nama
+                  </button>
+                  <button type="button" onclick="deleteActiveBunpouPackage()"
+                    class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 text-[11px] font-extrabold transition">
+                    Hapus Paket
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Symmetrical Badge Name, Exam Title & Duration -->
+            <!-- Badge Name, Exam Title & Duration -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
               <div>
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Lencana Header</label>
@@ -486,7 +495,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-2">
               <button type="button" onclick="saveSettingsToCloud(true)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
-                Simpan &amp; Sinkron Online
+                Simpan Pengaturan
               </button>
             </div>
           </div>
@@ -504,11 +513,17 @@
               <button type="button" id="btn-ondoku-add" onclick="addOndokuSentenceRow()" class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 + Tambah Soal Bacaan
               </button>
+              <button type="button" id="btn-bunpou-add-single" onclick="addBunpouQuestionRow()" class="hidden px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase tracking-wider transition">
+                + Tambah Soal
+              </button>
+              <button type="button" id="btn-bunpou-bulk" onclick="openBunpouBulkImportModal()" class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                Impor Soal Massal (Copy-Paste)
+              </button>
               <button type="button" id="btn-shotest-bulk" onclick="openBulkImportModal()" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 Impor 20 Soal
               </button>
               <button type="button" onclick="saveCurrentPackageToCloud(true)" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
-                Simpan Soal Online
+                Simpan Soal
               </button>
             </div>
           </div>
@@ -529,12 +544,12 @@
           <div id="editor-workspace" class="space-y-4"></div>
         </div>
 
-        <!-- TAB 2B: REKAP NILAI ONLINE PER KELAS & PDF RESMI -->
+        <!-- TAB 2B: REKAP NILAI PERMANEN PER KELAS & PDF RESMI -->
         <div id="sensei-panel-results" class="hidden space-y-5">
           <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-black text-obsidian">Rekap Nilai Online Permanen</h2>
+                <h2 class="text-base sm:text-lg font-black text-obsidian">Rekap Nilai Permanen</h2>
                 <p id="rekap-summary-subtitle" class="text-xs text-neutral-500 font-semibold mt-0.5">0 Data Tersimpan</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -554,13 +569,11 @@
               </div>
             </div>
 
-            <!-- Dynamic Class Pill Bar -->
             <div class="pt-3 border-t border-gray-100 space-y-2">
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-500">Kelompok Kelas</div>
               <div id="rekap-class-pills" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Filter by Exam Package & Search Name -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-gray-100">
               <div>
                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-neutral-500 mb-1">Filter Paket Ujian</label>
@@ -584,7 +597,9 @@
     </main>
   </div>
 
-  <!-- MODAL 1: SENSEI PIN AUTH -->
+  <!-- ========================================================= -->
+  <!-- MODAL 1: SENSEI PIN AUTH                                  -->
+  <!-- ========================================================= -->
   <div id="sensei-auth-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
       <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between">
@@ -594,7 +609,7 @@
         </button>
       </div>
       <form onsubmit="verifySenseiPin(event)" class="p-6 space-y-4">
-        <input type="password" id="sensei-pin-input" required placeholder="Masukkan PIN Sensei"
+        <input type="password" id="sensei-pin-input" required placeholder="PIN Sensei"
           class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center font-mono text-lg tracking-widest">
         <button type="submit" class="w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-black uppercase tracking-wider transition">
           Masuk
@@ -603,7 +618,9 @@
     </div>
   </div>
 
-  <!-- MODAL 2: ANTI-CHEAT WARNING -->
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ANTI-CHEAT WARNING                               -->
+  <!-- ========================================================= -->
   <div id="anticheat-modal" class="fixed inset-0 z-50 hidden bg-crimson-900/90 backdrop-blur-md flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-md w-full mx-auto overflow-hidden shadow-2xl border-4 border-crimson-600 text-center">
       <div class="bg-obsidian text-white px-6 py-6">
@@ -624,7 +641,9 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CONFIRM SUBMIT -->
+  <!-- ========================================================= -->
+  <!-- MODAL 3: CONFIRM SUBMIT                                   -->
+  <!-- ========================================================= -->
   <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
       <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600">
@@ -644,7 +663,9 @@
     </div>
   </div>
 
-  <!-- MODAL 4: SENSEI SUBMISSION DETAIL & ESSAY/KANJI GRADING -->
+  <!-- ========================================================= -->
+  <!-- MODAL 4: SENSEI SUBMISSION DETAIL & GRADING               -->
+  <!-- ========================================================= -->
   <div id="submission-detail-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5 py-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full mx-auto max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-gray-200">
       <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between shrink-0">
@@ -669,14 +690,16 @@
             Tutup
           </button>
           <button type="button" onclick="saveSubmissionManualGrades()" class="px-6 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
-            Simpan Nilai Online
+            Simpan Nilai
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 5: BULK IMPORT FOR 小テスト (20 QUESTIONS) -->
+  <!-- ========================================================= -->
+  <!-- MODAL 5: BULK IMPORT FOR 小テスト (20 QUESTIONS)          -->
+  <!-- ========================================================= -->
   <div id="bulk-import-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5 py-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full mx-auto overflow-hidden shadow-2xl border border-gray-200 flex flex-col max-h-[90vh]">
       <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between">
@@ -705,7 +728,9 @@
     </div>
   </div>
 
-  <!-- MODAL 6: DOUBLE CONFIRMATION RESET ALL / CLASS RESULTS -->
+  <!-- ========================================================= -->
+  <!-- MODAL 6: DOUBLE CONFIRMATION RESET ALL / CLASS RESULTS    -->
+  <!-- ========================================================= -->
   <div id="reset-all-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-sm w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
       <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600">
@@ -713,7 +738,7 @@
       </div>
       <div class="p-6 space-y-4">
         <p id="reset-modal-desc" class="text-xs text-neutral-700 leading-relaxed">
-          Seluruh data rekap nilai akan dihapus permanen dari server online dan cadangan perangkat. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.
+          Seluruh data rekap nilai akan dihapus permanen dari semua penyimpanan lokal dan server. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.
         </p>
         <input type="text" id="reset-confirm-input" placeholder="Ketik HAPUS"
           class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-center text-sm font-black uppercase">
@@ -729,12 +754,86 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 7: BUNPOU PACKAGE CREATE / RENAME                   -->
+  <!-- ========================================================= -->
+  <div id="bunpou-package-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
+    <div class="bg-white rounded-3xl max-w-md w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
+      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between">
+        <span id="bunpou-pkg-modal-title" class="font-black text-xs uppercase tracking-wider">Tambah Paket Latihan 文法試験</span>
+        <button type="button" onclick="closeBunpouPackageModal()" class="text-neutral-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="submitBunpouPackageModal(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Nama Paket Latihan</label>
+          <input type="text" id="bunpou-pkg-name-input" required placeholder="Contoh: Paket 2: ない形（ないで・なければ・ないと）"
+            class="jp-font w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="closeBunpouPackageModal()" class="py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
+            Batal
+          </button>
+          <button type="submit" class="py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+            Simpan Paket
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: BUNPOU BULK IMPORT (COPY-PASTE SOAL + KUNCI)     -->
+  <!-- ========================================================= -->
+  <div id="bunpou-bulk-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5 py-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full mx-auto overflow-hidden shadow-2xl border border-gray-200 flex flex-col max-h-[92vh]">
+      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between shrink-0">
+        <span class="font-black text-xs uppercase tracking-wider">Impor Soal Massal 文法試験 (Copy-Paste)</span>
+        <button type="button" onclick="closeBunpouBulkImportModal()" class="text-neutral-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto flex-1">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-gray-200 text-xs text-neutral-600 space-y-1">
+          <div class="font-extrabold text-obsidian">Cara Pakai Cepat (Otomatis Terbaca &amp; Tersimpan Online):</div>
+          <div>1. Tempel daftar soal bernomor (<code class="bg-white px-1 rounded border">1. ... A. ... B. ... C. ... D. ...</code>) di kotak kiri. Judul bagian (<code class="bg-white px-1 rounded border">Bagian 1: ...</code>) juga otomatis terbaca.</div>
+          <div>2. Tempel daftar kunci jawaban di kotak kanan (mendukung format <code class="bg-white px-1 rounded border">1 D</code>, <code class="bg-white px-1 rounded border">1. D (押すと)</code>, maupun tabel kunci berkolom).</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-obsidian">1. Daftar Soal Pilihan Ganda (1–50)</label>
+            <textarea id="bunpou-bulk-questions-input" rows="12"
+              placeholder="1. この　ボタンを　（　　　）、おつりが　出ます。&#10;A. 引くと&#10;B. 切ると&#10;C. 持つと&#10;D. 押すと"
+              class="jp-font w-full px-3.5 py-3 rounded-2xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-700">2. Daftar Kunci Jawaban (A / B / C / D)</label>
+            <textarea id="bunpou-bulk-keys-input" rows="12"
+              placeholder="1 D (押すと)&#10;2 B (買う)&#10;3 A (乗る)&#10;atau tempel langsung tabel kunci jawaban..."
+              class="jp-font w-full px-3.5 py-3 rounded-2xl border-2 border-emerald-500/60 focus:border-emerald-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-white border-t border-gray-200 grid grid-cols-2 gap-3 shrink-0">
+        <button type="button" onclick="closeBunpouBulkImportModal()" class="py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
+          Batal
+        </button>
+        <button type="button" onclick="applyBunpouBulkImport()" class="py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+          Konversi &amp; Simpan Online
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-obsidian text-white text-xs font-bold shadow-xl border-l-4 border-crimson-600">
     Tersimpan
   </div>
 
-  <!-- FIREBASE REALTIME CLOUD & APPLICATION SCRIPT -->
+  <!-- ========================================================= -->
+  <!-- FIREBASE, SPEECH RECOGNITION & CLOUD-SYNCED LOGIC         -->
+  <!-- ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -750,6 +849,7 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // Authentic Firebase Config for project "system-ujian"
     const firebaseConfig = {
       apiKey: "AIzaSyDGpR5PzkJBaDjn57W5NVGN8Erb8VF7DDA",
       authDomain: "system-ujian.firebaseapp.com",
@@ -768,8 +868,12 @@
     const APP_ID = "tomonari-exam-app";
     const REKAP_PRIMARY_KEY = "tomonari_shotest_rekap_v2";
     const REKAP_MIRROR_KEY = "tomonari_shotest_rekap_mirror";
+    const REKAP_LEGACY_KEY = "tomonari_shotest_rekap_v1";
     const DELETED_IDS_KEY = "tomonari_shotest_deleted_ids_v1";
     const LOCKS_STORAGE_KEY = "tomonari_shotest_locks_v1";
+    const SETTINGS_STORAGE_KEY = "tomonari_shotest_settings_v1";
+    const BUNPOU_CATALOG_KEY = "tomonari_bunpou_catalog_v1";
+    const ACTIVE_EXAM_STORAGE_KEY = "tomonari_active_exam_v1";
     const IDB_NAME = "TomonariRekapDB";
     const IDB_VERSION = 1;
     const MAX_TAB_VIOLATIONS = 3;
@@ -782,33 +886,33 @@
       { key: "13-18", label: "第１３－１８課" },
       { key: "1-18", label: "第１－１８課（まとめ試験）" }
     ];
-    const BUNPOU_PACKAGES = [
-      { key: "bunpou-50", label: "文法まとめ試験（50問・Vる＋と／つもり／できる／まえに／といい）" },
-      { key: "bunpou-2", label: "文法試験 パッケージ 2（50問）" },
-      { key: "bunpou-3", label: "文法試験 パッケージ 3（50問）" }
+    const DEFAULT_BUNPOU_PACKAGES = [
+      { key: "bunpou-jishokei", label: "Paket 1: 辞書形サンプル（Vる＋と・つもり・できる・まえに・といい）" }
     ];
 
     const state = {
       isSensei: false,
       cloudConnected: false,
-      cloudErrorReason: "",
+      cloudErrorCode: "",
       sessionActive: false,
       sessionUpdatedAt: 0,
       examMode: "shotest",
       level: "入門",
       packageKey: "1",
+      bunpouPackages: [...DEFAULT_BUNPOU_PACKAGES],
+      bunpouPkgModalMode: "create",
       selectedOndokuPassageIndex: 0,
       customBadgeName: "小テスト",
       customExamTitle: "いろどり入門 第１課 小テスト",
       durationMinutes: 20,
       activeEditorSection: "A",
-      activeBunpouEditorFilter: "ALL",
       currentPackageData: null,
       submissions: [],
       deletedIds: new Set(),
       deviceLocksCache: {},
       selectedClassFilter: "ALL",
       pendingDeleteClassTarget: null,
+      activeStudentScreen: "waiting",
       isExamActive: false,
       isSubmitting: false,
       isCurrentlyAway: false,
@@ -819,6 +923,7 @@
       studentAnswers: {},
       lockedOndokuGreen: {},
       violations: 0,
+      examDeadlineMs: 0,
       timerSeconds: 1200,
       timerInterval: null,
       sirenInterval: null,
@@ -827,17 +932,217 @@
       activeReviewId: null
     };
 
-    let unsubSession = null;
-    let unsubRekap = null;
-    let unsubLocks = null;
-
     // ---------------------------------------------------------
-    // FIRESTORE REFERENCES & CLOUD STATUS DIAGNOSTICS
+    // EXCLUSIVE STUDENT SCREEN CONTROLLER (PREVENTS CARD STACKING)
     // ---------------------------------------------------------
-    function getPublicDocRef(colName, docName) {
-      return doc(db, "artifacts", APP_ID, "public", "data", colName, docName);
+    function showStudentScreen(screenName) {
+      state.activeStudentScreen = screenName;
+      const cards = {
+        waiting: document.getElementById("student-waiting-card"),
+        start: document.getElementById("student-start-card"),
+        paper: document.getElementById("student-exam-paper"),
+        submitted: document.getElementById("student-submitted-card")
+      };
+      Object.keys(cards).forEach(key => {
+        if (cards[key]) {
+          cards[key].classList.toggle("hidden", key !== screenName);
+        }
+      });
     }
 
+    // ---------------------------------------------------------
+    // AUTO-SAVE & AUTO-RESUME ANTI-REFRESH ("tomonari_active_exam_v1")
+    // ---------------------------------------------------------
+    function saveActiveExamSnapshot() {
+      if (!state.isExamActive || state.isSubmitting) return;
+      try {
+        const snapshot = {
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          examMode: state.examMode,
+          level: state.level,
+          packageKey: state.packageKey,
+          examTitle: state.customExamTitle,
+          selectedOndokuPassageIndex: Number(state.selectedOndokuPassageIndex || 0),
+          examDeadlineMs: Number(state.examDeadlineMs || 0),
+          studentAnswers: state.studentAnswers || {},
+          lockedOndokuGreen: state.lockedOndokuGreen || {},
+          violations: Number(state.violations || 0),
+          savedAtMs: Date.now()
+        };
+        localStorage.setItem(ACTIVE_EXAM_STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (e) {}
+    }
+
+    function clearActiveExamSnapshot() {
+      try {
+        localStorage.removeItem(ACTIVE_EXAM_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function restoreStudentAnswersToDom() {
+      const container = document.getElementById("exam-questions-container");
+      if (!container) return;
+
+      const answers = state.studentAnswers || {};
+      Object.keys(answers).forEach(key => {
+        const val = answers[key];
+        if (val === null || val === undefined) return;
+
+        // 1. Radio MCQ (A_idx, E_idx, F_idx, G_idx, H_idx, bunpou_idx)
+        if (typeof val === "string") {
+          const radios = container.querySelectorAll(`input[type="radio"][name="${key}"]`);
+          if (radios.length > 0) {
+            radios.forEach(r => {
+              r.checked = (r.value === val);
+            });
+            return;
+          }
+        }
+
+        // 2. Kanji reading & meaning (q_idx object in 小テスト)
+        if (typeof val === "object" && key.startsWith("q_")) {
+          const idxStr = key.slice(2);
+          const readInp = container.querySelector(`input[oninput*="recordStudentKanjiAnswer(${idxStr}, 'reading'"]`);
+          const meanInp = container.querySelector(`input[oninput*="recordStudentKanjiAnswer(${idxStr}, 'meaning'"]`);
+          if (readInp && val.reading !== undefined) readInp.value = val.reading;
+          if (meanInp && val.meaning !== undefined) meanInp.value = val.meaning;
+          return;
+        }
+
+        // 3. Text input or textarea
+        if (typeof val === "string") {
+          const fieldEl = container.querySelector(`input[oninput*="recordStudentAnswer('${key}'"], textarea[oninput*="recordStudentAnswer('${key}'"]`);
+          if (fieldEl) {
+            fieldEl.value = val;
+          }
+        }
+      });
+
+      // 4. Restore locked green Kanji highlights & feedback in 音読チェック
+      if (state.examMode === "ondoku") {
+        const idx = Number(state.selectedOndokuPassageIndex || 0);
+        const hasLocked = state.lockedOndokuGreen && state.lockedOndokuGreen[idx] && Object.keys(state.lockedOndokuGreen[idx]).some(k => state.lockedOndokuGreen[idx][k]);
+        const hasSpoken = String(answers[`ondoku_${idx}`] || "").trim() !== "";
+        if (hasLocked || hasSpoken) {
+          runOnlineKanjiCheck(idx, false, false);
+        }
+      }
+
+      updateAnsweredCounter();
+    }
+
+    function tryResumeActiveStudentExam() {
+      if (state.isSensei || state.isExamActive || state.isSubmitting) return;
+
+      let snap = null;
+      try {
+        const raw = localStorage.getItem(ACTIVE_EXAM_STORAGE_KEY);
+        if (!raw) return;
+        snap = JSON.parse(raw);
+      } catch (e) {
+        return;
+      }
+      if (!snap || typeof snap !== "object") return;
+
+      if (!state.sessionActive) {
+        clearActiveExamSnapshot();
+        return;
+      }
+
+      if (snap.examMode !== state.examMode || snap.level !== state.level || snap.packageKey !== state.packageKey) {
+        return;
+      }
+      if (snap.examMode !== "ondoku" && normalizeAnswerText(snap.examTitle) !== normalizeAnswerText(state.customExamTitle)) {
+        return;
+      }
+
+      state.studentName = String(snap.studentName || "").trim();
+      state.studentClass = String(snap.studentClass || "").trim();
+      if (!state.studentName || !state.studentClass) {
+        clearActiveExamSnapshot();
+        return;
+      }
+
+      if (snap.examMode === "ondoku") {
+        state.selectedOndokuPassageIndex = Math.max(0, Number(snap.selectedOndokuPassageIndex || 0));
+      }
+
+      if (isCurrentPackageLockedForStudent(state.studentName)) {
+        clearActiveExamSnapshot();
+        return;
+      }
+
+      state.studentAnswers = (snap.studentAnswers && typeof snap.studentAnswers === "object") ? snap.studentAnswers : {};
+      state.lockedOndokuGreen = (snap.lockedOndokuGreen && typeof snap.lockedOndokuGreen === "object") ? snap.lockedOndokuGreen : {};
+      state.violations = Number(snap.violations || 0);
+      state.examDeadlineMs = Number(snap.examDeadlineMs || 0);
+
+      const remainingSec = Math.ceil((state.examDeadlineMs - Date.now()) / 1000);
+
+      state.isExamActive = true;
+      state.isSubmitting = false;
+      state.isCurrentlyAway = false;
+      state.lastViolationTimestamp = 0;
+      state.micPermissionGraceUntil = 0;
+      state.timerSeconds = Math.max(0, remainingSec);
+
+      updateLayoutWidthForMode();
+      showStudentScreen("paper");
+
+      const activeOndokuTitle = getSelectedOndokuPassageTitle();
+      document.getElementById("paper-exam-title").textContent = state.examMode === "ondoku"
+        ? `${state.customExamTitle} — ${activeOndokuTitle}`
+        : state.customExamTitle;
+      document.getElementById("paper-student-info").textContent = `${state.studentName} (${normalizeClassLabel(state.studentClass)})`;
+
+      if (state.violations > 0) {
+        document.getElementById("violation-pill").classList.remove("hidden");
+        document.getElementById("violation-count-label").textContent = `${state.violations} / ${MAX_TAB_VIOLATIONS}`;
+      } else {
+        document.getElementById("violation-pill").classList.add("hidden");
+      }
+
+      renderStudentExamPaper();
+      restoreStudentAnswersToDom();
+
+      if (remainingSec <= 0) {
+        confirmAndSubmitExam(true, false);
+        return;
+      }
+
+      startExamCountdown();
+      showToast("Sesi ujian dilanjutkan otomatis.");
+    }
+
+    // ---------------------------------------------------------
+    // CLOUD STATUS INDICATOR (SENSEI HEADER)
+    // ---------------------------------------------------------
+    function setCloudConnectionStatus(connected, errorCode = "") {
+      state.cloudConnected = Boolean(connected);
+      state.cloudErrorCode = errorCode || "";
+      const pill = document.getElementById("cloud-status-pill");
+      if (!pill) return;
+
+      if (!state.isSensei) {
+        pill.classList.add("hidden");
+        return;
+      }
+      pill.classList.remove("hidden");
+
+      if (state.cloudConnected) {
+        pill.textContent = "CLOUD LIVE";
+        pill.className = "px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 transition shrink-0";
+      } else {
+        const suffix = state.cloudErrorCode ? ` (${state.cloudErrorCode})` : "";
+        pill.textContent = `RECONNECT CLOUD${suffix}`;
+        pill.className = "px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/25 text-red-200 border border-red-400/60 hover:bg-red-500/40 transition truncate max-w-[14rem] sm:max-w-xs";
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3-LAYER PERMANENT STORAGE (FIRESTORE + IDB + LOCALSTORAGE)
+    // ---------------------------------------------------------
     function getPermanentRekapCollectionRef() {
       const rootDoc = doc(db, "artifacts", APP_ID, "public", "data", "system-ujian", "rekap_permanen");
       return collection(rootDoc, "items");
@@ -847,57 +1152,10 @@
       return doc(getPermanentRekapCollectionRef(), itemId);
     }
 
-    function getActiveLocksDocRef() {
-      return getPublicDocRef("locks", "active");
+    function getPublicDocRef(colName, docName) {
+      return doc(db, "artifacts", APP_ID, "public", "data", colName, docName);
     }
 
-    function setCloudStatus(isOnline, errDetail = "") {
-      state.cloudConnected = Boolean(isOnline);
-      state.cloudErrorReason = String(errDetail || "");
-
-      const pill = document.getElementById("cloud-sync-pill");
-      const led = document.getElementById("firebase-led-dot");
-      const rulesBanner = document.getElementById("cloud-rules-banner");
-      const rulesDetail = document.getElementById("cloud-rules-detail");
-      const studentAlert = document.getElementById("student-cloud-alert");
-
-      if (pill) {
-        pill.classList.toggle("hidden", !state.isSensei);
-        if (isOnline) {
-          pill.textContent = "CLOUD LIVE";
-          pill.className = "px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 transition shrink-0";
-        } else {
-          const shortCode = errDetail ? errDetail.replace("FirebaseError:", "").trim() : "OFFLINE";
-          pill.textContent = `CLOUD BLOCKED (${shortCode})`;
-          pill.className = "px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border border-red-400/60 bg-red-500/20 text-red-200 hover:bg-red-500/30 transition truncate max-w-[190px] sm:max-w-xs cursor-pointer";
-        }
-      }
-
-      if (led) {
-        led.classList.toggle("hidden", !state.isSensei);
-        led.style.filter = isOnline ? "none" : "hue-rotate(150deg) saturate(2)";
-      }
-
-      if (rulesBanner) {
-        rulesBanner.classList.toggle("hidden", !state.isSensei || isOnline);
-      }
-      if (rulesDetail && errDetail) {
-        rulesDetail.innerHTML = `Error server: <code class="bg-white px-1.5 py-0.5 rounded border text-crimson-700 font-bold">${escapeHtml(errDetail)}</code>. Buka Firebase Console proyek <strong>system-ujian</strong> → <strong>Firestore Database → Rules</strong>, ubah menjadi <code class="bg-white px-1.5 py-0.5 rounded border">allow read, write: if true;</code> lalu klik <strong>Publish</strong>.`;
-      }
-
-      if (studentAlert) {
-        if (!isOnline && errDetail) {
-          studentAlert.classList.remove("hidden");
-          studentAlert.textContent = `Menunggu koneksi server ujian (${errDetail})...`;
-        } else {
-          studentAlert.classList.add("hidden");
-        }
-      }
-    }
-
-    // ---------------------------------------------------------
-    // INDEXEDDB & LOCAL MIRROR (SAFETY BUFFER FOR REKAP)
-    // ---------------------------------------------------------
     async function requestDurableStorage() {
       try {
         if (navigator.storage && navigator.storage.persist) {
@@ -937,15 +1195,16 @@
       return new Promise((resolve) => {
         try {
           const tx = database.transaction(["results", "meta"], "readonly");
-          const resReq = tx.objectStore("results").getAll();
-          const delReq = tx.objectStore("meta").get("deleted_ids");
-          const lockReq = tx.objectStore("meta").get("device_locks");
+          const resStore = tx.objectStore("results");
+          const metaStore = tx.objectStore("meta");
+          const resReq = resStore.getAll();
+          const delReq = metaStore.get("deleted_ids");
+          const lockReq = metaStore.get("device_locks");
           tx.oncomplete = () => {
-            resolve({
-              results: Array.isArray(resReq.result) ? resReq.result : [],
-              deletedIds: (delReq.result && Array.isArray(delReq.result.value)) ? delReq.result.value : [],
-              deviceLocks: (lockReq.result && typeof lockReq.result.value === "object") ? lockReq.result.value : {}
-            });
+            const results = Array.isArray(resReq.result) ? resReq.result : [];
+            const deletedIds = (delReq.result && Array.isArray(delReq.result.value)) ? delReq.result.value : [];
+            const deviceLocks = (lockReq.result && typeof lockReq.result.value === "object") ? lockReq.result.value : {};
+            resolve({ results, deletedIds, deviceLocks });
           };
           tx.onerror = () => resolve({ results: [], deletedIds: [], deviceLocks: {} });
         } catch (e) {
@@ -1006,13 +1265,15 @@
           return [];
         }
       };
-      return [...parseKey(REKAP_PRIMARY_KEY), ...parseKey(REKAP_MIRROR_KEY)];
+      return [...parseKey(REKAP_PRIMARY_KEY), ...parseKey(REKAP_MIRROR_KEY), ...parseKey(REKAP_LEGACY_KEY)];
     }
 
     function writeAllToDualLocalStorage(records) {
-      const payload = JSON.stringify(Array.isArray(records) ? records : []);
+      const clean = Array.isArray(records) ? records : [];
+      const payload = JSON.stringify(clean);
       try { localStorage.setItem(REKAP_PRIMARY_KEY, payload); } catch (e) {}
       try { localStorage.setItem(REKAP_MIRROR_KEY, payload); } catch (e) {}
+      try { localStorage.setItem(REKAP_LEGACY_KEY, payload); } catch (e) {}
     }
 
     function unionMergePermanentRecords(listsArray, deletedSet) {
@@ -1042,9 +1303,7 @@
     }
 
     // ---------------------------------------------------------
-    // LOCKING RULES:
-    // - shotest / irodori / bunpou: Device Lock + Duplicate Student Name Lock
-    // - ondoku: Device UNLOCKED (sequential multi-student), Duplicate Student Name LOCKED per passage
+    // LOCKING RULES
     // ---------------------------------------------------------
     function buildLockSignature(mode, level, pkgKey, examTitle, passageIdx = null) {
       const base = `${mode}_${level}_${pkgKey}_${normalizeAnswerText(examTitle)}`;
@@ -1083,9 +1342,6 @@
         localStorage.setItem(LOCKS_STORAGE_KEY, JSON.stringify(locks));
       } catch (e) {}
       await writeAllToIdb(state.submissions, Array.from(state.deletedIds), locks);
-      try {
-        await setDoc(getActiveLocksDocRef(), { locks, updatedAt: serverTimestamp() }, { merge: true });
-      } catch (e) {}
     }
 
     function checkSubmissionMatchesCurrentTarget(sub, normInputName) {
@@ -1107,14 +1363,13 @@
     function isCurrentPackageLockedForStudent(studentNameInput = "") {
       const normInputName = normalizeAnswerText(studentNameInput);
 
-      // For 音読チェック (ondoku): NEVER lock the physical device so students can take turns sequentially,
-      // ONLY block if the SAME student name already submitted this specific passage.
+      // 音読チェック: device stays unlocked for sequential students; lock ONLY duplicate student name per passage
       if (state.examMode === "ondoku") {
         if (!normInputName) return false;
         return (state.submissions || []).some(sub => checkSubmissionMatchesCurrentTarget(sub, normInputName));
       }
 
-      // For 小テスト, いろどり試験, and 文法試験: lock BOTH device and duplicate student name
+      // 小テスト, いろどり試験, 文法試験: lock BOTH device and duplicate student name
       const locks = getDeviceLocks();
       const sig = getCurrentLockSignature();
       if (locks[sig] && locks[sig].locked) return true;
@@ -1130,6 +1385,16 @@
 
       const normInputName = normalizeAnswerText(studentNameInput);
       if (!normInputName) return false;
+
+      try {
+        const localRecords = readAllFromDualLocalStorage();
+        const idbData = await readAllFromIdb();
+        const combined = unionMergePermanentRecords([state.submissions, localRecords, idbData.results], state.deletedIds);
+        state.submissions = combined;
+        if (combined.some(sub => checkSubmissionMatchesCurrentTarget(sub, normInputName))) {
+          return false;
+        }
+      } catch (e) {}
 
       try {
         const snap = await getDocs(getPermanentRekapCollectionRef());
@@ -1151,7 +1416,7 @@
     }
 
     // ---------------------------------------------------------
-    // GENERAL HELPERS & SMART JAPANESE PHRASE SPACING
+    // SAFE CHARACTER-BASED HELPERS (NO COMPLEX REGEX LITERALS)
     // ---------------------------------------------------------
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -1164,7 +1429,7 @@
     }
 
     function normalizeClassLabel(rawClass) {
-      const cleaned = String(rawClass || "").trim().replace(/\s+/g, " ");
+      const cleaned = String(rawClass || "").trim().split(/\s+/).join(" ");
       if (!cleaned) return "TANPA KELAS";
       return cleaned.toUpperCase();
     }
@@ -1176,50 +1441,89 @@
       el.style.borderLeftColor = isError ? "#DC2626" : "#10B981";
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2900);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    const IGNORED_PUNCT_CHARS = new Set([
+      " ", "\t", "\n", "\r", "　",
+      "。", "．", ".", "！", "!", "？", "?", "、", ",", "〜", "～", "・",
+      "「", "」", "『", "』", "（", "）", "(", ")", "*", "＊"
+    ]);
+
+    function stripPunctuationChars(str) {
+      let out = "";
+      for (const ch of String(str || "")) {
+        if (!IGNORED_PUNCT_CHARS.has(ch)) out += ch;
+      }
+      return out;
     }
 
     function normalizeAnswerText(str) {
-      return String(str || "")
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "")
-        .replace(/　/g, "")
-        .replace(/[。．.！!？?、,〜～・]/g, "");
+      return stripPunctuationChars(String(str || "").trim().toLowerCase());
     }
 
     function katakanaToHiragana(str) {
-      return String(str || "").replace(/[\u30a1-\u30f6]/g, ch =>
-        String.fromCharCode(ch.charCodeAt(0) - 0x60)
-      );
+      let out = "";
+      for (const ch of String(str || "")) {
+        const code = ch.charCodeAt(0);
+        if (code >= 0x30a1 && code <= 0x30f6) {
+          out += String.fromCharCode(code - 0x60);
+        } else {
+          out += ch;
+        }
+      }
+      return out;
     }
 
     function normalizeJapaneseReading(str) {
-      return katakanaToHiragana(String(str || ""))
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "")
-        .replace(/　/g, "")
-        .replace(/[。．.！!？?、,〜～・「」『』（）()*＊]/g, "");
+      return stripPunctuationChars(katakanaToHiragana(String(str || "")).trim().toLowerCase());
     }
 
     function normalizeSlowMoraStream(str) {
-      return normalizeJapaneseReading(str)
-        .replace(/ー/g, "う")
-        .replace(/([おこそとのほもよろをごぞどぼぽ])う/g, "$1")
-        .replace(/([えけせてねへめれげぜでべぺ])い/g, "$1");
+      const base = normalizeJapaneseReading(str).split("ー").join("う");
+      const oRow = new Set(["お", "こ", "そ", "と", "の", "ほ", "も", "よ", "ろ", "を", "ご", "ぞ", "ど", "ぼ", "ぽ"]);
+      const eRow = new Set(["え", "け", "せ", "て", "ね", "へ", "め", "れ", "げ", "ぜ", "で", "べ", "ぺ"]);
+      const chars = Array.from(base);
+      let out = "";
+      for (let i = 0; i < chars.length; i++) {
+        const cur = chars[i];
+        const prev = i > 0 ? chars[i - 1] : "";
+        if (cur === "う" && oRow.has(prev)) continue;
+        if (cur === "い" && eRow.has(prev)) continue;
+        out += cur;
+      }
+      return out;
     }
 
-    // Natural Bunsetsu Phrase Spacing using Intl.Segmenter("ja", { granularity: "word" })
-    // Never breaks intact words such as です, とても, にほん, できます, たいへん
+    function isKanjiChar(ch) {
+      const code = ch.charCodeAt(0);
+      return code >= 0x4e00 && code <= 0x9faf;
+    }
+
+    function isHiraganaOrKatakana(ch) {
+      const code = ch.charCodeAt(0);
+      return (code >= 0x3040 && code <= 0x309f) || (code >= 0x30a0 && code <= 0x30ff);
+    }
+
+    function hasAnyKanji(str) {
+      for (const ch of String(str || "")) {
+        if (isKanjiChar(ch)) return true;
+      }
+      return false;
+    }
+
+    // Natural Bunsetsu Phrase Spacing using Intl.Segmenter('ja', { granularity: 'word' })
     function formatJapanesePhraseSpacing(rawText) {
       const text = String(rawText || "");
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
       const particleTokens = new Set(["は", "が", "を", "に", "へ", "で", "と", "から", "まで", "より", "の", "も", "や"]);
       const punctTokens = new Set(["。", "、", "！", "？"]);
 
       return lines.map(line => {
-        const compact = line.replace(/[ 　]+/g, "");
+        let compact = "";
+        for (const ch of line) {
+          if (ch !== " " && ch !== "　" && ch !== "\t") compact += ch;
+        }
         if (!compact) return "";
 
         if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
@@ -1236,23 +1540,46 @@
                 out += "　";
               }
             }
-            return out.replace(/　{2,}/g, "　").trim();
+            return out.trim();
           } catch (e) {}
         }
 
-        return compact
-          .replace(/([。、！？])/g, "$1　")
-          .replace(/　{2,}/g, "　")
-          .trim();
+        let fallbackOut = "";
+        const chars = Array.from(compact);
+        for (let i = 0; i < chars.length; i++) {
+          fallbackOut += chars[i];
+          if (punctTokens.has(chars[i]) && i + 1 < chars.length) {
+            fallbackOut += "　";
+          }
+        }
+        return fallbackOut.trim();
       }).join("\n\n");
+    }
+
+    function splitParagraphs(text) {
+      const rawLines = String(text || "").split("\n");
+      const paragraphs = [];
+      let current = [];
+      rawLines.forEach(line => {
+        if (line.trim() === "") {
+          if (current.length) {
+            paragraphs.push(current.join("\n"));
+            current = [];
+          }
+        } else {
+          current.push(line);
+        }
+      });
+      if (current.length) paragraphs.push(current.join("\n"));
+      return paragraphs;
     }
 
     function getDisplayOndokuPassageText(rawPassage) {
       const raw = String(rawPassage || "").trim();
       if (!raw) return "";
-      const hasDoubleNewline = /\n\s*\n/.test(raw);
-      const hasPhraseSpace = /[ 　]/.test(raw);
-      if (hasDoubleNewline && hasPhraseSpace) {
+      const hasBlankLine = raw.includes("\n\n") || raw.includes("\r\n\r\n");
+      const hasSpace = raw.includes(" ") || raw.includes("　");
+      if (hasBlankLine && hasSpace) {
         return raw;
       }
       return formatJapanesePhraseSpacing(raw);
@@ -1269,7 +1596,6 @@
       addNorm(readingToken);
 
       const rawCombined = `${kanjiToken || ""}|${readingToken || ""}`;
-
       const synonymGroups = [
         ["1階", "一階", "いっかい", "1かい"],
         ["三百円", "300円", "さんびゃくえん"],
@@ -1307,7 +1633,6 @@
         ["安い", "やすい"],
         ["お弁当", "おべんとう", "弁当", "べんとう"],
         ["買います", "かいます", "買う", "かう"],
-        ["助かります", "たすかります", "助かる", "たすかる"],
         ["夜", "よる"],
         ["日本語", "にほんご"],
         ["日本", "にほん", "にっぽん"],
@@ -1329,44 +1654,7 @@
         ["南", "みなみ"],
         ["映画", "えいが"],
         ["見ます", "みます", "見る", "みる"],
-        ["お土産", "おみやげ", "土産", "みやげ"],
-        ["持っていきます", "持って行きます", "もっていきます"],
-        ["楽しみ", "たのしみ"],
-        ["去年", "きょねん"],
-        ["学校", "がっこう"],
-        ["学生", "がくせい"],
-        ["毎日", "まいにち"],
-        ["忙しい", "いそがしい"],
-        ["元気", "げんき"],
-        ["仕事", "しごと"],
-        ["作る", "つくる"],
-        ["家族", "かぞく"],
-        ["犬", "いぬ"],
-        ["先週", "せんしゅう"],
-        ["夕方", "ゆうがた"],
-        ["出かける", "でかける"],
-        ["英語", "えいご"],
-        ["話す", "はなす"],
-        ["音楽", "おんがく"],
-        ["習って", "ならって", "習う", "ならう"],
-        ["季節", "きせつ"],
-        ["春", "はる"],
-        ["花", "はな"],
-        ["夏", "なつ"],
-        ["暑い", "あつい"],
-        ["秋", "あき"],
-        ["同じ", "おなじ"],
-        ["冬", "ふゆ"],
-        ["寒い", "さむい"],
-        ["今日", "きょう"],
-        ["天気", "てんき"],
-        ["晴れ", "はれ"],
-        ["昨日", "きのう"],
-        ["強い", "つよい"],
-        ["風", "かぜ"],
-        ["雨", "あめ"],
-        ["明日", "あした"],
-        ["雪", "ゆき"]
+        ["お土産", "おみやげ", "土産", "みやげ"]
       ];
 
       synonymGroups.forEach(group => {
@@ -1374,14 +1662,15 @@
           const nt = normalizeJapaneseReading(term);
           return nt && (normalizeJapaneseReading(kanjiToken) === nt || normalizeJapaneseReading(readingToken) === nt || rawCombined.includes(term));
         });
-        if (hit) {
-          group.forEach(term => addNorm(term));
-        }
+        if (hit) group.forEach(term => addNorm(term));
       });
 
-      const stripOkurigana = (s) => String(s || "").replace(/[ぁ-んァ-ン]+$/g, "");
-      const kanjiStem = stripOkurigana(kanjiToken);
-      if (kanjiStem && /[\u4e00-\u9faf]/.test(kanjiStem)) {
+      const chars = Array.from(String(kanjiToken || ""));
+      while (chars.length > 0 && isHiraganaOrKatakana(chars[chars.length - 1])) {
+        chars.pop();
+      }
+      const kanjiStem = chars.join("");
+      if (kanjiStem && hasAnyKanji(kanjiStem)) {
         addNorm(kanjiStem);
       }
 
@@ -1431,8 +1720,36 @@
     }
 
     function countParticleSlotsInSentence(sentence) {
-      const matches = String(sentence || "").match(/[（(][^）)]*[）)]/g);
-      return matches ? matches.length : 0;
+      let count = 0;
+      let inside = false;
+      for (const ch of String(sentence || "")) {
+        if (ch === "（" || ch === "(") {
+          inside = true;
+        } else if ((ch === "）" || ch === ")") && inside) {
+          count++;
+          inside = false;
+        }
+      }
+      return count;
+    }
+
+    function splitByParticleSlots(sentence) {
+      const segments = [];
+      let current = "";
+      let inside = false;
+      for (const ch of String(sentence || "")) {
+        if ((ch === "（" || ch === "(") && !inside) {
+          segments.push(current);
+          current = "";
+          inside = true;
+        } else if ((ch === "）" || ch === ")") && inside) {
+          inside = false;
+        } else if (!inside) {
+          current += ch;
+        }
+      }
+      segments.push(current);
+      return segments;
     }
 
     function getDefaultPackageTitle(mode, level, pkgKey) {
@@ -1443,7 +1760,8 @@
         return `いろどり${level} 第${pkgKey}課 音読チェック（長文・漢字）`;
       }
       if (mode === "bunpou") {
-        return `いろどり${level} 文法試験（50問・100点）`;
+        const found = (state.bunpouPackages || []).find(p => p.key === pkgKey);
+        return found ? found.label : `いろどり${level} 文法試験`;
       }
       const found = IRODORI_PACKAGES.find(p => p.key === pkgKey);
       const pkgLabel = found ? found.label : "第１－６課";
@@ -1451,11 +1769,14 @@
     }
 
     function getPackageDocId(mode, level, pkgKey) {
+      if (mode === "bunpou") {
+        return `bunpou_global_${pkgKey}`;
+      }
       return `${mode}_${level}_${pkgKey}`;
     }
 
     // ---------------------------------------------------------
-    // MODE 3 DEFAULT PASSAGES (INDIVIDUAL SELECTABLE READING TESTS)
+    // DEFAULT STARTER TEMPLATES (LIGHTWEIGHT & FAST)
     // ---------------------------------------------------------
     function buildDefaultOndokuSample(level, pkgKey) {
       return {
@@ -1475,60 +1796,46 @@
     }
 
     function parseKanjiTargetList(rawTargets) {
-      return String(rawTargets || "")
-        .split(/[,、\n]+/)
-        .map(pair => pair.trim())
-        .filter(Boolean)
-        .map(pair => {
-          const eqIdx = pair.indexOf("=");
-          if (eqIdx === -1) return null;
-          const kanji = pair.slice(0, eqIdx).trim();
-          const reading = pair.slice(eqIdx + 1).trim();
-          if (!kanji || !reading) return null;
-          return { kanji, reading };
-        })
-        .filter(Boolean);
+      const items = [];
+      String(rawTargets || "").split("\n").forEach(line => {
+        line.split(",").forEach(part1 => {
+          part1.split("、").forEach(pair => {
+            const trimmed = pair.trim();
+            const eqIdx = trimmed.indexOf("=");
+            if (eqIdx > 0) {
+              const kanji = trimmed.slice(0, eqIdx).trim();
+              const reading = trimmed.slice(eqIdx + 1).trim();
+              if (kanji && reading) items.push({ kanji, reading });
+            }
+          });
+        });
+      });
+      return items;
     }
 
-    // Safe character-by-character matcher (zero dynamic RegExp construction)
-    function findTokenOccurrencesInPassage(passage, token) {
-      const tokenChars = Array.from(token);
-      if (!tokenChars.length) return [];
-      const pChars = Array.from(passage);
-      const codeUnitOffsets = [];
-      let cuPos = 0;
-      for (let i = 0; i < pChars.length; i++) {
-        codeUnitOffsets.push(cuPos);
-        cuPos += pChars[i].length;
-      }
-      codeUnitOffsets.push(cuPos);
-
-      const results = [];
-      for (let i = 0; i < pChars.length; i++) {
-        if (pChars[i] !== tokenChars[0]) continue;
-        let tIdx = 0;
-        let pIdx = i;
-        while (pIdx < pChars.length && tIdx < tokenChars.length) {
-          const ch = pChars[pIdx];
-          if (ch === " " || ch === "　" || ch === "\n" || ch === "\r" || ch === "\t") {
-            pIdx++;
-            continue;
+    function findTokenOccurrenceInText(text, targetKanji, startFrom) {
+      const targetChars = Array.from(targetKanji);
+      if (!targetChars.length) return null;
+      const textLen = text.length;
+      for (let i = startFrom; i < textLen; i++) {
+        if (!text.startsWith(targetChars[0], i)) continue;
+        let pos = i + targetChars[0].length;
+        let matched = true;
+        for (let k = 1; k < targetChars.length; k++) {
+          while (pos < textLen && (text[pos] === " " || text[pos] === "　")) {
+            pos++;
           }
-          if (ch === tokenChars[tIdx]) {
-            tIdx++;
-            pIdx++;
-          } else {
+          if (!text.startsWith(targetChars[k], pos)) {
+            matched = false;
             break;
           }
+          pos += targetChars[k].length;
         }
-        if (tIdx === tokenChars.length) {
-          results.push({
-            start: codeUnitOffsets[i],
-            end: codeUnitOffsets[pIdx]
-          });
+        if (matched) {
+          return { start: i, end: pos };
         }
       }
-      return results;
+      return null;
     }
 
     function getOndokuTargetOccurrences(item) {
@@ -1538,7 +1845,7 @@
 
       const paraBounds = [];
       let pCursor = 0;
-      const paraStrings = passage.split(/\n\s*\n/);
+      const paraStrings = splitParagraphs(passage);
       paraStrings.forEach((pStr, pIdx) => {
         const startPos = passage.indexOf(pStr, pCursor);
         const endPos = startPos + pStr.length;
@@ -1561,20 +1868,23 @@
       };
 
       targets.forEach(target => {
-        const matches = findTokenOccurrencesInPassage(passage, target.kanji);
-        matches.forEach(m => {
-          const afterRaw = passage.slice(m.end, m.end + 6);
+        let searchPos = 0;
+        while (searchPos < passage.length) {
+          const found = findTokenOccurrenceInText(passage, target.kanji, searchPos);
+          if (!found) break;
+          const afterRaw = passage.slice(found.end, found.end + 6);
           const afterNormChars = Array.from(normalizeJapaneseReading(afterRaw));
           candidates.push({
             kanji: target.kanji,
             reading: target.reading,
-            text: passage.slice(m.start, m.end),
-            start: m.start,
-            end: m.end,
-            paragraphIndex: findParagraphIndex(m.start),
+            text: passage.slice(found.start, found.end),
+            start: found.start,
+            end: found.end,
+            paragraphIndex: findParagraphIndex(found.start),
             nextContextMora: afterNormChars[0] || ""
           });
-        });
+          searchPos = found.end;
+        }
       });
 
       candidates.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
@@ -1588,7 +1898,6 @@
       return { occurrences, paraBounds };
     }
 
-    // Strict Paragraph-by-Paragraph Sequential Gate + Tight 22-Mora Local Window + Permanent Green Lock
     function evaluateOndokuPassage(item, spokenRaw, passageIdx = 0) {
       const spokenText = String(spokenRaw || "").trim();
       const normSpoken = normalizeJapaneseReading(spokenText);
@@ -1730,12 +2039,7 @@
           ? `Luar biasa! Semua ${kanjiResults.length} Kanji terbaca benar dan terkunci hijau.`
           : `Terkunci Benar: ${correctCount} dari ${kanjiResults.length} Kanji (${wrongItems.length} Kanji belum terbaca / salah baca).`;
 
-        return {
-          hasInput: true,
-          scoreRatio,
-          kanjiResults,
-          summaryText
-        };
+        return { hasInput: true, scoreRatio, kanjiResults, summaryText };
       }
 
       const targetChars = Array.from(normTargetFull);
@@ -1753,83 +2057,22 @@
         hasInput: true,
         scoreRatio,
         kanjiResults: [],
-        summaryText: scoreRatio >= 0.85
-          ? "Bacaan sesuai dengan kunci!"
-          : `Bacaan kurang lengkap. Kunci Hiragana: ${item.hiraganaReading}`
+        summaryText: scoreRatio >= 0.85 ? "Bacaan sesuai dengan kunci!" : `Bacaan kurang lengkap. Kunci Hiragana: ${item.hiraganaReading}`
       };
     }
 
-    // ---------------------------------------------------------
-    // MODE 4 DEFAULT PACKAGE: 文法試験 (50 MULTIPLE-CHOICE QUESTIONS)
-    // ---------------------------------------------------------
-    function buildDefaultBunpouSample(level, pkgKey) {
-      const rawBank = [
-        // Bagian 1: Pola Vる + と (Nomor 1–10)
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "この　ボタンを　（　　　）、おつりが　出ます。", optA: "引くと", optB: "押すと", optC: "切ると", optD: "持つと", correctOpt: "b" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "右へ　（　　　）、大きい　病院が　見えます。", optA: "曲がると", optB: "渡ると", optC: "登ると", optD: "降りると", correctOpt: "a" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "電気を　（　　　）、部屋が　暗く　なります。", optA: "つけると", optB: "開けると", optC: "消すと", optD: "閉めると", correctOpt: "c" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "夏に　（　　　）、毎日　とても　暑く　なります。", optA: "なると", optB: "あると", optC: "いると", optD: "すると", correctOpt: "a" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "この　道を　まっすぐ　（　　　）、駅が　あります。", optA: "来ると", optB: "帰ると", optC: "行くと", optD: "出ると", correctOpt: "c" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "窓を　（　　　）、涼しい　風が　入ります。", optA: "閉めると", optB: "開けると", optC: "消すと", optD: "止めると", correctOpt: "b" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "雨が　（　　　）、道が　すべりやすく　なります。", optA: "吹くと", optB: "降ると", optC: "泣くと", optD: "鳴ると", correctOpt: "b" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "この　スイッチを　（　　　）、エアコンが　つきます。", optA: "置くと", optB: "弾くと", optC: "入れると", optD: "出すと", correctOpt: "c" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "夜に　（　　　）、星が　きれいに　見えます。", optA: "寝ると", optB: "起きると", optC: "なると", optD: "終わると", correctOpt: "c" },
-        { section: "Bagian 1: Pola Vる + と (Nomor 1–10)", prompt: "橋を　（　　　）、すぐ　左に　公園が　あります。", optA: "渡ると", optB: "泳ぐと", optC: "飛ぶと", optD: "走ると", correctOpt: "a" },
-
-        // Bagian 2: Pola Vる + つもりです (Nomor 11–20)
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "来月、新しい　パソコンを　（　　　）つもりです。", optA: "売る", optB: "買う", optC: "貸す", optD: "借りる", correctOpt: "b" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "大学を　卒業してから、日本で　（　　　）つもりです。", optA: "働く", optB: "遊ぶ", optC: "休む", optD: "寝る", correctOpt: "a" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "今週の　日曜日は、家で　ゆっくり　（　　　）つもりです。", optA: "走る", optB: "働く", optC: "休む", optD: "急ぐ", correctOpt: "c" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "来年の　夏休みに、家族と　北海道へ　（　　　）つもりです。", optA: "住む", optB: "行く", optC: "帰る", optD: "来る", correctOpt: "b" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "もっと　日本語が　上手に　なりたいですから、毎日　（　　　）つもりです。", optA: "忘れる", optB: "勉強する", optC: "質問する", optD: "掃除する", correctOpt: "b" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "お金が　たまったら、自分の　家を　（　　　）つもりです。", optA: "建てる", optB: "壊す", optC: "閉める", optD: "開ける", correctOpt: "a" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "今日は　忙しいですから、昼ごはんを　（　　　）つもりです。", optA: "作る", optB: "食べる", optC: "食べない", optD: "買う", correctOpt: "c" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "友達の　誕生日に、おいしい　ケーキを　（　　　）つもりです。", optA: "作る", optB: "読む", optC: "書く", optD: "聞く", correctOpt: "a" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "もう　遅いですから、タクシーで　（　　　）つもりです。", optA: "歩く", optB: "帰る", optC: "出かける", optD: "散歩する", correctOpt: "b" },
-        { section: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", prompt: "来週、髪を　短く　（　　　）つもりです。", optA: "洗う", optB: "切る", optC: "折る", optD: "貼る", correctOpt: "b" },
-
-        // Bagian 3: Pola Vる + ことができます (Nomor 21–30)
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "わたしは　自転車に　（　　　）ことが　できます。", optA: "乗る", optB: "降りる", optC: "押す", optD: "引く", correctOpt: "a" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "ミラーさんは　漢字を　1000字　（　　　）ことが　できます。", optA: "聞く", optB: "話す", optC: "読む", optD: "歌う", correctOpt: "c" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "この　美術館では、写真を　（　　　）ことが　できません。", optA: "取る", optB: "撮る", optC: "作る", optD: "売る", correctOpt: "b" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "あなたは　ピアノを　（　　　）ことが　できますか。", optA: "吹く", optB: "叩く", optC: "弾く", optD: "歌う", correctOpt: "c" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "インターネットで　飛行機の　チケットを　（　　　）ことが　できます。", optA: "予約する", optB: "運転する", optC: "洗濯する", optD: "掃除する", correctOpt: "a" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "わたしは　100メートル　（　　　）ことが　できます。", optA: "泳ぐ", optB: "飛ぶ", optC: "登る", optD: "遊ぶ", correctOpt: "a" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "カードで　お金を　（　　　）ことが　できますか。", optA: "払う", optB: "洗う", optC: "笑う", optD: "拾う", correctOpt: "a" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "図書館で　本を　2週間　（　　　）ことが　できます。", optA: "貸す", optB: "借りる", optC: "売る", optD: "返す", correctOpt: "b" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "この　川の水は　きれいですから、（　　　）ことが　できます。", optA: "食べる", optB: "飲む", optC: "吸う", optD: "噛む", correctOpt: "b" },
-        { section: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", prompt: "18歳に　なったら、車の　免許を　（　　　）ことが　できます。", optA: "撮る", optB: "取る", optC: "捨てる", optD: "忘れる", correctOpt: "b" },
-
-        // Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "毎日　（　　　）まえに、歯を　みがきます。", optA: "起きる", optB: "寝る", optC: "食べる", optD: "出かける", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "（　　　）の　まえに、手を　きれいに　洗いましょう。", optA: "食べる", optB: "食事", optC: "飲む", optD: "料理する", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "日本へ　（　　　）まえに、日本語を　勉強しました。", optA: "帰る", optB: "来る", optC: "出る", optD: "住む", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "家を　（　　　）まえに、窓を　全部　閉めました。", optA: "入る", optB: "出る", optC: "帰る", optD: "建てる", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "映画が　（　　　）まえに、ジュースを　買いました。", optA: "終わる", optB: "始まる", optC: "閉まる", optD: "止まる", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "（　　　）の　まえに、先生に　質問して　ください。", optA: "テスト", optB: "テストする", optC: "書く", optD: "読む", correctOpt: "a" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "薬を　（　　　）まえに、ごはんを　食べなければなりません。", optA: "食べる", optB: "飲む", optC: "買う", optD: "作る", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "部屋に　（　　　）まえに、靴を　ぬいで　ください。", optA: "出る", optB: "入る", optC: "歩く", optD: "走る", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "（　　　）の　まえに、荷物を　準備します。", optA: "旅行する", optB: "旅行", optC: "行く", optD: "乗る", correctOpt: "b" },
-        { section: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", prompt: "車を　（　　　）まえに、お酒を　飲んではいけません。", optA: "運転する", optB: "洗濯する", optC: "掃除する", optD: "勉強する", correctOpt: "a" },
-
-        // Bagian 5: Pola Vる + といいです (Nomor 41–50)
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "おなかが　すいたときは、何か　（　　　）いいです。", optA: "飲むと", optB: "食べると", optC: "寝ると", optD: "買うと", correctOpt: "b" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "頭が　痛いときは、早く　薬を　（　　　）いいです。", optA: "食べると", optB: "飲むと", optC: "吸うと", optD: "噛むと", correctOpt: "b" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "疲れたときは、無理を　しないで　ゆっくり　（　　　）いいです。", optA: "働くと", optB: "走ると", optC: "休むと", optD: "急ぐと", correctOpt: "c" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "道が　わからないときは、駅員に　（　　　）いいです。", optA: "聞くと", optB: "話すと", optC: "言うと", optD: "答えると", correctOpt: "a" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "漢字が　読めないときは、辞書で　（　　　）いいです。", optA: "並べると", optB: "調べると", optC: "比べる", optD: "選ぶと", correctOpt: "b" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "寒いときは、暖かい　コートを　（　　　）いいです。", optA: "履くと", optB: "被ると", optC: "着ると", optD: "掛けると", correctOpt: "c" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "朝　早く　起きたいなら、夜　早く　（　　　）いいです。", optA: "起きると", optB: "寝ると", optC: "帰ると", optD: "出ると", correctOpt: "b" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "いい　写真を撮りたいなら、あの　山に　（　　　）いいです。", optA: "降りると", optB: "登ると", optC: "渡ると", optD: "曲がると", correctOpt: "b" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "風邪を　ひいたときは、お風呂に　（　　　）いいです。", optA: "入ると", optB: "入らないと", optC: "洗うと", optD: "泳ぐと", correctOpt: "b" },
-        { section: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", prompt: "日本の　歴史を　知りたいなら、京都へ　（　　　）いいです。", optA: "来ると", optB: "帰ると", optC: "行くと", optD: "出ると", correctOpt: "c" }
+    function buildDefaultBunpouSample(pkgKey) {
+      const starterItems = [
+        { section: "Bagian 1: Pola Vる + と", prompt: "この　ボタンを　（　　　）、おつりが　出ます。", optA: "引くと", optB: "切ると", optC: "持つと", optD: "押すと", correctOpt: "d" },
+        { section: "Bagian 2: Pola Vる + つもりです", prompt: "来月、新しい　パソコンを　（　　　）つもりです。", optA: "売る", optB: "買う", optC: "貸す", optD: "借りる", correctOpt: "b" },
+        { section: "Bagian 3: Pola Vる + ことができます", prompt: "わたしは　自転車に　（　　　）ことが　できます。", optA: "乗る", optB: "降りる", optC: "押す", optD: "引く", correctOpt: "a" },
+        { section: "Bagian 4: Pola Vる + まえに", prompt: "毎日　（　　　）まえに、歯を　みがきます。", optA: "起きる", optB: "食べる", optC: "出かける", optD: "寝る", correctOpt: "d" },
+        { section: "Bagian 5: Pola Vる + といいです", prompt: "おなかが　すいたときは、何か　（　　　）いいです。", optA: "飲むと", optB: "寝ると", optC: "食べると", optD: "買うと", correctOpt: "c" }
       ];
-
       return {
         mode: "bunpou",
-        level,
         packageKey: pkgKey,
-        questions: rawBank.map((q, idx) => ({
+        questions: starterItems.map((q, idx) => ({
           no: idx + 1,
           section: q.section,
           prompt: q.prompt,
@@ -1861,7 +2104,7 @@
         { type: "kanji", prompt: "学生", reading: "がくせい", meaning: "Pelajar|Siswa|Mahasiswa" },
         { type: "kanji", prompt: "会社", reading: "かいしゃ", meaning: "Perusahaan" },
         { type: "bunpou", prompt: "Saya adalah orang Indonesia.", answer: "わたしはインドネシアじんです|私はインドネシア人です" },
-        { type: "bunpou", prompt: "Saudara Tanaka bukan guru.", answer: "たなかさんはせんせいじゃありません|田中さんは先生じゃありません|たなかさんはせんせいではありません|田中さんは先生ではありません" },
+        { type: "bunpou", prompt: "Saudara Tanaka bukan guru.", answer: "たなかさんはせんせいじゃありません|田中さんは先生じゃありません" },
         { type: "bunpou", prompt: "Apakah Anda mahasiswa?", answer: "あなたはがくせいですか|あなたは学生ですか" },
         { type: "waktu", prompt: "Sekarang / Saat ini", answer: "いま|今" },
         { type: "waktu", prompt: "Hari ini", answer: "きょう|今日" }
@@ -1896,15 +2139,9 @@
     }
 
     function buildEmptyPackageData(mode, level, pkgKey) {
-      if (mode === "shotest") {
-        return buildDefaultShotestSample(level, pkgKey);
-      }
-      if (mode === "ondoku") {
-        return buildDefaultOndokuSample(level, pkgKey);
-      }
-      if (mode === "bunpou") {
-        return buildDefaultBunpouSample(level, pkgKey);
-      }
+      if (mode === "shotest") return buildDefaultShotestSample(level, pkgKey);
+      if (mode === "ondoku") return buildDefaultOndokuSample(level, pkgKey);
+      if (mode === "bunpou") return buildDefaultBunpouSample(pkgKey);
 
       return {
         mode: "irodori",
@@ -1913,37 +2150,12 @@
         sectionA: Array.from({ length: 10 }, (_, idx) => {
           const no = idx + 1;
           if (no <= 5) {
-            return {
-              no,
-              qType: "mc",
-              image: "",
-              prompt: "",
-              optA: "",
-              optB: "",
-              optC: "",
-              hasOptD: false,
-              optD: "",
-              correctOpt: "a"
-            };
+            return { no, qType: "mc", image: "", prompt: "", optA: "", optB: "", optC: "", hasOptD: false, optD: "", correctOpt: "a" };
           }
-          return {
-            no,
-            qType: "text",
-            image: "",
-            prompt: "",
-            answer: ""
-          };
+          return { no, qType: "text", image: "", prompt: "", answer: "" };
         }),
-        sectionB: Array.from({ length: 5 }, (_, idx) => ({
-          no: idx + 1,
-          prompt: "",
-          answer: ""
-        })),
-        sectionC: Array.from({ length: 5 }, (_, idx) => ({
-          no: idx + 1,
-          prompt: "",
-          answer: ""
-        })),
+        sectionB: Array.from({ length: 5 }, (_, idx) => ({ no: idx + 1, prompt: "", answer: "" })),
+        sectionC: Array.from({ length: 5 }, (_, idx) => ({ no: idx + 1, prompt: "", answer: "" })),
         sectionD: [
           { no: 1, sentence: "私のアパートは駅（　）近く（　）あります。", answers: ["の", "に"] },
           { no: 2, sentence: "", answers: [] },
@@ -1958,21 +2170,9 @@
           optC: "どこ",
           correctOpt: "a"
         } : {})),
-        sectionF: {
-          passageText: "",
-          passageImage: "",
-          questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1))
-        },
-        sectionG: {
-          passageText: "",
-          passageImage: "",
-          questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1))
-        },
-        sectionH: {
-          passageText: "",
-          passageImage: "",
-          questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1))
-        },
+        sectionF: { passageText: "", passageImage: "", questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1)) },
+        sectionG: { passageText: "", passageImage: "", questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1)) },
+        sectionH: { passageText: "", passageImage: "", questions: Array.from({ length: 5 }, (_, idx) => createMcQuestionItem(idx + 1)) },
         sectionI: Array.from({ length: 5 }, (_, idx) => ({
           no: idx + 1,
           prompt: idx === 0 ? "あなたは将来どこに住みたいですか？どうしてですか？" : ""
@@ -2004,28 +2204,17 @@
 
       const normA = Array.from({ length: 10 }, (_, i) => {
         const it = (Array.isArray(pkg.sectionA) && pkg.sectionA[i]) ? pkg.sectionA[i] : base.sectionA[i];
-        if (i < 5) {
-          return { ...normalizeMcItem(it, i), qType: "mc" };
-        }
-        return {
-          no: i + 1,
-          qType: "text",
-          image: it.image || "",
-          prompt: it.prompt || "",
-          answer: it.answer || ""
-        };
+        if (i < 5) return { ...normalizeMcItem(it, i), qType: "mc" };
+        return { no: i + 1, qType: "text", image: it.image || "", prompt: it.prompt || "", answer: it.answer || "" };
       });
-
       const normB = Array.from({ length: 5 }, (_, i) => {
         const it = (Array.isArray(pkg.sectionB) && pkg.sectionB[i]) ? pkg.sectionB[i] : base.sectionB[i];
         return { no: i + 1, prompt: it.prompt || "", answer: it.answer || "" };
       });
-
       const normC = Array.from({ length: 5 }, (_, i) => {
         const it = (Array.isArray(pkg.sectionC) && pkg.sectionC[i]) ? pkg.sectionC[i] : base.sectionC[i];
         return { no: i + 1, prompt: it.prompt || "", answer: it.answer || "" };
       });
-
       const normReadingGroup = (rawSec, fallbackSec) => {
         if (rawSec && typeof rawSec === "object" && !Array.isArray(rawSec)) {
           return {
@@ -2062,7 +2251,7 @@
     }
 
     // ---------------------------------------------------------
-    // PWA SETUP (DATA-URI MANIFEST + 180x180 PNG APPLE TOUCH ICON)
+    // PWA SETUP
     // ---------------------------------------------------------
     function setupPwaAssets() {
       try {
@@ -2116,9 +2305,304 @@
     }
 
     // ---------------------------------------------------------
-    // DIRECT ONLINE FIREBASE TWO-WAY SYNC & RECONNECT
+    // BUNPOU MULTI-PACKAGE CATALOG SYNC
     // ---------------------------------------------------------
-    function applyRemoteSessionObject(parsed, allowCloseActiveExam = false) {
+    function loadCachedBunpouCatalog() {
+      try {
+        const raw = localStorage.getItem(BUNPOU_CATALOG_KEY);
+        const arr = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(arr) && arr.length) {
+          state.bunpouPackages = arr;
+        }
+      } catch (e) {}
+    }
+
+    async function saveBunpouCatalogToCloud() {
+      try {
+        localStorage.setItem(BUNPOU_CATALOG_KEY, JSON.stringify(state.bunpouPackages));
+      } catch (e) {}
+      try {
+        await setDoc(getPublicDocRef("config", "bunpou_catalog"), {
+          packages: state.bunpouPackages,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setCloudConnectionStatus(true);
+      } catch (err) {
+        setCloudConnectionStatus(false, err && err.code ? err.code : "offline");
+      }
+    }
+
+    function openBunpouPackageModal(mode) {
+      state.bunpouPkgModalMode = mode;
+      const titleEl = document.getElementById("bunpou-pkg-modal-title");
+      const inp = document.getElementById("bunpou-pkg-name-input");
+      if (mode === "rename") {
+        const current = state.bunpouPackages.find(p => p.key === state.packageKey);
+        if (titleEl) titleEl.textContent = "Ubah Nama Paket 文法試験";
+        if (inp) inp.value = current ? current.label : "";
+      } else {
+        if (titleEl) titleEl.textContent = "Tambah Paket Latihan Baru 文法試験";
+        if (inp) inp.value = "";
+      }
+      document.getElementById("bunpou-package-modal").classList.remove("hidden");
+      setTimeout(() => inp && inp.focus(), 50);
+    }
+
+    function closeBunpouPackageModal() {
+      document.getElementById("bunpou-package-modal").classList.add("hidden");
+    }
+
+    async function submitBunpouPackageModal(e) {
+      e.preventDefault();
+      const label = (document.getElementById("bunpou-pkg-name-input").value || "").trim();
+      if (!label) return;
+
+      if (state.bunpouPkgModalMode === "rename") {
+        const target = state.bunpouPackages.find(p => p.key === state.packageKey);
+        if (target) target.label = label;
+        state.customExamTitle = label;
+        closeBunpouPackageModal();
+        await saveBunpouCatalogToCloud();
+        await saveSettingsToCloud(false);
+        syncAllUiFromState();
+        showToast("Nama paket diperbarui!");
+        return;
+      }
+
+      const newKey = `bunpou_${Date.now().toString(36)}`;
+      state.bunpouPackages.push({ key: newKey, label });
+      state.packageKey = newKey;
+      state.customExamTitle = label;
+      state.currentPackageData = buildDefaultBunpouSample(newKey);
+      closeBunpouPackageModal();
+      await saveBunpouCatalogToCloud();
+      await saveCurrentPackageToCloud(false);
+      await saveSettingsToCloud(false);
+      syncAllUiFromState();
+      renderEditorWorkspace();
+      showToast("Paket latihan baru dibuat!");
+    }
+
+    async function deleteActiveBunpouPackage() {
+      if (state.bunpouPackages.length <= 1) {
+        showToast("Minimal harus tersisa 1 paket latihan!", true);
+        return;
+      }
+      const idx = state.bunpouPackages.findIndex(p => p.key === state.packageKey);
+      if (idx === -1) return;
+      const removed = state.bunpouPackages[idx];
+      state.bunpouPackages.splice(idx, 1);
+      state.packageKey = state.bunpouPackages[0].key;
+      state.customExamTitle = state.bunpouPackages[0].label;
+
+      try {
+        await deleteDoc(getPublicDocRef("exam_packages", getPackageDocId("bunpou", state.level, removed.key)));
+      } catch (e) {}
+
+      await saveBunpouCatalogToCloud();
+      await loadPackageData("bunpou", state.level, state.packageKey);
+      await saveSettingsToCloud(false);
+      syncAllUiFromState();
+      showToast("Paket latihan dihapus.");
+    }
+
+    function addBunpouQuestionRow() {
+      if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) {
+        state.currentPackageData = buildDefaultBunpouSample(state.packageKey);
+      }
+      const nextNo = state.currentPackageData.questions.length + 1;
+      state.currentPackageData.questions.push({
+        no: nextNo,
+        section: "Latihan 文法試験",
+        prompt: "",
+        optA: "",
+        optB: "",
+        optC: "",
+        hasOptD: true,
+        optD: "",
+        correctOpt: "a"
+      });
+      renderEditorWorkspace();
+      showToast(`Soal No.${nextNo} ditambahkan`);
+    }
+
+    function removeBunpouQuestionRow(idx) {
+      if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
+      if (state.currentPackageData.questions.length <= 1) {
+        showToast("Minimal harus ada 1 soal!", true);
+        return;
+      }
+      state.currentPackageData.questions.splice(idx, 1);
+      state.currentPackageData.questions.forEach((q, i) => { q.no = i + 1; });
+      renderEditorWorkspace();
+    }
+
+    // ---------------------------------------------------------
+    // BUNPOU SMART BULK IMPORTER (COPY-PASTE QUESTIONS + KEYS)
+    // ---------------------------------------------------------
+    function openBunpouBulkImportModal() {
+      const qInp = document.getElementById("bunpou-bulk-questions-input");
+      const kInp = document.getElementById("bunpou-bulk-keys-input");
+      if (qInp) qInp.value = "";
+      if (kInp) kInp.value = "";
+      document.getElementById("bunpou-bulk-modal").classList.remove("hidden");
+    }
+
+    function closeBunpouBulkImportModal() {
+      document.getElementById("bunpou-bulk-modal").classList.add("hidden");
+    }
+
+    function parseLeadingNumber(line) {
+      let i = 0;
+      while (i < line.length && (line[i] === " " || line[i] === "\t")) i++;
+      let numStr = "";
+      while (i < line.length && line[i] >= "0" && line[i] <= "9") {
+        numStr += line[i];
+        i++;
+      }
+      if (!numStr) return null;
+      if (i < line.length && (line[i] === "." || line[i] === "．" || line[i] === ")" || line[i] === "）" || line[i] === ":")) {
+        return { num: parseInt(numStr, 10), rest: line.slice(i + 1).trim() };
+      }
+      return null;
+    }
+
+    function parseOptionLine(line) {
+      const trimmed = line.trim();
+      if (trimmed.length < 2) return null;
+      const first = trimmed[0].toUpperCase();
+      const second = trimmed[1];
+      if ((first === "A" || first === "B" || first === "C" || first === "D") &&
+          (second === "." || second === "．" || second === ")" || second === "）" || second === ":" || second === " ")) {
+        return { letter: first.toLowerCase(), text: trimmed.slice(2).trim() };
+      }
+      return null;
+    }
+
+    function isKeySeparatorChar(ch) {
+      return ch === " " || ch === "\t" || ch === "\r" || ch === "\n" ||
+        ch === "," || ch === "、" || ch === ";" || ch === "；" ||
+        ch === "(" || ch === ")" || ch === "（" || ch === "）" ||
+        ch === "." || ch === "．" || ch === ":" || ch === "：";
+    }
+
+    function splitKeyTokensSafe(str) {
+      const tokens = [];
+      let cur = "";
+      for (const ch of String(str || "")) {
+        if (isKeySeparatorChar(ch)) {
+          if (cur) {
+            tokens.push(cur);
+            cur = "";
+          }
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur) tokens.push(cur);
+      return tokens;
+    }
+
+    function parseBunpouAnswerKeysText(rawKeys) {
+      const keyMap = {};
+      const tokens = splitKeyTokensSafe(rawKeys);
+      for (let i = 0; i < tokens.length; i++) {
+        const cur = tokens[i];
+        const isNum = cur.length > 0 && Array.from(cur).every(ch => ch >= "0" && ch <= "9");
+        if (isNum && i + 1 < tokens.length) {
+          const next = tokens[i + 1].toUpperCase();
+          if (next === "A" || next === "B" || next === "C" || next === "D") {
+            const qNum = parseInt(cur, 10);
+            if (qNum >= 1 && qNum <= 200) {
+              keyMap[qNum] = next.toLowerCase();
+            }
+          }
+        }
+      }
+      return keyMap;
+    }
+
+    async function applyBunpouBulkImport() {
+      const rawQ = document.getElementById("bunpou-bulk-questions-input").value || "";
+      const rawK = document.getElementById("bunpou-bulk-keys-input").value || "";
+      const lines = rawQ.split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast("Tempel daftar soal terlebih dahulu!", true);
+        return;
+      }
+
+      const keyMap = parseBunpouAnswerKeysText(rawK);
+      const parsedQuestions = [];
+      let currentSection = "Latihan 文法試験";
+      let activeQ = null;
+
+      lines.forEach(line => {
+        if (line.startsWith("Bagian ") || line.startsWith("BAGIAN ") || line.startsWith("Part ")) {
+          currentSection = line;
+          return;
+        }
+        const opt = parseOptionLine(line);
+        if (opt && activeQ) {
+          if (opt.letter === "a") activeQ.optA = opt.text;
+          if (opt.letter === "b") activeQ.optB = opt.text;
+          if (opt.letter === "c") activeQ.optC = opt.text;
+          if (opt.letter === "d") {
+            activeQ.optD = opt.text;
+            activeQ.hasOptD = true;
+          }
+          return;
+        }
+
+        const qStart = parseLeadingNumber(line);
+        if (qStart && qStart.rest.length > 1) {
+          if (activeQ) parsedQuestions.push(activeQ);
+          const qNum = qStart.num;
+          activeQ = {
+            no: parsedQuestions.length + 1,
+            origNo: qNum,
+            section: currentSection,
+            prompt: qStart.rest,
+            optA: "",
+            optB: "",
+            optC: "",
+            hasOptD: true,
+            optD: "",
+            correctOpt: keyMap[qNum] || "a"
+          };
+        } else if (activeQ && !activeQ.optA) {
+          activeQ.prompt = `${activeQ.prompt} ${line}`.trim();
+        }
+      });
+
+      if (activeQ) parsedQuestions.push(activeQ);
+
+      if (!parsedQuestions.length) {
+        showToast("Format soal tidak dikenali. Pastikan setiap soal diawali nomor (1. ...).", true);
+        return;
+      }
+
+      parsedQuestions.forEach((q, idx) => {
+        q.no = idx + 1;
+        if (keyMap[q.origNo]) q.correctOpt = keyMap[q.origNo];
+        delete q.origNo;
+      });
+
+      state.currentPackageData = {
+        mode: "bunpou",
+        packageKey: state.packageKey,
+        questions: parsedQuestions
+      };
+
+      closeBunpouBulkImportModal();
+      renderEditorWorkspace();
+      await saveCurrentPackageToCloud(true);
+      showToast(`${parsedQuestions.length} soal & kunci jawaban tersimpan online!`);
+    }
+
+    // ---------------------------------------------------------
+    // FIREBASE REAL-TIME INITIALIZATION
+    // ---------------------------------------------------------
+    function applyCachedSettingsObject(parsed, allowCloseActiveExam = false) {
       if (!parsed || typeof parsed !== "object") return;
       const incomingUpdatedAt = Number(parsed.sessionUpdatedAt || 0);
       if (incomingUpdatedAt && state.sessionUpdatedAt && incomingUpdatedAt < state.sessionUpdatedAt) {
@@ -2129,6 +2613,9 @@
       }
 
       const nextSessionActive = Boolean(parsed.sessionActive);
+      if (!nextSessionActive) {
+        clearActiveExamSnapshot();
+      }
       if (state.isExamActive && !nextSessionActive && !allowCloseActiveExam) {
         return;
       }
@@ -2136,7 +2623,7 @@
       state.sessionActive = nextSessionActive;
       state.examMode = parsed.examMode || "shotest";
       state.level = parsed.level || "入門";
-      state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : (state.examMode === "bunpou" ? "bunpou-50" : "1"));
+      state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : (state.examMode === "bunpou" ? state.bunpouPackages[0].key : "1"));
       if (typeof parsed.selectedOndokuPassageIndex === "number") {
         state.selectedOndokuPassageIndex = parsed.selectedOndokuPassageIndex;
       }
@@ -2148,88 +2635,124 @@
       state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "ondoku" ? 15 : 20)));
     }
 
-    async function reconnectCloudNow() {
-      if (unsubSession) { try { unsubSession(); } catch (e) {} unsubSession = null; }
-      if (unsubRekap) { try { unsubRekap(); } catch (e) {} unsubRekap = null; }
-      if (unsubLocks) { try { unsubLocks(); } catch (e) {} unsubLocks = null; }
+    let firestoreUnsubscribers = [];
+
+    async function connectRealtimeFirestore() {
+      firestoreUnsubscribers.forEach(unsub => { try { unsub(); } catch (e) {} });
+      firestoreUnsubscribers = [];
 
       try {
         await signInAnonymously(auth);
       } catch (authErr) {}
 
-      const settingsRef = getPublicDocRef("config", "session");
+      try {
+        const settingsRef = getPublicDocRef("config", "session");
+        const unsubSettings = onSnapshot(settingsRef, async (snap) => {
+          setCloudConnectionStatus(true);
+          if (snap.exists()) {
+            const data = snap.data();
+            const incomingTs = Number(data.sessionUpdatedAt || 0);
+            if (incomingTs && state.sessionUpdatedAt && incomingTs < state.sessionUpdatedAt) {
+              return;
+            }
+            const prevPkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
+            applyCachedSettingsObject(data, false);
 
-      unsubSession = onSnapshot(settingsRef, async (snap) => {
-        setCloudStatus(true, "");
-        if (snap.exists()) {
-          const data = snap.data();
-          const prevPkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
-          applyRemoteSessionObject(data, false);
-          const newPkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
-          if (!state.currentPackageData || prevPkgId !== newPkgId) {
-            await loadPackageData(state.examMode, state.level, state.packageKey);
-          }
-          syncAllUiFromState();
-        } else {
-          await loadPackageData(state.examMode, state.level, state.packageKey);
-          await saveSettingsToCloud(false);
-        }
-      }, (err) => {
-        setCloudStatus(false, err && err.code ? err.code : (err && err.message ? err.message : "permission-denied"));
-      });
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+              sessionActive: state.sessionActive,
+              sessionUpdatedAt: state.sessionUpdatedAt,
+              examMode: state.examMode,
+              level: state.level,
+              packageKey: state.packageKey,
+              selectedOndokuPassageIndex: state.selectedOndokuPassageIndex,
+              customBadgeName: state.customBadgeName,
+              customExamTitle: state.customExamTitle,
+              durationMinutes: state.durationMinutes
+            }));
 
-      unsubLocks = onSnapshot(getActiveLocksDocRef(), (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (data && data.locks && typeof data.locks === "object") {
-            state.deviceLocksCache = data.locks;
-            try { localStorage.setItem(LOCKS_STORAGE_KEY, JSON.stringify(data.locks)); } catch (e) {}
+            const newPkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
+            if (!state.currentPackageData || prevPkgId !== newPkgId) {
+              await loadPackageData(state.examMode, state.level, state.packageKey);
+            }
             syncAllUiFromState();
+            tryResumeActiveStudentExam();
+          } else {
+            await loadPackageData(state.examMode, state.level, state.packageKey);
+            await saveSettingsToCloud(false);
           }
-        }
-      }, () => {});
-
-      const permColRef = getPermanentRekapCollectionRef();
-      unsubRekap = onSnapshot(permColRef, async (snapshot) => {
-        setCloudStatus(true, "");
-        const cloudList = [];
-        snapshot.forEach(d => {
-          const val = d.data();
-          if (val) cloudList.push({ id: d.id, ...val });
+        }, (err) => {
+          setCloudConnectionStatus(false, err && err.code ? err.code : "permission-denied");
         });
+        firestoreUnsubscribers.push(unsubSettings);
 
-        const currentLocal = readAllFromDualLocalStorage();
-        const currentIdb = await readAllFromIdb();
-        const combinedDeleted = new Set([
-          ...Array.from(state.deletedIds),
-          ...readDeletedIdsFromLocal(),
-          ...(currentIdb.deletedIds || [])
-        ]);
-
-        const merged = unionMergePermanentRecords([state.submissions, currentLocal, currentIdb.results, cloudList], combinedDeleted);
-        await persistPermanentRekapAcrossAllLayers(merged, combinedDeleted);
-
-        const cloudIds = new Set(cloudList.map(c => c.id));
-        for (const rec of merged) {
-          if (rec && rec.id && !cloudIds.has(rec.id) && !combinedDeleted.has(rec.id)) {
-            try {
-              await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true });
-            } catch (e) {}
+        const catalogRef = getPublicDocRef("config", "bunpou_catalog");
+        const unsubCatalog = onSnapshot(catalogRef, (snap) => {
+          setCloudConnectionStatus(true);
+          if (snap.exists()) {
+            const data = snap.data();
+            if (Array.isArray(data.packages) && data.packages.length) {
+              state.bunpouPackages = data.packages;
+              try { localStorage.setItem(BUNPOU_CATALOG_KEY, JSON.stringify(state.bunpouPackages)); } catch (e) {}
+              syncAllUiFromState();
+            }
           }
-        }
+        }, () => {});
+        firestoreUnsubscribers.push(unsubCatalog);
 
-        if (state.isSensei) renderResultsList();
+        const permColRef = getPermanentRekapCollectionRef();
+        const unsubRekap = onSnapshot(permColRef, async (snapshot) => {
+          setCloudConnectionStatus(true);
+          const cloudList = [];
+          snapshot.forEach(d => {
+            const val = d.data();
+            if (val) cloudList.push({ id: d.id, ...val });
+          });
+
+          const currentLocal = readAllFromDualLocalStorage();
+          const currentIdb = await readAllFromIdb();
+          const combinedDeleted = new Set([
+            ...Array.from(state.deletedIds),
+            ...readDeletedIdsFromLocal(),
+            ...(currentIdb.deletedIds || [])
+          ]);
+
+          const merged = unionMergePermanentRecords([state.submissions, currentLocal, currentIdb.results, cloudList], combinedDeleted);
+          await persistPermanentRekapAcrossAllLayers(merged, combinedDeleted);
+
+          const cloudIds = new Set(cloudList.map(c => c.id));
+          for (const rec of merged) {
+            if (rec && rec.id && !cloudIds.has(rec.id) && !combinedDeleted.has(rec.id)) {
+              try {
+                await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true });
+              } catch (e) {}
+            }
+          }
+
+          if (state.isSensei) renderResultsList();
+          syncAllUiFromState();
+        }, (err) => {
+          setCloudConnectionStatus(false, err && err.code ? err.code : "permission-denied");
+        });
+        firestoreUnsubscribers.push(unsubRekap);
+
+        await loadPackageData(state.examMode, state.level, state.packageKey);
+      } catch (err) {
+        setCloudConnectionStatus(false, err && err.code ? err.code : "offline");
+        await loadPackageData(state.examMode, state.level, state.packageKey);
         syncAllUiFromState();
-      }, (err) => {
-        setCloudStatus(false, err && err.code ? err.code : "rekap-sync-error");
-      });
+      }
+    }
 
-      await loadPackageData(state.examMode, state.level, state.packageKey);
+    async function reconnectCloudManually() {
+      showToast("Menyambungkan ke server Firebase...");
+      await connectRealtimeFirestore();
+      await saveSettingsToCloud(true);
     }
 
     async function initFirebaseAndListeners() {
       setupPwaAssets();
       requestDurableStorage();
+      loadCachedBunpouCatalog();
 
       const localDel = readDeletedIdsFromLocal();
       const idbData = await readAllFromIdb();
@@ -2240,32 +2763,52 @@
       const initialMerged = unionMergePermanentRecords([localRecords, idbData.results], state.deletedIds);
       await persistPermanentRekapAcrossAllLayers(initialMerged, state.deletedIds);
 
+      const cached = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (cached) {
+        try {
+          applyCachedSettingsObject(JSON.parse(cached), true);
+        } catch (e) {}
+      }
       syncAllUiFromState();
-      await reconnectCloudNow();
+
+      window.addEventListener("storage", async (ev) => {
+        if (ev.key === SETTINGS_STORAGE_KEY && ev.newValue) {
+          try {
+            const parsed = JSON.parse(ev.newValue);
+            const prevPkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
+            applyCachedSettingsObject(parsed, false);
+            const newPkgId = getPackageDocId(state.examMode, state.level, state.packageKey);
+            if (!state.currentPackageData || prevPkgId !== newPkgId) {
+              await loadPackageData(state.examMode, state.level, state.packageKey);
+            }
+            syncAllUiFromState();
+          } catch (e) {}
+        }
+      });
+
+      await connectRealtimeFirestore();
+      tryResumeActiveStudentExam();
     }
 
     async function loadPackageData(mode, level, pkgKey) {
       const docId = getPackageDocId(mode, level, pkgKey);
+      const localKey = `tomonari_pkg_${docId}`;
       try {
         const snap = await getDoc(getPublicDocRef("exam_packages", docId));
+        setCloudConnectionStatus(true);
         if (snap.exists()) {
           const raw = snap.data();
           state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(raw, level, pkgKey) : raw;
-          setCloudStatus(true, "");
+          localStorage.setItem(localKey, JSON.stringify(state.currentPackageData));
         } else {
-          const fresh = buildEmptyPackageData(mode, level, pkgKey);
-          state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(fresh, level, pkgKey) : fresh;
-          try {
-            await setDoc(getPublicDocRef("exam_packages", docId), {
-              ...state.currentPackageData,
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-          } catch (e) {}
+          const localCached = localStorage.getItem(localKey);
+          const parsed = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+          state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
         }
-      } catch (err) {
-        setCloudStatus(false, err && err.code ? err.code : "load-package-error");
-        const fresh = buildEmptyPackageData(mode, level, pkgKey);
-        state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(fresh, level, pkgKey) : fresh;
+      } catch (e) {
+        const localCached = localStorage.getItem(localKey);
+        const parsed = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+        state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
       }
 
       if (mode === "ondoku" && state.currentPackageData && Array.isArray(state.currentPackageData.passages)) {
@@ -2297,36 +2840,48 @@
         durationMinutes: state.durationMinutes,
         updatedAt: serverTimestamp()
       };
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+        sessionActive: state.sessionActive,
+        sessionUpdatedAt: state.sessionUpdatedAt,
+        examMode: state.examMode,
+        level: state.level,
+        packageKey: state.packageKey,
+        selectedOndokuPassageIndex: Number(state.selectedOndokuPassageIndex || 0),
+        customBadgeName: state.customBadgeName,
+        customExamTitle: state.customExamTitle,
+        durationMinutes: state.durationMinutes
+      }));
       try {
         await setDoc(getPublicDocRef("config", "session"), payload, { merge: true });
-        setCloudStatus(true, "");
-        if (notify) showToast("Pengaturan tersinkron online ke seluruh HP murid!");
-      } catch (err) {
-        const code = err && err.code ? err.code : "permission-denied";
-        setCloudStatus(false, code);
-        if (notify) showToast(`Gagal sinkron online (${code}). Cek Firestore Rules!`, true);
+        setCloudConnectionStatus(true);
+        if (notify) showToast("Tersinkronisasi ke Cloud!");
+      } catch (e) {
+        const code = e && e.code ? e.code : "permission-denied";
+        setCloudConnectionStatus(false, code);
+        if (notify) showToast(`Gagal ke Cloud (${code}). Cek Firestore Rules!`, true);
       }
     }
 
     async function saveCurrentPackageToCloud(notify = true) {
       if (!state.currentPackageData) return;
       const docId = getPackageDocId(state.examMode, state.level, state.packageKey);
+      localStorage.setItem(`tomonari_pkg_${docId}`, JSON.stringify(state.currentPackageData));
       try {
         await setDoc(getPublicDocRef("exam_packages", docId), {
           ...state.currentPackageData,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        setCloudStatus(true, "");
-        if (notify) showToast("Soal berhasil disimpan online ke Cloud!");
-      } catch (err) {
-        const code = err && err.code ? err.code : "permission-denied";
-        setCloudStatus(false, code);
-        if (notify) showToast(`Gagal simpan soal online (${code}). Cek Firestore Rules!`, true);
+        setCloudConnectionStatus(true);
+        if (notify) showToast("Soal tersimpan online ke Cloud!");
+      } catch (e) {
+        const code = e && e.code ? e.code : "permission-denied";
+        setCloudConnectionStatus(false, code);
+        if (notify) showToast(`Gagal simpan soal ke Cloud (${code}).`, true);
       }
     }
 
     // ---------------------------------------------------------
-    // DYNAMIC CONTAINER WIDTH & UI SYNCHRONIZATION
+    // UI SYNCHRONIZATION
     // ---------------------------------------------------------
     function updateLayoutWidthForMode() {
       const mainContainer = document.getElementById("main-content-container");
@@ -2389,11 +2944,11 @@
 
       const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
       const ledDot = document.getElementById("firebase-led-dot");
-      const pill = document.getElementById("cloud-sync-pill");
       const headerRightBtn = document.getElementById("btn-sensei-header");
       if (sidebarToggleBtn) sidebarToggleBtn.classList.toggle("hidden", !state.isSensei);
       if (ledDot) ledDot.classList.toggle("hidden", !state.isSensei);
-      if (pill) pill.classList.toggle("hidden", !state.isSensei);
+      setCloudConnectionStatus(state.cloudConnected, state.cloudErrorCode);
+
       if (headerRightBtn) {
         headerRightBtn.textContent = state.isSensei ? "KELUAR" : "SENSEI";
         headerRightBtn.className = state.isSensei
@@ -2412,9 +2967,7 @@
       const startBtn = document.getElementById("btn-start-student-exam");
       const currentNameVal = (document.getElementById("student-name-input")?.value || "").trim();
       const locked = isCurrentPackageLockedForStudent(currentNameVal);
-      if (lockNotice) {
-        lockNotice.classList.toggle("hidden", !locked);
-      }
+      if (lockNotice) lockNotice.classList.toggle("hidden", !locked);
       if (startBtn) {
         startBtn.disabled = locked;
         startBtn.className = locked
@@ -2422,10 +2975,12 @@
           : "w-full py-3.5 px-6 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-crimson-600/20 transition";
       }
 
-      const submittedCard = document.getElementById("student-submitted-card");
-      if (!state.isExamActive && submittedCard && submittedCard.classList.contains("hidden")) {
-        document.getElementById("student-waiting-card").classList.toggle("hidden", state.sessionActive);
-        document.getElementById("student-start-card").classList.toggle("hidden", !state.sessionActive);
+      if (state.isExamActive) {
+        showStudentScreen("paper");
+      } else if (state.activeStudentScreen === "submitted") {
+        showStudentScreen("submitted");
+      } else {
+        showStudentScreen(state.sessionActive ? "start" : "waiting");
       }
 
       const ctrlCap = document.getElementById("control-capsule-toggle");
@@ -2441,30 +2996,19 @@
           : "text-xs font-black uppercase text-neutral-500";
       }
 
-      const btnSho = document.getElementById("btn-mode-shotest");
-      const btnIro = document.getElementById("btn-mode-irodori");
-      const btnOnd = document.getElementById("btn-mode-ondoku");
-      const btnBun = document.getElementById("btn-mode-bunpou");
-      if (btnSho) {
-        btnSho.className = state.examMode === "shotest"
+      const modeButtons = [
+        { id: "btn-mode-shotest", key: "shotest" },
+        { id: "btn-mode-irodori", key: "irodori" },
+        { id: "btn-mode-ondoku", key: "ondoku" },
+        { id: "btn-mode-bunpou", key: "bunpou" }
+      ];
+      modeButtons.forEach(m => {
+        const el = document.getElementById(m.id);
+        if (!el) return;
+        el.className = state.examMode === m.key
           ? "p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition"
           : "p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600";
-      }
-      if (btnIro) {
-        btnIro.className = state.examMode === "irodori"
-          ? "p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition"
-          : "p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600";
-      }
-      if (btnOnd) {
-        btnOnd.className = state.examMode === "ondoku"
-          ? "p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition"
-          : "p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600";
-      }
-      if (btnBun) {
-        btnBun.className = state.examMode === "bunpou"
-          ? "p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition"
-          : "p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600";
-      }
+      });
 
       LEVELS.forEach(lvl => {
         const b = document.getElementById(`btn-lvl-${lvl}`);
@@ -2482,8 +3026,8 @@
             return `<option value="${num}" ${state.packageKey === num ? "selected" : ""}>第${num}課</option>`;
           }).join("");
         } else if (state.examMode === "bunpou") {
-          pkgSelect.innerHTML = BUNPOU_PACKAGES.map(p =>
-            `<option value="${p.key}" ${state.packageKey === p.key ? "selected" : ""}>${p.label}</option>`
+          pkgSelect.innerHTML = (state.bunpouPackages || DEFAULT_BUNPOU_PACKAGES).map(p =>
+            `<option value="${escapeHtml(p.key)}" ${state.packageKey === p.key ? "selected" : ""}>${escapeHtml(p.label)}</option>`
           ).join("");
         } else {
           pkgSelect.innerHTML = IRODORI_PACKAGES.map(p =>
@@ -2491,6 +3035,9 @@
           ).join("");
         }
       }
+
+      const pkgMgrBar = document.getElementById("bunpou-package-manager-bar");
+      if (pkgMgrBar) pkgMgrBar.classList.toggle("hidden", state.examMode !== "bunpou");
 
       const badgeInp = document.getElementById("input-custom-badge");
       const titleInp = document.getElementById("input-custom-exam-title");
@@ -2512,10 +3059,14 @@
       const btnBulk = document.getElementById("btn-shotest-bulk");
       const btnOndokuSpace = document.getElementById("btn-ondoku-space");
       const btnOndokuAdd = document.getElementById("btn-ondoku-add");
+      const btnBunpouAdd = document.getElementById("btn-bunpou-add-single");
+      const btnBunpouBulk = document.getElementById("btn-bunpou-bulk");
       if (btnSample) btnSample.classList.toggle("hidden", state.examMode === "irodori");
       if (btnBulk) btnBulk.classList.toggle("hidden", state.examMode !== "shotest");
       if (btnOndokuSpace) btnOndokuSpace.classList.toggle("hidden", state.examMode !== "ondoku");
       if (btnOndokuAdd) btnOndokuAdd.classList.toggle("hidden", state.examMode !== "ondoku");
+      if (btnBunpouAdd) btnBunpouAdd.classList.toggle("hidden", state.examMode !== "bunpou");
+      if (btnBunpouBulk) btnBunpouBulk.classList.toggle("hidden", state.examMode !== "bunpou");
     }
 
     // ---------------------------------------------------------
@@ -2557,17 +3108,15 @@
         closeSenseiAuthModal();
         document.getElementById("sidebar-toggle-btn").classList.remove("hidden");
         document.getElementById("firebase-led-dot").classList.remove("hidden");
-        document.getElementById("cloud-sync-pill").classList.remove("hidden");
         document.getElementById("sensei-sidebar").classList.remove("hidden");
         document.getElementById("student-view").classList.add("hidden");
         document.getElementById("sensei-view").classList.remove("hidden");
         toggleSenseiSidebar(true);
         navigateSenseiTab("control");
-        setCloudStatus(state.cloudConnected, state.cloudErrorReason);
         syncAllUiFromState();
-        showToast("Mode Sensei aktif!");
+        showToast("Mode Sensei aktif");
       } else {
-        showToast("PIN salah! Gunakan PIN 1999 atau 2026.", true);
+        showToast("PIN salah! Gunakan 1999 atau 2026.", true);
       }
     }
 
@@ -2576,7 +3125,6 @@
       state.isSensei = false;
       document.getElementById("sidebar-toggle-btn").classList.add("hidden");
       document.getElementById("firebase-led-dot").classList.add("hidden");
-      document.getElementById("cloud-sync-pill").classList.add("hidden");
       document.getElementById("sensei-sidebar").classList.add("hidden");
       document.getElementById("sensei-view").classList.add("hidden");
       document.getElementById("student-view").classList.remove("hidden");
@@ -2604,13 +3152,18 @@
 
     async function toggleGlobalSession() {
       state.sessionActive = !state.sessionActive;
+      if (!state.sessionActive) {
+        clearActiveExamSnapshot();
+      }
       syncAllUiFromState();
       await saveSettingsToCloud(true);
     }
 
     async function switchExamMode(mode) {
       state.examMode = mode;
-      state.packageKey = mode === "irodori" ? "1-6" : (mode === "bunpou" ? "bunpou-50" : "1");
+      state.packageKey = mode === "irodori"
+        ? "1-6"
+        : (mode === "bunpou" ? (state.bunpouPackages[0]?.key || "bunpou-jishokei") : "1");
       state.selectedOndokuPassageIndex = 0;
       state.customBadgeName = mode === "shotest"
         ? "小テスト"
@@ -2648,7 +3201,7 @@
     }
 
     // ---------------------------------------------------------
-    // EDITOR WORKSPACE (小テスト, いろどり試験 A-I, 音読チェック, 文法試験)
+    // EDITOR WORKSPACE
     // ---------------------------------------------------------
     function selectEditorSection(sec) {
       state.activeEditorSection = sec;
@@ -2658,11 +3211,6 @@
           ? "sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-obsidian text-white"
           : "sec-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100";
       });
-      renderEditorWorkspace();
-    }
-
-    function selectBunpouEditorFilter(filterKey) {
-      state.activeBunpouEditorFilter = filterKey || "ALL";
       renderEditorWorkspace();
     }
 
@@ -2676,9 +3224,9 @@
         return;
       }
       if (state.examMode === "bunpou") {
-        state.currentPackageData = buildDefaultBunpouSample(state.level, state.packageKey);
+        state.currentPackageData = buildDefaultBunpouSample(state.packageKey);
         renderEditorWorkspace();
-        showToast("50 soal 文法試験 lengkap beserta kunci jawaban dimuat!");
+        showToast("5 contoh soal starter 文法試験 dimuat!");
         return;
       }
       state.currentPackageData = buildDefaultShotestSample(state.level, state.packageKey);
@@ -2737,9 +3285,7 @@
     function updateOndokuField(idx, field, val) {
       if (!state.currentPackageData || !state.currentPackageData.passages[idx]) return;
       state.currentPackageData.passages[idx][field] = val;
-      if (field === "title") {
-        syncStudentOndokuPicker();
-      }
+      if (field === "title") syncStudentOndokuPicker();
     }
 
     function updateBunpouField(idx, field, val) {
@@ -2760,7 +3306,7 @@
 
     function applyBulkImportShotest() {
       const raw = document.getElementById("bulk-import-textarea").value || "";
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) {
         showToast("Belum ada baris soal!", true);
         return;
@@ -2909,83 +3455,63 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 4: 文法試験 (50 Multiple-Choice Questions A/B/C/D × 2 Points = 100 Points)
+      // MODE 4: 文法試験 (Multi-Package Dynamic Editor + Bulk Copy-Paste)
       if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
           ? pkg.questions
-          : (pkg.questions = buildDefaultBunpouSample(state.level, state.packageKey).questions);
-
-        const sections = [
-          { key: "S1", title: "Bagian 1: Pola Vる + と (Nomor 1–10 • 20 Poin)", start: 0, end: 10 },
-          { key: "S2", title: "Bagian 2: Pola Vる + つもりです (Nomor 11–20 • 20 Poin)", start: 10, end: 20 },
-          { key: "S3", title: "Bagian 3: Pola Vる + ことができます (Nomor 21–30 • 20 Poin)", start: 20, end: 30 },
-          { key: "S4", title: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40 • 20 Poin)", start: 30, end: 40 },
-          { key: "S5", title: "Bagian 5: Pola Vる + といいです (Nomor 41–50 • 20 Poin)", start: 40, end: 50 }
-        ];
-
-        const activeFilter = state.activeBunpouEditorFilter || "ALL";
-        const visibleSections = activeFilter === "ALL"
-          ? sections
-          : sections.filter(s => s.key === activeFilter);
+          : (pkg.questions = buildDefaultBunpouSample(state.packageKey).questions);
+        const ptsPerItem = questions.length > 0 ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "2";
 
         container.innerHTML = `
-          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-2">
-            <div>Mode <span class="text-crimson-700 font-black">文法試験（50問・四択 A/B/C/D）</span> — 50 Soal × 2 Poin = 100 Poin</div>
-            <div class="text-neutral-600 font-medium">Seluruh 50 soal &amp; kunci jawaban sudah terisi otomatis. Sensei dapat menyaring bagian di bawah, mengedit teks soal, pilihan A–D, atau kunci jawaban kapan saja lalu tekan "Simpan Soal Online".</div>
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              <button type="button" onclick="selectBunpouEditorFilter('ALL')"
-                class="px-3 py-1.5 rounded-xl text-[11px] font-black transition ${activeFilter === "ALL" ? "bg-crimson-600 text-white" : "bg-white text-obsidian border border-gray-200"}">
-                Semua (1–50)
-              </button>
-              ${sections.map((s, sIdx) => `
-                <button type="button" onclick="selectBunpouEditorFilter('${s.key}')"
-                  class="px-3 py-1.5 rounded-xl text-[11px] font-black transition ${activeFilter === s.key ? "bg-obsidian text-white" : "bg-white text-obsidian border border-gray-200"}">
-                  Bagian ${sIdx + 1} (${s.start + 1}–${s.end})
-                </button>
-              `).join("")}
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div>Paket Aktif: <span class="text-crimson-700 font-black">${questions.length} Soal</span> (${ptsPerItem} Poin/Soal = 100 Poin)</div>
+              <div class="text-neutral-600 font-medium mt-0.5">Gunakan tombol <strong>Impor Soal Massal (Copy-Paste)</strong> di atas untuk menempel 50 soal &amp; kunci jawaban sekaligus ke paket ini.</div>
             </div>
+            <button type="button" onclick="openBunpouBulkImportModal()" class="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-black uppercase tracking-wider shrink-0">
+              Impor 50 Soal Sekarang
+            </button>
           </div>
-          ${visibleSections.map(sec => `
-            <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm space-y-3.5">
-              <div class="pb-2.5 border-b border-gray-100 text-xs sm:text-sm font-black text-obsidian">${sec.title}</div>
-              <div class="space-y-3">
-                ${questions.slice(sec.start, sec.end).map((q, offset) => {
-                  const idx = sec.start + offset;
-                  return `
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2.5">
-                      <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
-                        <select onchange="updateBunpouField(${idx}, 'correctOpt', this.value)"
-                          class="px-3 py-1 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
-                          <option value="a" ${q.correctOpt === "a" ? "selected" : ""}>Kunci: A</option>
-                          <option value="b" ${q.correctOpt === "b" ? "selected" : ""}>Kunci: B</option>
-                          <option value="c" ${q.correctOpt === "c" ? "selected" : ""}>Kunci: C</option>
-                          <option value="d" ${q.correctOpt === "d" ? "selected" : ""}>Kunci: D</option>
-                        </select>
-                      </div>
-                      <input type="text" value="${escapeHtml(q.prompt || "")}" oninput="updateBunpouField(${idx}, 'prompt', this.value)"
-                        class="jp-font w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-crimson-600 focus:outline-none text-sm font-bold">
-                      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                        <input type="text" value="${escapeHtml(q.optA || "")}" oninput="updateBunpouField(${idx}, 'optA', this.value)" placeholder="Pilihan A"
-                          class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
-                        <input type="text" value="${escapeHtml(q.optB || "")}" oninput="updateBunpouField(${idx}, 'optB', this.value)" placeholder="Pilihan B"
-                          class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
-                        <input type="text" value="${escapeHtml(q.optC || "")}" oninput="updateBunpouField(${idx}, 'optC', this.value)" placeholder="Pilihan C"
-                          class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
-                        <input type="text" value="${escapeHtml(q.optD || "")}" oninput="updateBunpouField(${idx}, 'optD', this.value)" placeholder="Pilihan D"
-                          class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
+          <div class="space-y-3">
+            ${questions.map((q, idx) => `
+              <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
+                    <input type="text" value="${escapeHtml(q.section || "")}" oninput="updateBunpouField(${idx}, 'section', this.value)"
+                      placeholder="Label Bagian..." class="px-2.5 py-1 rounded-lg bg-slate-50 border border-gray-200 text-[11px] font-bold text-neutral-600">
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateBunpouField(${idx}, 'correctOpt', this.value)"
+                      class="px-3 py-1 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
+                      <option value="a" ${q.correctOpt === "a" ? "selected" : ""}>Kunci: A</option>
+                      <option value="b" ${q.correctOpt === "b" ? "selected" : ""}>Kunci: B</option>
+                      <option value="c" ${q.correctOpt === "c" ? "selected" : ""}>Kunci: C</option>
+                      <option value="d" ${q.correctOpt === "d" ? "selected" : ""}>Kunci: D</option>
+                    </select>
+                    ${questions.length > 1 ? `<button type="button" onclick="removeBunpouQuestionRow(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-crimson-700 text-[11px] font-extrabold">Hapus</button>` : ""}
+                  </div>
+                </div>
+                <input type="text" value="${escapeHtml(q.prompt || "")}" oninput="updateBunpouField(${idx}, 'prompt', this.value)"
+                  placeholder="Teks soal tata bahasa..." class="jp-font w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-gray-300 focus:border-crimson-600 focus:bg-white focus:outline-none text-sm font-bold">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input type="text" value="${escapeHtml(q.optA || "")}" oninput="updateBunpouField(${idx}, 'optA', this.value)" placeholder="Pilihan A"
+                    class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
+                  <input type="text" value="${escapeHtml(q.optB || "")}" oninput="updateBunpouField(${idx}, 'optB', this.value)" placeholder="Pilihan B"
+                    class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
+                  <input type="text" value="${escapeHtml(q.optC || "")}" oninput="updateBunpouField(${idx}, 'optC', this.value)" placeholder="Pilihan C"
+                    class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
+                  <input type="text" value="${escapeHtml(q.optD || "")}" oninput="updateBunpouField(${idx}, 'optD', this.value)" placeholder="Pilihan D"
+                    class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
+                </div>
               </div>
-            </div>
-          `).join("")}
+            `).join("")}
+          </div>
         `;
         return;
       }
 
-      // MODE 3: 音読チェック (Individual Selectable Passages — 100 Poin Per Selected Passage)
+      // MODE 3: 音読チェック
       if (state.examMode === "ondoku") {
         const list = Array.isArray(pkg.passages) && pkg.passages.length
           ? pkg.passages
@@ -2994,7 +3520,7 @@
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-1">
             <div>Mode <span class="text-crimson-700 font-black">音読チェック（長文音読・漢字読みチェック）</span> — ${list.length} Soal Bacaan Terpisah (100 Poin Per Soal Pilihan)</div>
-            <div class="text-neutral-600 font-medium">Setiap soal berdiri sendiri dan dapat dipilih oleh siswa di halaman depan. Perangkat dapat dipakai bergantian secara berturut-turut oleh siswa yang berbeda, namun nama siswa yang sama tidak dapat mengulang soal bacaan yang sama.</div>
+            <div class="text-neutral-600 font-medium">Setiap soal berdiri sendiri dan dipilih siswa sebelum mulai. Perangkat bebas dipakai bergantian oleh siswa berbeda secara berturut-turut, namun nama siswa yang sama tidak dapat mengulang soal bacaan yang sama.</div>
           </div>
           <div class="space-y-4">
             ${list.map((item, idx) => {
@@ -3012,27 +3538,23 @@
                     ${list.length > 1 ? `<button type="button" onclick="removeOndokuSentenceRow(${idx})" class="px-3 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>` : ""}
                   </div>
                   <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">Judul Soal Bacaan (Tampil di Pilihan Siswa)</label>
+                    <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">Judul Soal Bacaan</label>
                     <input type="text" value="${escapeHtml(item.title || `Soal #${idx + 1} — Latihan Bacaan Kanji`)}" oninput="updateOndokuField(${idx}, 'title', this.value)"
-                      placeholder="Contoh: Soal #1 — 私の会社と一週間の予定"
                       class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-black">
                   </div>
                   <div>
                     <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">1. Paragraf / Kalimat Panjang Ber-Kanji (Pisahkan paragraf dengan Enter 2x)</label>
                     <textarea rows="6" oninput="updateOndokuField(${idx}, 'passage', this.value)"
-                      placeholder="Tempel teks bacaan panjang bahasa Jepang..."
                       class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm sm:text-base font-bold leading-relaxed">${escapeHtml(item.passage || "")}</textarea>
                   </div>
                   <div>
                     <label class="block text-[11px] font-extrabold uppercase text-neutral-600 mb-1">2. Kunci Bacaan Hiragana Penuh</label>
                     <textarea rows="4" oninput="updateOndokuField(${idx}, 'hiraganaReading', this.value)"
-                      placeholder="Kunci bacaan hiragana lengkap..."
                       class="jp-font w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-crimson-600 focus:outline-none text-xs sm:text-sm font-bold leading-relaxed">${escapeHtml(item.hiraganaReading || "")}</textarea>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-emerald-700 mb-1">3. Daftar Kata Kanji Kunci &amp; Cara Baca (Format: Kanji=hiragana, dipisah koma)</label>
+                    <label class="block text-[11px] font-extrabold uppercase text-emerald-700 mb-1">3. Daftar Kata Kanji Kunci &amp; Cara Baca (Kanji=hiragana, dipisah koma)</label>
                     <textarea rows="3" oninput="updateOndokuField(${idx}, 'kanjiTargets', this.value)"
-                      placeholder="Contoh: 私=わたし, 東=ひがし, 会社=かいしゃ..."
                       class="jp-font w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 focus:outline-none text-xs sm:text-sm font-bold leading-relaxed">${escapeHtml(item.kanjiTargets || "")}</textarea>
                   </div>
                 </div>
@@ -3043,7 +3565,7 @@
         return;
       }
 
-      // MODE 1: 小テスト (20 Translation Questions)
+      // MODE 1: 小テスト
       if (state.examMode === "shotest") {
         const groups = [
           { title: "1. KOTOBA — Terjemahan Kosakata (No. 1–10 • 5 Poin/Soal)", start: 0, end: 10 },
@@ -3093,7 +3615,7 @@
         return;
       }
 
-      // MODE 2: いろどり試験 (Parts A - I, Total 100 Poin)
+      // MODE 2: いろどり試験
       const sec = state.activeEditorSection;
 
       if (sec === "A") {
@@ -3160,7 +3682,7 @@
       if (sec === "B") {
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
-            Bagian B (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Artikanlah kosakata berikut ini."</span> (Isian mandiri Indonesia → Jepang)
+            Bagian B (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Artikanlah kosakata berikut ini."</span>
           </div>
           <div class="space-y-3">
             ${pkg.sectionB.map((item, idx) => `
@@ -3185,7 +3707,7 @@
       if (sec === "C") {
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
-            Bagian C (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Tulislah cara baca Kanji berikut ini."</span> (Isian mandiri Kanji → Hiragana)
+            Bagian C (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Tulislah cara baca Kanji berikut ini."</span>
           </div>
           <div class="space-y-3">
             ${pkg.sectionC.map((item, idx) => `
@@ -3263,18 +3785,9 @@
         return;
       }
 
-      if (sec === "F") {
-        container.innerHTML = renderReadingGroupEditor("sectionF", "Bagian F • Pemahaman Bacaan 1 (10点)", pkg.sectionF);
-        return;
-      }
-      if (sec === "G") {
-        container.innerHTML = renderReadingGroupEditor("sectionG", "Bagian G • Pemahaman Bacaan 2 (10点)", pkg.sectionG);
-        return;
-      }
-      if (sec === "H") {
-        container.innerHTML = renderReadingGroupEditor("sectionH", "Bagian H • Pemahaman Bacaan 3 (10点)", pkg.sectionH);
-        return;
-      }
+      if (sec === "F") { container.innerHTML = renderReadingGroupEditor("sectionF", "Bagian F • Pemahaman Bacaan 1 (10点)", pkg.sectionF); return; }
+      if (sec === "G") { container.innerHTML = renderReadingGroupEditor("sectionG", "Bagian G • Pemahaman Bacaan 2 (10点)", pkg.sectionG); return; }
+      if (sec === "H") { container.innerHTML = renderReadingGroupEditor("sectionH", "Bagian H • Pemahaman Bacaan 3 (10点)", pkg.sectionH); return; }
 
       if (sec === "I") {
         container.innerHTML = pkg.sectionI.map((item, idx) => `
@@ -3343,21 +3856,10 @@
       renderEditorWorkspace();
     }
 
-    function updateShotestField(idx, field, val) {
-      state.currentPackageData.questions[idx][field] = val;
-    }
-
-    function updateArrayField(secKey, idx, field, val) {
-      state.currentPackageData[secKey][idx][field] = val;
-    }
-
-    function updateNestedSectionMeta(secKey, field, val) {
-      state.currentPackageData[secKey][field] = val;
-    }
-
-    function updateNestedSectionQuestion(secKey, idx, field, val) {
-      state.currentPackageData[secKey].questions[idx][field] = val;
-    }
+    function updateShotestField(idx, field, val) { state.currentPackageData.questions[idx][field] = val; }
+    function updateArrayField(secKey, idx, field, val) { state.currentPackageData[secKey][idx][field] = val; }
+    function updateNestedSectionMeta(secKey, field, val) { state.currentPackageData[secKey][field] = val; }
+    function updateNestedSectionQuestion(secKey, idx, field, val) { state.currentPackageData[secKey].questions[idx][field] = val; }
 
     async function handleSectionImageUpload(secKey, idx, e) {
       const file = e.target.files && e.target.files[0];
@@ -3398,7 +3900,7 @@
     }
 
     // ---------------------------------------------------------
-    // CONTINUOUS SPEECH RECOGNITION & ONLINE KANJI CHECK (音読チェック)
+    // CONTINUOUS SPEECH RECOGNITION & KANJI CHECK (音読チェック)
     // ---------------------------------------------------------
     let activeSpeechRec = null;
     let activeRecIndex = null;
@@ -3459,9 +3961,7 @@
           statusEl.textContent = "Rekaman dihentikan. Huruf yang sudah hijau tetap terkunci aman.";
           statusEl.className = "text-xs font-bold text-emerald-700";
         }
-        if (runCheckAfter) {
-          runOnlineKanjiCheck(prevIdx, false, true);
-        }
+        if (runCheckAfter) runOnlineKanjiCheck(prevIdx, false, true);
       }
     }
 
@@ -3505,10 +4005,7 @@
         return;
       }
 
-      if (isRecordingActive) {
-        stopOndokuRecording(false);
-      }
-
+      if (isRecordingActive) stopOndokuRecording(false);
       state.micPermissionGraceUntil = Date.now() + 5000;
 
       try {
@@ -3518,9 +4015,7 @@
             statusEl.className = "text-xs font-bold text-neutral-600";
           }
           const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaStream.getTracks().forEach(track => {
-            try { track.stop(); } catch (e) {}
-          });
+          mediaStream.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
         }
       } catch (permErr) {
         state.micPermissionGraceUntil = 0;
@@ -3535,7 +4030,6 @@
       }
 
       state.micPermissionGraceUntil = Date.now() + 2500;
-
       committedTranscript = String(state.studentAnswers[`ondoku_${idx}`] || "").trim();
       latestInterimTranscript = "";
       isRecordingActive = true;
@@ -3606,24 +4100,16 @@
         };
 
         rec.onend = () => {
-          if (sessionFinal) {
-            committedTranscript = mergeTranscriptFragments(committedTranscript, sessionFinal);
-          }
-          if (latestInterimTranscript) {
-            committedTranscript = mergeTranscriptFragments(committedTranscript, latestInterimTranscript);
-          }
+          if (sessionFinal) committedTranscript = mergeTranscriptFragments(committedTranscript, sessionFinal);
+          if (latestInterimTranscript) committedTranscript = mergeTranscriptFragments(committedTranscript, latestInterimTranscript);
           sessionFinal = "";
           latestInterimTranscript = "";
 
-          if (committedTranscript) {
-            recordStudentAnswer(`ondoku_${idx}`, committedTranscript);
-          }
+          if (committedTranscript) recordStudentAnswer(`ondoku_${idx}`, committedTranscript);
 
           if (isRecordingActive && activeRecIndex === idx && state.isExamActive) {
             setTimeout(() => {
-              if (isRecordingActive && activeRecIndex === idx && state.isExamActive) {
-                launchSession();
-              }
+              if (isRecordingActive && activeRecIndex === idx && state.isExamActive) launchSession();
             }, 140);
             return;
           }
@@ -3670,7 +4156,7 @@
             : status === "wrong"
               ? "color:#dc2626;"
               : "color:inherit;";
-          html += `<span class="ondoku-word-${status}" data-ondoku-occurrence="${occurrenceIndex}" style="${style}" title="${status === "correct" ? "Benar (Terkunci Hijau)" : status === "wrong" ? "Belum terbaca / salah" : "Menunggu bacaan"}">${escapeHtml(passage.slice(clampedStart, clampedEnd))}</span>`;
+          html += `<span class="ondoku-word-${status}" data-ondoku-occurrence="${occurrenceIndex}" style="${style}">${escapeHtml(passage.slice(clampedStart, clampedEnd))}</span>`;
           last = clampedEnd;
         });
 
@@ -3678,7 +4164,7 @@
         return html;
       };
 
-      const paragraphs = passage.split(/\n\s*\n/);
+      const paragraphs = splitParagraphs(passage);
       let searchPos = 0;
       return paragraphs.map(pStr => {
         const startPos = passage.indexOf(pStr, searchPos);
@@ -3703,6 +4189,7 @@
       if (!box) return;
 
       const evalRes = evaluateOndokuPassage(item, spoken, idx);
+      saveActiveExamSnapshot();
       const passageEl = document.getElementById(`ondoku-passage-${idx}`);
       if (passageEl) {
         passageEl.innerHTML = renderOndokuColoredPassage(item, evalRes.kanjiResults, finalizeColors);
@@ -3803,13 +4290,13 @@
       state.studentAnswers = {};
       state.lockedOndokuGreen = {};
       state.violations = 0;
-      state.timerSeconds = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "ondoku" ? 15 : 20)))) * 60;
+      const durationSec = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "ondoku" ? 15 : 20)))) * 60;
+      state.timerSeconds = durationSec;
+      state.examDeadlineMs = Date.now() + (durationSec * 1000);
+      saveActiveExamSnapshot();
 
       updateLayoutWidthForMode();
-
-      document.getElementById("student-start-card").classList.add("hidden");
-      document.getElementById("student-submitted-card").classList.add("hidden");
-      document.getElementById("student-exam-paper").classList.remove("hidden");
+      showStudentScreen("paper");
 
       const activeOndokuTitle = getSelectedOndokuPassageTitle();
       document.getElementById("paper-exam-title").textContent = state.examMode === "ondoku"
@@ -3843,7 +4330,11 @@
           clearInterval(state.timerInterval);
           return;
         }
-        state.timerSeconds -= 1;
+        if (state.examDeadlineMs > 0) {
+          state.timerSeconds = Math.ceil((state.examDeadlineMs - Date.now()) / 1000);
+        } else {
+          state.timerSeconds -= 1;
+        }
         updateTimerDisplay();
         if (state.timerSeconds <= 0) {
           clearInterval(state.timerInterval);
@@ -3903,55 +4394,56 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 4: 文法試験 (50 Multiple-Choice Questions)
+      // MODE 4: 文法試験 (Dynamic Multi-Package MCQ)
       if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
           ? pkg.questions
-          : buildDefaultBunpouSample(state.level, state.packageKey).questions;
+          : buildDefaultBunpouSample(state.packageKey).questions;
         document.getElementById("paper-total-count").textContent = String(questions.length);
 
-        const sections = [
-          { title: "Bagian 1: Pola Vる + と (Nomor 1–10)", start: 0, end: 10 },
-          { title: "Bagian 2: Pola Vる + つもりです (Nomor 11–20)", start: 10, end: 20 },
-          { title: "Bagian 3: Pola Vる + ことができます (Nomor 21–30)", start: 20, end: 30 },
-          { title: "Bagian 4: Pola Vる + まえに / KB + のまえに (Nomor 31–40)", start: 30, end: 40 },
-          { title: "Bagian 5: Pola Vる + といいです (Nomor 41–50)", start: 40, end: 50 }
-        ];
+        const groupedBySection = [];
+        const sectionMap = new Map();
+        questions.forEach((q, idx) => {
+          const secTitle = String(q.section || "Latihan 文法試験").trim();
+          if (!sectionMap.has(secTitle)) {
+            const entry = { title: secTitle, items: [] };
+            sectionMap.set(secTitle, entry);
+            groupedBySection.push(entry);
+          }
+          sectionMap.get(secTitle).items.push({ q, idx });
+        });
 
-        container.innerHTML = sections.map(sec => {
-          const slice = questions.slice(sec.start, sec.end);
-          if (!slice.length) return "";
-          return `
-            <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
-              <div class="pb-3 border-b border-gray-100 flex items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm font-black text-obsidian">${escapeHtml(sec.title)}</span>
-                <span class="text-[11px] font-extrabold text-crimson-600">2点 / Soal</span>
-              </div>
-              <div class="space-y-3.5">
-                ${slice.map((q, offset) => {
-                  const idx = sec.start + offset;
-                  const key = `bunpou_${idx}`;
-                  return `
-                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
-                      <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
-                        <span class="text-[11px] font-bold text-neutral-400">2点</span>
-                      </div>
-                      <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-relaxed">${escapeHtml(q.prompt || "-")}</div>
-                      ${renderStudentMcChoices(key, { ...q, hasOptD: true })}
-                    </div>
-                  `;
-                }).join("")}
-              </div>
+        const ptsLabel = questions.length > 0 ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "2";
+
+        container.innerHTML = groupedBySection.map(sec => `
+          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+            <div class="pb-3 border-b border-gray-100 flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-black text-obsidian">${escapeHtml(sec.title)}</span>
+              <span class="text-[11px] font-extrabold text-crimson-600">${ptsLabel}点 / Soal</span>
             </div>
-          `;
-        }).join("");
+            <div class="space-y-3.5">
+              ${sec.items.map(({ q, idx }) => {
+                const key = `bunpou_${idx}`;
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
+                      <span class="text-[11px] font-bold text-neutral-400">${ptsLabel}点</span>
+                    </div>
+                    <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-relaxed">${escapeHtml(q.prompt || "-")}</div>
+                    ${renderStudentMcChoices(key, { ...q, hasOptD: Boolean(q.optD && String(q.optD).trim() !== "") })}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("");
 
         updateAnsweredCounter();
         return;
       }
 
-      // MODE 3: 音読チェック (Renders ONLY the single selected passage — Clean Screen without Live Transcript Box)
+      // MODE 3: 音読チェック (Clean Screen without Live Transcript Box)
       if (state.examMode === "ondoku") {
         const list = Array.isArray(pkg.passages) && pkg.passages.length
           ? pkg.passages
@@ -4016,7 +4508,7 @@
         return;
       }
 
-      // MODE 1: 小テスト (20 Translation Questions)
+      // MODE 1: 小テスト
       if (state.examMode === "shotest") {
         document.getElementById("paper-total-count").textContent = "20";
         const sections = [
@@ -4077,13 +4569,12 @@
         return;
       }
 
-      // MODE 2: いろどり試験 (Parts A - I = 100 Points)
+      // MODE 2: いろどり試験
       const totalParticleSlots = pkg.sectionD.reduce((acc, r) => acc + countParticleSlotsInSentence(r.sentence), 0);
       document.getElementById("paper-total-count").textContent = String(50 + totalParticleSlots);
 
       let html = "";
 
-      // Bagian A
       html += `
         <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
@@ -4109,7 +4600,6 @@
         </div>
       `;
 
-      // Bagian B
       html += `
         <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
@@ -4129,7 +4619,6 @@
         </div>
       `;
 
-      // Bagian C
       html += `
         <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
@@ -4149,7 +4638,6 @@
         </div>
       `;
 
-      // Bagian D
       let pNum = 1;
       html += `
         <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
@@ -4158,7 +4646,7 @@
             <h3 class="text-base font-black text-obsidian">Tata Bahasa &amp; Partikel — Isilah dengan partikel yang tepat</h3>
           </div>
           ${pkg.sectionD.filter(r => r.sentence.trim() !== "").map((row, rIdx) => {
-            const parts = row.sentence.split(/[（(][^）)]*[）)]/);
+            const parts = splitByParticleSlots(row.sentence);
             let lineHtml = `<span class="font-black text-crimson-600 mr-2">${rIdx + 1}.</span>`;
             parts.forEach((seg, sIdx) => {
               lineHtml += `<span>${escapeHtml(seg)}</span>`;
@@ -4178,7 +4666,6 @@
         </div>
       `;
 
-      // Bagian E
       html += `
         <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
@@ -4198,12 +4685,10 @@
         </div>
       `;
 
-      // Bagian F, G, H
       html += renderReadingStudentSection("F", "F (5問 × 2 ＝ 10点)", "Pemahaman Bacaan 1 — Bacalah teks berikut dan pilihlah jawaban yang tepat", pkg.sectionF);
       html += renderReadingStudentSection("G", "G (5問 × 2 ＝ 10点)", "Pemahaman Bacaan 2 — Bacalah teks berikut dan pilihlah jawaban yang tepat", pkg.sectionG);
       html += renderReadingStudentSection("H", "H (5問 × 2 ＝ 10点)", "Pemahaman Bacaan 3 — Bacalah teks berikut dan pilihlah jawaban yang tepat", pkg.sectionH);
 
-      // Bagian I
       html += `
         <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
           <div class="border-b border-gray-100 pb-3">
@@ -4226,6 +4711,7 @@
 
     function recordStudentAnswer(key, val) {
       state.studentAnswers[key] = val;
+      saveActiveExamSnapshot();
       updateAnsweredCounter();
     }
 
@@ -4235,6 +4721,7 @@
         state.studentAnswers[k] = { reading: "", meaning: "" };
       }
       state.studentAnswers[k][part] = val;
+      saveActiveExamSnapshot();
       updateAnsweredCounter();
     }
 
@@ -4271,6 +4758,7 @@
       state.isCurrentlyAway = true;
       state.lastViolationTimestamp = now;
       state.violations += 1;
+      saveActiveExamSnapshot();
 
       if (state.violations > MAX_TAB_VIOLATIONS) {
         confirmAndSubmitExam(false, true);
@@ -4336,9 +4824,7 @@
       clearInterval(state.vibrateInterval);
       state.sirenInterval = null;
       state.vibrateInterval = null;
-      try {
-        if (navigator.vibrate) navigator.vibrate(0);
-      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
     }
 
     function dismissAntiCheatWarning() {
@@ -4348,23 +4834,14 @@
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        handleStudentLeaveAttempt();
-      } else {
-        handleStudentReturnFocus();
-      }
+      if (document.hidden) handleStudentLeaveAttempt();
+      else handleStudentReturnFocus();
     });
-
-    window.addEventListener("blur", () => {
-      handleStudentLeaveAttempt();
-    });
-
-    window.addEventListener("focus", () => {
-      handleStudentReturnFocus();
-    });
+    window.addEventListener("blur", () => { handleStudentLeaveAttempt(); });
+    window.addEventListener("focus", () => { handleStudentReturnFocus(); });
 
     // ---------------------------------------------------------
-    // GRADING & DIRECT ONLINE SUBMISSION
+    // GRADING & PERMANENT CLOUD SUBMISSION
     // ---------------------------------------------------------
     function openConfirmSubmitModal() {
       const descEl = document.getElementById("confirm-submit-desc");
@@ -4385,11 +4862,11 @@
       state.isSubmitting = true;
 
       stopOndokuRecording(false);
-
       closeConfirmSubmitModal();
       stopSirenAndVibration();
       document.getElementById("anticheat-modal").classList.add("hidden");
       clearInterval(state.timerInterval);
+      clearActiveExamSnapshot();
       state.isExamActive = false;
       state.isCurrentlyAway = false;
       updateLayoutWidthForMode();
@@ -4401,7 +4878,7 @@
       if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
           ? pkg.questions
-          : buildDefaultBunpouSample(state.level, state.packageKey).questions;
+          : buildDefaultBunpouSample(state.packageKey).questions;
         const ptsPerItem = questions.length > 0 ? Math.round((100 / questions.length) * 100) / 100 : 2;
 
         questions.forEach((q, idx) => {
@@ -4429,9 +4906,7 @@
           : buildDefaultOndokuSample(state.level, state.packageKey).passages;
         const idx = Math.min(list.length - 1, Math.max(0, Number(state.selectedOndokuPassageIndex || 0)));
         const item = list[idx];
-        const passageTitle = (item.title && String(item.title).trim())
-          ? String(item.title).trim()
-          : `Soal #${idx + 1}`;
+        const passageTitle = (item.title && String(item.title).trim()) ? String(item.title).trim() : `Soal #${idx + 1}`;
         const maxPerPassage = 100;
 
         const spoken = String(state.studentAnswers[`ondoku_${idx}`] || "");
@@ -4489,7 +4964,6 @@
           });
         });
       } else {
-        // Bagian A
         pkg.sectionA.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`A_${idx}`] || "");
           let pts = 0;
@@ -4502,50 +4976,23 @@
             cKey = item.answer || "-";
           }
           autoScore += pts;
-          itemsBreakdown.push({
-            label: `A.${item.no}`,
-            prompt: item.prompt || `Gambar A.${item.no}`,
-            studentAnswer: ans,
-            correctKey: cKey,
-            points: pts,
-            maxPoints: 2,
-            isManualEssay: false
-          });
+          itemsBreakdown.push({ label: `A.${item.no}`, prompt: item.prompt || `Gambar A.${item.no}`, studentAnswer: ans, correctKey: cKey, points: pts, maxPoints: 2, isManualEssay: false });
         });
 
-        // Bagian B
         pkg.sectionB.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`B_${idx}`] || "");
           const pts = checkMultiKeyMatch(ans, item.answer) ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({
-            label: `B.${item.no}`,
-            prompt: item.prompt || `B.${item.no}`,
-            studentAnswer: ans,
-            correctKey: item.answer || "-",
-            points: pts,
-            maxPoints: 2,
-            isManualEssay: false
-          });
+          itemsBreakdown.push({ label: `B.${item.no}`, prompt: item.prompt || `B.${item.no}`, studentAnswer: ans, correctKey: item.answer || "-", points: pts, maxPoints: 2, isManualEssay: false });
         });
 
-        // Bagian C
         pkg.sectionC.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`C_${idx}`] || "");
           const pts = checkMultiKeyMatch(ans, item.answer) ? 2 : 0;
           autoScore += pts;
-          itemsBreakdown.push({
-            label: `C.${item.no}`,
-            prompt: item.prompt || `C.${item.no}`,
-            studentAnswer: ans,
-            correctKey: item.answer || "-",
-            points: pts,
-            maxPoints: 2,
-            isManualEssay: false
-          });
+          itemsBreakdown.push({ label: `C.${item.no}`, prompt: item.prompt || `C.${item.no}`, studentAnswer: ans, correctKey: item.answer || "-", points: pts, maxPoints: 2, isManualEssay: false });
         });
 
-        // Bagian D
         const totalSlots = pkg.sectionD.filter(r => r.sentence.trim() !== "")
           .reduce((acc, r) => acc + countParticleSlotsInSentence(r.sentence), 0);
         const pointPerSlot = totalSlots > 0 ? Number((10 / totalSlots).toFixed(2)) : 0;
@@ -4557,64 +5004,29 @@
             const key = (row.answers && row.answers[sIdx]) ? row.answers[sIdx] : "";
             const pts = checkMultiKeyMatch(ans, key) ? pointPerSlot : 0;
             autoScore += pts;
-            itemsBreakdown.push({
-              label: `D.${pCounter++}`,
-              prompt: row.sentence,
-              studentAnswer: ans,
-              correctKey: key,
-              points: pts,
-              maxPoints: pointPerSlot,
-              isManualEssay: false
-            });
+            itemsBreakdown.push({ label: `D.${pCounter++}`, prompt: row.sentence, studentAnswer: ans, correctKey: key, points: pts, maxPoints: pointPerSlot, isManualEssay: false });
           }
         });
 
-        // Bagian E
         pkg.sectionE.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`E_${idx}`] || "");
           const pts = ans.toLowerCase() === String(item.correctOpt || "").toLowerCase() ? 1 : 0;
           autoScore += pts;
-          itemsBreakdown.push({
-            label: `E.${item.no}`,
-            prompt: item.prompt,
-            studentAnswer: ans,
-            correctKey: item.correctOpt,
-            points: pts,
-            maxPoints: 1,
-            isManualEssay: false
-          });
+          itemsBreakdown.push({ label: `E.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: item.correctOpt, points: pts, maxPoints: 1, isManualEssay: false });
         });
 
-        // Bagian F, G, H
         ["F", "G", "H"].forEach(letter => {
           pkg[`section${letter}`].questions.forEach((q, idx) => {
             const ans = String(state.studentAnswers[`${letter}_${idx}`] || "");
             const pts = ans.toLowerCase() === String(q.correctOpt || "").toLowerCase() ? 2 : 0;
             autoScore += pts;
-            itemsBreakdown.push({
-              label: `${letter}.${q.no}`,
-              prompt: q.prompt,
-              studentAnswer: ans,
-              correctKey: q.correctOpt,
-              points: pts,
-              maxPoints: 2,
-              isManualEssay: false
-            });
+            itemsBreakdown.push({ label: `${letter}.${q.no}`, prompt: q.prompt, studentAnswer: ans, correctKey: q.correctOpt, points: pts, maxPoints: 2, isManualEssay: false });
           });
         });
 
-        // Bagian I
         pkg.sectionI.forEach((item, idx) => {
           const ans = String(state.studentAnswers[`I_${idx}`] || "");
-          itemsBreakdown.push({
-            label: `I.${item.no}`,
-            prompt: item.prompt,
-            studentAnswer: ans,
-            correctKey: "(0–4点)",
-            points: 0,
-            maxPoints: 4,
-            isManualEssay: true
-          });
+          itemsBreakdown.push({ label: `I.${item.no}`, prompt: item.prompt, studentAnswer: ans, correctKey: "(0–4点)", points: 0, maxPoints: 4, isManualEssay: true });
         });
       }
 
@@ -4661,13 +5073,9 @@
 
       try {
         await setDoc(getPermanentRekapItemDocRef(submissionId), submissionRecord, { merge: true });
-        setCloudStatus(true, "");
-      } catch (err) {
-        setCloudStatus(false, err && err.code ? err.code : "submit-sync-error");
-      }
+      } catch (err) {}
 
-      document.getElementById("student-exam-paper").classList.add("hidden");
-      document.getElementById("student-submitted-card").classList.remove("hidden");
+      showStudentScreen("submitted");
       document.getElementById("submitted-exam-title").textContent = recordedExamTitle;
 
       const noteEl = document.getElementById("submitted-status-note");
@@ -4675,13 +5083,13 @@
       if (isViolationLocked) {
         noteEl.textContent = "Otomatis Terkirim (Batas Keluar Tab Terlampaui)";
         noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-crimson-800";
-        msgEl.textContent = "Sistem mendeteksi lebih dari 3 kali keluar tab. Jawaban yang sudah sempat dikerjakan telah dikirim otomatis ke server Sensei.";
+        msgEl.textContent = "Sistem mendeteksi lebih dari 3 kali keluar tab. Jawaban yang sudah sempat dikerjakan telah dikirim otomatis ke Sensei.";
       } else {
-        noteEl.textContent = "Terkirim Online ke Sensei";
+        noteEl.textContent = "Terkirim ke Sensei";
         noteEl.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
         msgEl.textContent = isOndoku
-          ? "Terima kasih. Hasil bacaan 音読チェック Anda telah tersimpan online. Tekan 'Selesai' agar siswa berikutnya dapat memasukkan namanya."
-          : "Terima kasih. Lembar jawaban Anda telah masuk ke server online untuk diperiksa dan dinilai oleh Sensei.";
+          ? "Terima kasih. Hasil bacaan 音読チェック Anda telah tersimpan. Tekan 'Selesai' agar siswa berikutnya dapat memasukkan namanya."
+          : "Terima kasih. Lembar jawaban Anda telah masuk ke sistem untuk diperiksa dan dinilai oleh Sensei.";
       }
 
       state.lockedOndokuGreen = {};
@@ -4689,18 +5097,18 @@
     }
 
     function resetStudentToHome() {
-      document.getElementById("student-submitted-card").classList.add("hidden");
       if (state.examMode === "ondoku") {
         const nameInp = document.getElementById("student-name-input");
         if (nameInp) nameInp.value = "";
         const noticeEl = document.getElementById("device-locked-notice");
         if (noticeEl) noticeEl.classList.add("hidden");
       }
+      showStudentScreen(state.sessionActive ? "start" : "waiting");
       syncAllUiFromState();
     }
 
     // ---------------------------------------------------------
-    // PERMANENT REKAP GROUPED BY CLASS, BACKUP & OFFICIAL PDF
+    // REKAP NILAI PERMANEN PER KELAS & PDF RESMI
     // ---------------------------------------------------------
     function selectRekapClassFilter(clsLabel) {
       state.selectedClassFilter = clsLabel || "ALL";
@@ -4896,7 +5304,6 @@
                   ${item.ondokuReviewResults.map((r, rIdx) => `
                     <button type="button"
                       ${state.isSensei ? `onclick="toggleOndokuReviewResult(${idx}, ${rIdx})"` : "disabled"}
-                      title="${r.manualOverride ? "Dikoreksi manual oleh Sensei" : "Hasil otomatis"}"
                       class="jp-font px-2.5 py-1.5 rounded-lg border text-xs font-extrabold transition ${r.ok
                         ? "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200"
                         : "bg-red-100 text-red-800 border-red-300 hover:bg-red-200"} ${state.isSensei ? "cursor-pointer" : "cursor-default"}">
@@ -4905,9 +5312,8 @@
                     </button>
                   `).join("")}
                 </div>
-                ${state.isSensei ? `<p class="text-[10px] text-indigo-700">Klik kata merah untuk menjadikannya benar. Klik kembali untuk membatalkan koreksi. Nilai bacaan akan dihitung ulang.</p>` : ""}
               </div>
-            ` : (sub.examMode === "ondoku" ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800">Data rincian kata tidak tersedia untuk hasil lama ini.</div>` : "")}
+            ` : ""}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-gray-200">
                 <span class="text-[10px] font-extrabold uppercase text-neutral-400 block">Jawaban Siswa</span>
@@ -4975,10 +5381,9 @@
 
       try {
         await setDoc(getPermanentRekapItemDocRef(sub.id), sub, { merge: true });
-        setCloudStatus(true, "");
-        showToast("Nilai koreksi tersimpan online ke Cloud!");
+        showToast("Nilai koreksi tersimpan online!");
       } catch (e) {
-        showToast("Gagal sinkron koreksi ke Cloud. Cek Firestore Rules!", true);
+        showToast("Nilai koreksi tersimpan lokal.");
       }
       closeSubmissionDetailModal();
       renderResultsList();
@@ -5014,7 +5419,7 @@
     function openResetAllModal() {
       state.pendingDeleteClassTarget = null;
       document.getElementById("reset-modal-title").textContent = "Hapus Permanen Semua Rekap?";
-      document.getElementById("reset-modal-desc").innerHTML = 'Seluruh data rekap nilai akan dihapus permanen dari server online dan cadangan perangkat. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.';
+      document.getElementById("reset-modal-desc").innerHTML = 'Seluruh data rekap nilai akan dihapus permanen dari semua penyimpanan lokal dan server. Ketik <strong class="text-crimson-700">HAPUS</strong> untuk mengonfirmasi.';
       const inp = document.getElementById("reset-confirm-input");
       if (inp) inp.value = "";
       document.getElementById("reset-all-modal").classList.remove("hidden");
@@ -5049,23 +5454,18 @@
         ? state.submissions.filter(s => normalizeClassLabel(s.studentClass) !== targetCls)
         : [];
 
-      toDelete.forEach(item => {
-        if (item && item.id) state.deletedIds.add(item.id);
-      });
+      toDelete.forEach(item => { if (item && item.id) state.deletedIds.add(item.id); });
 
       if (!targetCls) {
         state.deviceLocksCache = {};
         try { localStorage.removeItem(LOCKS_STORAGE_KEY); } catch (e) {}
-        try { await setDoc(getActiveLocksDocRef(), { locks: {}, updatedAt: serverTimestamp() }); } catch (e) {}
       }
 
       await persistPermanentRekapAcrossAllLayers(remaining, state.deletedIds);
 
       for (const item of toDelete) {
         if (item && item.id) {
-          try {
-            await deleteDoc(getPermanentRekapItemDocRef(item.id));
-          } catch (e) {}
+          try { await deleteDoc(getPermanentRekapItemDocRef(item.id)); } catch (e) {}
         }
       }
 
@@ -5075,7 +5475,6 @@
       showToast(targetCls ? `Rekap kelas ${targetCls} dihapus.` : "Semua data rekap berhasil direset.");
     }
 
-    // JSON Backup & Restore
     function downloadJsonBackup() {
       const payload = {
         app: "TOMONARI インドネシア - Rekap Permanen",
@@ -5112,16 +5511,12 @@
             showToast("File backup kosong atau tidak valid.", true);
             return;
           }
-          imported.forEach(item => {
-            if (item && item.id) state.deletedIds.delete(item.id);
-          });
+          imported.forEach(item => { if (item && item.id) state.deletedIds.delete(item.id); });
           const merged = unionMergePermanentRecords([state.submissions, imported], state.deletedIds);
           await persistPermanentRekapAcrossAllLayers(merged, state.deletedIds);
           for (const rec of imported) {
             if (rec && rec.id) {
-              try {
-                await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true });
-              } catch (err) {}
+              try { await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true }); } catch (err) {}
             }
           }
           renderResultsList();
@@ -5133,7 +5528,6 @@
       reader.readAsText(file);
     }
 
-    // Official Printable PDF Report Grouped by Class with TOMONARI インドネシア Header Logo
     function downloadOfficialPdfReport(specificClass = null) {
       let list = getFilteredSubmissions();
       if (specificClass) {
@@ -5274,9 +5668,7 @@
         win.document.open();
         win.document.write(reportHtml);
         win.document.close();
-        setTimeout(() => {
-          try { win.print(); } catch (e) {}
-        }, 450);
+        setTimeout(() => { try { win.print(); } catch (e) {} }, 450);
       } else {
         const iframe = document.createElement("iframe");
         iframe.style.position = "fixed";
@@ -5301,7 +5693,7 @@
 
     // Expose Global Functions
     Object.assign(window, {
-      reconnectCloudNow,
+      reconnectCloudManually,
       handleSidebarButtonClick,
       toggleSenseiSidebar,
       handleHeaderRightAction,
@@ -5316,8 +5708,16 @@
       updateCustomAppSettings,
       saveSettingsToCloud,
       saveCurrentPackageToCloud,
+      openBunpouPackageModal,
+      closeBunpouPackageModal,
+      submitBunpouPackageModal,
+      deleteActiveBunpouPackage,
+      addBunpouQuestionRow,
+      removeBunpouQuestionRow,
+      openBunpouBulkImportModal,
+      closeBunpouBulkImportModal,
+      applyBunpouBulkImport,
       selectEditorSection,
-      selectBunpouEditorFilter,
       loadCurrentModeSampleTemplate,
       autoSpaceAllOndokuPassages,
       addOndokuSentenceRow,
