@@ -67,7 +67,7 @@
       font-family: 'M PLUS Rounded 1c', sans-serif;
     }
 
-    /* Futuristic Breathing Cyan-Blue to Emerald-Green LED (Sensei Only) */
+    /* Futuristic Breathing LED (Sensei Only) */
     @keyframes futuristicLedPulse {
       0%, 100% {
         background: radial-gradient(circle at 35% 35%, #67E8F9 0%, #06B6D4 55%, #0284C7 100%);
@@ -234,10 +234,10 @@
   <!-- ========================================================= -->
   <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
 
-    <!-- Clean Minimalist Header: Mode Badge Left + SENSEI Button Right -->
+    <!-- Clean Minimalist Header -->
     <header class="sticky top-0 z-30 h-16 bg-obsidian text-white border-b border-neutral-800">
       <div id="header-inner-container" class="w-full h-full max-w-4xl mx-auto px-5 sm:px-8 flex items-center justify-between transition-all duration-300">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button type="button" id="sidebar-toggle-btn" onclick="handleSidebarButtonClick()" aria-label="Menu" class="hidden p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700/80 transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
@@ -246,8 +246,13 @@
             小テスト
           </span>
 
-          <!-- Futuristic LED: Hidden on Student Screens, Visible ONLY for Sensei -->
-          <span id="firebase-led-dot" title="Sinkronisasi Server Aktif" class="hidden w-3 h-3 rounded-full led-futuristic ring-2 ring-white/15 shrink-0"></span>
+          <!-- Cloud Sync Badge & LED (Sensei Only) -->
+          <div id="sensei-cloud-status-wrap" class="hidden items-center gap-2">
+            <span id="firebase-led-dot" title="Sinkronisasi Server Aktif" class="w-2.5 h-2.5 rounded-full led-futuristic ring-2 ring-white/15 shrink-0"></span>
+            <span id="cloud-status-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-black tracking-wider uppercase">
+              LOCAL MODE
+            </span>
+          </div>
         </div>
 
         <button type="button" id="btn-sensei-header" onclick="handleHeaderRightAction()" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-obsidian text-xs font-black uppercase tracking-wider transition shrink-0">
@@ -256,7 +261,7 @@
       </div>
     </header>
 
-    <!-- Symmetrical Centered Main Container (Widens to max-w-6xl during 音読チェック) -->
+    <!-- Symmetrical Centered Main Container -->
     <main id="main-content-container" class="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-6 sm:py-10 flex flex-col transition-all duration-300">
 
       <!-- ========================================================= -->
@@ -264,7 +269,7 @@
       <!-- ========================================================= -->
       <section id="student-view" class="w-full flex-1 flex flex-col">
 
-        <!-- 1A. Student Waiting Card (When Session is OFF - Neon Red Blink) -->
+        <!-- 1A. Student Waiting Card (Session OFF - Neon Red Blink) -->
         <div id="student-waiting-card" class="w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
           <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-crimson-600 text-center">
             <div class="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full badge-neon-red text-[11px] font-black uppercase tracking-wider mb-3">
@@ -288,7 +293,7 @@
           </div>
         </div>
 
-        <!-- 1B. Student Start Card (When Session is ON - Neon Green Blink) -->
+        <!-- 1B. Student Start Card (Session ON - Neon Green Blink) -->
         <div id="student-start-card" class="hidden w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
           <div class="bg-obsidian text-white px-6 sm:px-8 py-7 border-b-4 border-crimson-600 text-center">
             <div class="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full badge-neon-green text-[11px] font-black uppercase tracking-wider mb-3">
@@ -322,7 +327,7 @@
 
             <div>
               <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Nama Lengkap</label>
-              <input type="text" id="student-name-input" required placeholder="Masukkan nama lengkap..."
+              <input type="text" id="student-name-input" oninput="handleStudentNameTyping()" required placeholder="Masukkan nama lengkap..."
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold transition">
             </div>
 
@@ -646,7 +651,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 4: SENSEI SUBMISSION DETAIL & ESSAY GRADING         -->
+  <!-- MODAL 4: SENSEI SUBMISSION DETAIL & MANUAL GRADING        -->
   <!-- ========================================================= -->
   <div id="submission-detail-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5 py-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full mx-auto max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-gray-200">
@@ -760,19 +765,20 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyA-system-ujian-placeholder-key",
+      apiKey: "AIzaSyDGpR5PzkJBaDjn57W5NVGN8Erb8VF7DDA",
       authDomain: "system-ujian.firebaseapp.com",
       projectId: "system-ujian",
       storageBucket: "system-ujian.firebasestorage.app",
-      messagingSenderId: "100000000000",
-      appId: "1:100000000000:web:systemujianpwa"
+      messagingSenderId: "375892215796",
+      appId: "1:375892215796:web:247bed9a247a8316e85ba1",
+      measurementId: "G-XYKGH632NT"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const SENSEI_PIN = "089614089622";
+    const SENSEI_PIN = "2026";
     const APP_ID = "tomonari-exam-app";
     const REKAP_PRIMARY_KEY = "tomonari_shotest_rekap_v2";
     const REKAP_MIRROR_KEY = "tomonari_shotest_rekap_mirror";
@@ -800,6 +806,7 @@
 
     const state = {
       isSensei: false,
+      cloudLive: false,
       sessionActive: false,
       sessionUpdatedAt: 0,
       examMode: "shotest",
@@ -836,19 +843,36 @@
     };
 
     // ---------------------------------------------------------
-    // LAYER 1, 2, 3: 3-LAYER PERMANENT STORAGE (5+ MONTHS)
+    // FIRESTORE PATHS & 3-LAYER PERMANENT STORAGE
     // ---------------------------------------------------------
+    function getPublicDocRef(colName, docName) {
+      return doc(db, "artifacts", APP_ID, "public", "data", colName, docName);
+    }
+
+    function getPackageDocRef(mode, level, pkgKey) {
+      return doc(db, "artifacts", APP_ID, "public", "data", "packages", `${mode}_${level}_${pkgKey}`);
+    }
+
     function getPermanentRekapCollectionRef() {
-      const rootDoc = doc(db, "artifacts", APP_ID, "public", "data", "system-ujian", "rekap_permanen");
-      return collection(rootDoc, "items");
+      const rootDoc = doc(db, "artifacts", APP_ID, "public", "data", "rekap_permanen", "items");
+      return collection(rootDoc, "list");
     }
 
     function getPermanentRekapItemDocRef(itemId) {
       return doc(getPermanentRekapCollectionRef(), itemId);
     }
 
-    function getPublicDocRef(colName, docName) {
-      return doc(db, "artifacts", APP_ID, "public", "data", colName, docName);
+    function setCloudLiveStatus(isLive) {
+      state.cloudLive = Boolean(isLive);
+      const badge = document.getElementById("cloud-status-badge");
+      if (!badge) return;
+      if (state.cloudLive) {
+        badge.textContent = "CLOUD LIVE";
+        badge.className = "px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[10px] font-black tracking-wider uppercase";
+      } else {
+        badge.textContent = "LOCAL MODE";
+        badge.className = "px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-black tracking-wider uppercase";
+      }
     }
 
     async function requestDurableStorage() {
@@ -960,10 +984,11 @@
           return [];
         }
       };
-      const primary = parseKey(REKAP_PRIMARY_KEY);
-      const mirror = parseKey(REKAP_MIRROR_KEY);
-      const legacy = parseKey(REKAP_LEGACY_KEY);
-      return [...primary, ...mirror, ...legacy];
+      return [
+        ...parseKey(REKAP_PRIMARY_KEY),
+        ...parseKey(REKAP_MIRROR_KEY),
+        ...parseKey(REKAP_LEGACY_KEY)
+      ];
     }
 
     function writeAllToDualLocalStorage(records) {
@@ -1001,9 +1026,7 @@
     }
 
     // ---------------------------------------------------------
-    // LOCKING RULES:
-    // - shotest / irodori / bunpou: Device Lock + Duplicate Student Name Lock
-    // - ondoku: Device UNLOCKED (sequential multi-student), Duplicate Student Name LOCKED per passage
+    // LOCKING RULES BY MODE
     // ---------------------------------------------------------
     function buildLockSignature(mode, level, pkgKey, examTitle, passageIdx = null) {
       const base = `${mode}_${level}_${pkgKey}_${normalizeAnswerText(examTitle)}`;
@@ -1063,14 +1086,13 @@
     function isCurrentPackageLockedForStudent(studentNameInput = "") {
       const normInputName = normalizeAnswerText(studentNameInput);
 
-      // For 音読チェック (ondoku): NEVER lock the physical device so students can take turns sequentially,
-      // ONLY block if the SAME student name already submitted this specific passage.
+      // Mode 音読チェック: shared device allowed sequentially, duplicate student name blocked per passage
       if (state.examMode === "ondoku") {
         if (!normInputName) return false;
         return (state.submissions || []).some(sub => checkSubmissionMatchesCurrentTarget(sub, normInputName));
       }
 
-      // For 小テスト, いろどり試験, and 文法試験: lock BOTH device and duplicate student name
+      // Modes 小テスト, いろどり試験, 文法試験: lock BOTH device and duplicate student name
       const locks = getDeviceLocks();
       const sig = getCurrentLockSignature();
       if (locks[sig] && locks[sig].locked) return true;
@@ -1117,7 +1139,7 @@
     }
 
     // ---------------------------------------------------------
-    // GENERAL HELPERS, CLASS NORMALIZATION & SMART JAPANESE SPACING
+    // GENERAL HELPERS & SMART JAPANESE WORD SEGMENTATION
     // ---------------------------------------------------------
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -1176,8 +1198,8 @@
         .replace(/([えけせてねへめれげぜでべぺ])い/g, "$1");
     }
 
-    // Natural Bunsetsu Phrase Spacing using Intl.Segmenter('ja', { granularity: 'word' })
-    // Never splits intact words such as です, とても, にほん, できます, たいへん
+    // Natural Bunsetsu Phrase Spacing using Intl.Segmenter("ja", { granularity: "word" })
+    // Guarantees intact words like です, とても, にほん, できます, たいへん are never split
     function formatJapanesePhraseSpacing(rawText) {
       const text = String(rawText || "");
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1224,7 +1246,6 @@
       return formatJapanesePhraseSpacing(raw);
     }
 
-    // Smart Kanji-Hiragana-Katakana-Number Equivalence Generator
     function expandJapaneseSpeechEquivalents(kanjiToken, readingToken) {
       const variants = new Set();
       const addNorm = (val) => {
@@ -1422,7 +1443,7 @@
     }
 
     // ---------------------------------------------------------
-    // MODE 3 DEFAULT PASSAGES (INDIVIDUAL SELECTABLE READING TESTS)
+    // DEFAULT PACKAGES FOR ALL 4 MODES
     // ---------------------------------------------------------
     function buildDefaultOndokuSample(level, pkgKey) {
       return {
@@ -1457,7 +1478,6 @@
         .filter(Boolean);
     }
 
-    // Build every visible occurrence in passage order with paragraph index & following context mora
     function getOndokuTargetOccurrences(item) {
       const passage = getDisplayOndokuPassageText(item && item.passage || "");
       const targets = parseKanjiTargetList(item && item.kanjiTargets);
@@ -1520,7 +1540,6 @@
       return { occurrences, paraBounds };
     }
 
-    // Strict Paragraph-by-Paragraph Sequential Gate + Tight 22-Mora Local Window + Permanent Green Lock
     function evaluateOndokuPassage(item, spokenRaw, passageIdx = 0) {
       const spokenText = String(spokenRaw || "").trim();
       const normSpoken = normalizeJapaneseReading(spokenText);
@@ -1691,9 +1710,6 @@
       };
     }
 
-    // ---------------------------------------------------------
-    // MODE 4 DEFAULT PACKAGE: 文法試験 (50 MULTIPLE-CHOICE QUESTIONS)
-    // ---------------------------------------------------------
     function buildDefaultBunpouSample(level, pkgKey) {
       const rawBank = [
         // Bagian 1: Pola Vる + と (Nomor 1–10)
@@ -2048,7 +2064,7 @@
     }
 
     // ---------------------------------------------------------
-    // FIREBASE TWO-WAY SYNC & 3-LAYER PERMANENT REKAP INIT
+    // FIREBASE TWO-WAY REAL-TIME SYNC & 3-LAYER PERMANENT REKAP
     // ---------------------------------------------------------
     function applyCachedSettingsObject(parsed, allowCloseActiveExam = false) {
       if (!parsed || typeof parsed !== "object") return;
@@ -2116,11 +2132,16 @@
         }
       });
 
+      // Attempt anonymous auth optionally (proceeds even if Anonymous Auth is disabled in Firebase Console)
       try {
         await signInAnonymously(auth);
+      } catch (authErr) {}
+
+      try {
         const settingsRef = getPublicDocRef("config", "session");
 
         onSnapshot(settingsRef, async (snap) => {
+          setCloudLiveStatus(true);
           if (snap.exists()) {
             const data = snap.data();
             const incomingTs = Number(data.sessionUpdatedAt || 0);
@@ -2151,10 +2172,13 @@
             await loadPackageData(state.examMode, state.level, state.packageKey);
             await saveSettingsToCloud(false);
           }
-        }, () => {});
+        }, () => {
+          setCloudLiveStatus(false);
+        });
 
         const permColRef = getPermanentRekapCollectionRef();
         onSnapshot(permColRef, async (snapshot) => {
+          setCloudLiveStatus(true);
           const cloudList = [];
           snapshot.forEach(d => {
             const val = d.data();
@@ -2183,10 +2207,13 @@
 
           if (state.isSensei) renderResultsList();
           syncAllUiFromState();
-        }, () => {});
+        }, () => {
+          setCloudLiveStatus(false);
+        });
 
         await loadPackageData(state.examMode, state.level, state.packageKey);
       } catch (err) {
+        setCloudLiveStatus(false);
         await loadPackageData(state.examMode, state.level, state.packageKey);
         syncAllUiFromState();
       }
@@ -2196,7 +2223,7 @@
       const docId = getPackageDocId(mode, level, pkgKey);
       const localKey = `tomonari_pkg_${docId}`;
       try {
-        const snap = await getDoc(getPublicDocRef("exam_packages", docId));
+        const snap = await getDoc(getPackageDocRef(mode, level, pkgKey));
         if (snap.exists()) {
           const raw = snap.data();
           state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(raw, level, pkgKey) : raw;
@@ -2254,9 +2281,11 @@
       }));
       try {
         await setDoc(getPublicDocRef("config", "session"), payload, { merge: true });
-        if (notify) showToast("Pengaturan tersimpan!");
+        setCloudLiveStatus(true);
+        if (notify) showToast("Tersinkron ke Cloud & HP Murid!");
       } catch (e) {
-        if (notify) showToast("Tersimpan lokal.");
+        setCloudLiveStatus(false);
+        if (notify) showToast("Tersimpan lokal (periksa Firestore Rules).", true);
       }
     }
 
@@ -2265,12 +2294,14 @@
       const docId = getPackageDocId(state.examMode, state.level, state.packageKey);
       localStorage.setItem(`tomonari_pkg_${docId}`, JSON.stringify(state.currentPackageData));
       try {
-        await setDoc(getPublicDocRef("exam_packages", docId), {
+        await setDoc(getPackageDocRef(state.examMode, state.level, state.packageKey), {
           ...state.currentPackageData,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        if (notify) showToast("Soal tersimpan!");
+        setCloudLiveStatus(true);
+        if (notify) showToast("Soal tersimpan & tersinkron ke Cloud!");
       } catch (e) {
+        setCloudLiveStatus(false);
         if (notify) showToast("Soal tersimpan lokal.");
       }
     }
@@ -2326,6 +2357,10 @@
       syncAllUiFromState();
     }
 
+    function handleStudentNameTyping() {
+      syncAllUiFromState();
+    }
+
     function syncAllUiFromState() {
       updateLayoutWidthForMode();
 
@@ -2338,10 +2373,13 @@
       if (badgeEl) badgeEl.textContent = activeBadge;
 
       const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
-      const ledDot = document.getElementById("firebase-led-dot");
+      const cloudStatusWrap = document.getElementById("sensei-cloud-status-wrap");
       const headerRightBtn = document.getElementById("btn-sensei-header");
       if (sidebarToggleBtn) sidebarToggleBtn.classList.toggle("hidden", !state.isSensei);
-      if (ledDot) ledDot.classList.toggle("hidden", !state.isSensei);
+      if (cloudStatusWrap) {
+        cloudStatusWrap.classList.toggle("hidden", !state.isSensei);
+        cloudStatusWrap.classList.toggle("flex", state.isSensei);
+      }
       if (headerRightBtn) {
         headerRightBtn.textContent = state.isSensei ? "KELUAR" : "SENSEI";
         headerRightBtn.className = state.isSensei
@@ -2357,11 +2395,17 @@
       syncStudentOndokuPicker();
 
       const lockNotice = document.getElementById("device-locked-notice");
+      const lockNoticeDesc = document.getElementById("device-locked-notice-desc");
       const startBtn = document.getElementById("btn-start-student-exam");
       const currentNameVal = (document.getElementById("student-name-input")?.value || "").trim();
       const locked = isCurrentPackageLockedForStudent(currentNameVal);
       if (lockNotice) {
         lockNotice.classList.toggle("hidden", !locked);
+      }
+      if (lockNoticeDesc && locked) {
+        lockNoticeDesc.textContent = state.examMode === "ondoku"
+          ? `Nama "${currentNameVal}" sudah menyelesaikan soal bacaan ini. Silakan pilih soal bacaan lain atau gunakan nama siswa berikutnya.`
+          : "Anda sudah menyelesaikan ujian ini atau sesi pada perangkat ini telah dikunci. Hubungi Sensei jika perlu membuka kunci.";
       }
       if (startBtn) {
         startBtn.disabled = locked;
@@ -2504,7 +2548,11 @@
         state.isSensei = true;
         closeSenseiAuthModal();
         document.getElementById("sidebar-toggle-btn").classList.remove("hidden");
-        document.getElementById("firebase-led-dot").classList.remove("hidden");
+        const cloudWrap = document.getElementById("sensei-cloud-status-wrap");
+        if (cloudWrap) {
+          cloudWrap.classList.remove("hidden");
+          cloudWrap.classList.add("flex");
+        }
         document.getElementById("sensei-sidebar").classList.remove("hidden");
         document.getElementById("student-view").classList.add("hidden");
         document.getElementById("sensei-view").classList.remove("hidden");
@@ -2521,7 +2569,11 @@
       toggleSenseiSidebar(false);
       state.isSensei = false;
       document.getElementById("sidebar-toggle-btn").classList.add("hidden");
-      document.getElementById("firebase-led-dot").classList.add("hidden");
+      const cloudWrap = document.getElementById("sensei-cloud-status-wrap");
+      if (cloudWrap) {
+        cloudWrap.classList.add("hidden");
+        cloudWrap.classList.remove("flex");
+      }
       document.getElementById("sensei-sidebar").classList.add("hidden");
       document.getElementById("sensei-view").classList.add("hidden");
       document.getElementById("student-view").classList.remove("hidden");
@@ -2637,7 +2689,7 @@
         item.passage = formatJapanesePhraseSpacing(item.passage);
       });
       renderEditorWorkspace();
-      showToast("Spasi antar-frasa alami (Intl.Segmenter) diterapkan!");
+      showToast("Spasi antar-frasa alami diterapkan!");
     }
 
     function addOndokuSentenceRow() {
@@ -2854,7 +2906,7 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 4: 文法試験 (50 Multiple-Choice Questions A/B/C/D × 2 Points = 100 Points)
+      // MODE 4: 文法試験 (50 Multiple-Choice Questions)
       if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
           ? pkg.questions
@@ -2876,7 +2928,7 @@
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-2">
             <div>Mode <span class="text-crimson-700 font-black">文法試験（50問・四択 A/B/C/D）</span> — 50 Soal × 2 Poin = 100 Poin</div>
-            <div class="text-neutral-600 font-medium">Seluruh 50 soal &amp; kunci jawaban sudah terisi otomatis. Sensei dapat menyaring bagian di bawah, mengedit teks soal, pilihan A–D, atau kunci jawaban kapan saja lalu tekan "Simpan Soal".</div>
+            <div class="text-neutral-600 font-medium">Seluruh 50 soal &amp; kunci jawaban sudah terisi otomatis. Sensei dapat menyaring bagian di bawah, mengedit soal atau kunci jawaban, lalu tekan "Simpan Soal".</div>
             <div class="flex flex-wrap gap-1.5 pt-1">
               <button type="button" onclick="selectBunpouEditorFilter('ALL')"
                 class="px-3 py-1.5 rounded-xl text-[11px] font-black transition ${activeFilter === "ALL" ? "bg-crimson-600 text-white" : "bg-white text-obsidian border border-gray-200"}">
@@ -2930,7 +2982,7 @@
         return;
       }
 
-      // MODE 3: 音読チェック (Individual Selectable Passages — 100 Poin Per Selected Passage)
+      // MODE 3: 音読チェック (Individual Selectable Passages)
       if (state.examMode === "ondoku") {
         const list = Array.isArray(pkg.passages) && pkg.passages.length
           ? pkg.passages
@@ -2939,7 +2991,7 @@
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-1">
             <div>Mode <span class="text-crimson-700 font-black">音読チェック（長文音読・漢字読みチェック）</span> — ${list.length} Soal Bacaan Terpisah (100 Poin Per Soal Pilihan)</div>
-            <div class="text-neutral-600 font-medium">Setiap soal berdiri sendiri dan dapat dipilih oleh siswa di halaman depan. Perangkat dapat dipakai bergantian secara berturut-turut oleh siswa yang berbeda, namun nama siswa yang sama tidak dapat mengulang soal bacaan yang sama.</div>
+            <div class="text-neutral-600 font-medium">Setiap soal berdiri sendiri dan dapat dipilih siswa di halaman depan. Perangkat dapat dipakai bergantian secara berturut-turut oleh siswa yang berbeda, namun nama siswa yang sama tidak dapat mengulang soal bacaan yang sama.</div>
           </div>
           <div class="space-y-4">
             ${list.map((item, idx) => {
@@ -3038,7 +3090,7 @@
         return;
       }
 
-      // MODE 2: いろどり試験 (Parts A - I, Total 100 Poin)
+      // MODE 2: いろどり試験 (Parts A - I)
       const sec = state.activeEditorSection;
 
       if (sec === "A") {
@@ -3105,7 +3157,7 @@
       if (sec === "B") {
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
-            Bagian B (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Artikanlah kosakata berikut ini."</span> (Isian mandiri Indonesia → Jepang, tanpa upload gambar)
+            Bagian B (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Artikanlah kosakata berikut ini."</span>
           </div>
           <div class="space-y-3">
             ${pkg.sectionB.map((item, idx) => `
@@ -3130,7 +3182,7 @@
       if (sec === "C") {
         container.innerHTML = `
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
-            Bagian C (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Tulislah cara baca Kanji berikut ini."</span> (Isian mandiri Kanji → Hiragana, tanpa upload gambar)
+            Bagian C (5問 × 2 ＝ 10点) — Instruksi Siswa: <span class="text-crimson-700">"Tulislah cara baca Kanji berikut ini."</span>
           </div>
           <div class="space-y-3">
             ${pkg.sectionC.map((item, idx) => `
@@ -3343,7 +3395,7 @@
     }
 
     // ---------------------------------------------------------
-    // CONTINUOUS SPEECH RECOGNITION & ONLINE KANJI CHECK (音読チェック)
+    // CONTINUOUS SPEECH RECOGNITION & KANJI CHECK (音読チェック)
     // ---------------------------------------------------------
     let activeSpeechRec = null;
     let activeRecIndex = null;
@@ -3592,7 +3644,6 @@
       launchSession();
     }
 
-    // Render each Kanji occurrence independently with clean paragraph blocks & spacious phrase gaps
     function renderOndokuColoredPassage(item, kanjiResults, finalizeColors = true) {
       const passage = getDisplayOndokuPassageText(item && item.passage || "");
       const { occurrences } = getOndokuTargetOccurrences(item);
@@ -3897,7 +3948,7 @@
         return;
       }
 
-      // MODE 3: 音読チェック (Renders ONLY the single selected passage — Clean Screen without Live Transcript Box)
+      // MODE 3: 音読チェック (Clean Student Reading View without Real-Time Transcript Box)
       if (state.examMode === "ondoku") {
         const list = Array.isArray(pkg.passages) && pkg.passages.length
           ? pkg.passages
@@ -3927,7 +3978,6 @@
               <span class="text-xs font-bold text-neutral-500">Bacalah secara berurutan per paragraf — huruf hijau otomatis terkunci</span>
             </div>
 
-            <!-- Wide Horizontal Reading Box with Spacious Paragraphs & Phrase Spacing -->
             <div class="w-full p-5 sm:p-8 rounded-2xl bg-slate-50 border border-gray-200 overflow-x-auto">
               <div id="ondoku-passage-${idx}" class="jp-font text-lg sm:text-xl md:text-[22px] font-bold text-obsidian tracking-[0.06em] leading-[2.3]">${renderOndokuColoredPassage(item, [], false) || "-"}</div>
             </div>
@@ -4206,7 +4256,7 @@
     }
 
     // ---------------------------------------------------------
-    // ANTI-CHEAT SIREN & VIBRATION (STATE + 1800MS COOLDOWN)
+    // ANTI-CHEAT SIREN & VIBRATION
     // ---------------------------------------------------------
     function handleStudentLeaveAttempt() {
       if (!state.isExamActive || state.isSubmitting) return;
@@ -4599,7 +4649,7 @@
         breakdown: itemsBreakdown
       };
 
-      // Lock physical device ONLY for shotest, irodori, and bunpou (NEVER lock physical device for ondoku so next student can enter)
+      // Lock physical device ONLY for shotest, irodori, and bunpou
       if (!isOndoku) {
         await setDeviceLockForPackage(getCurrentLockSignature(), true, state.studentName, normalizedClass);
       }
@@ -5269,6 +5319,7 @@
       updateOndokuField,
       updateBunpouField,
       handleStudentOndokuPassageChange,
+      handleStudentNameTyping,
       startOndokuRecording,
       stopOndokuRecording,
       clearOndokuTranscript,
