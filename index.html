@@ -75,6 +75,7 @@
       color: #52525B;
       letter-spacing: 0;
       line-height: 1;
+      user-select: none;
     }
 
     @keyframes futuristicLedPulse {
@@ -948,18 +949,20 @@
     // EXCLUSIVE STUDENT SCREEN CONTROLLER (PREVENTS CARD STACKING)
     // ---------------------------------------------------------
     function showStudentScreen(screenName) {
-      state.activeStudentScreen = screenName;
-      const cards = {
-        waiting: document.getElementById("student-waiting-card"),
-        start: document.getElementById("student-start-card"),
-        paper: document.getElementById("student-exam-paper"),
-        submitted: document.getElementById("student-submitted-card")
-      };
-      Object.keys(cards).forEach(key => {
-        if (cards[key]) {
-          cards[key].classList.toggle("hidden", key !== screenName);
-        }
-      });
+      const target = ["waiting", "start", "paper", "submitted"].includes(screenName)
+        ? screenName
+        : (state.sessionActive ? "start" : "waiting");
+      state.activeStudentScreen = target;
+
+      const elWaiting = document.getElementById("student-waiting-card");
+      const elStart = document.getElementById("student-start-card");
+      const elPaper = document.getElementById("student-exam-paper");
+      const elSubmitted = document.getElementById("student-submitted-card");
+
+      if (elWaiting) elWaiting.classList.toggle("hidden", target !== "waiting");
+      if (elStart) elStart.classList.toggle("hidden", target !== "start");
+      if (elPaper) elPaper.classList.toggle("hidden", target !== "paper");
+      if (elSubmitted) elSubmitted.classList.toggle("hidden", target !== "submitted");
     }
 
     // ---------------------------------------------------------
@@ -995,22 +998,22 @@
     function restoreStudentAnswersToDom() {
       const container = document.getElementById("exam-questions-container");
       if (!container) return;
-
       const answers = state.studentAnswers || {};
+
       Object.keys(answers).forEach(key => {
         const val = answers[key];
         if (val === null || val === undefined) return;
 
+        // 1. Radio buttons (A_idx, E_idx, F_idx, G_idx, H_idx, bunpou_idx)
         if (typeof val === "string") {
           const radios = container.querySelectorAll(`input[type="radio"][name="${key}"]`);
           if (radios.length > 0) {
-            radios.forEach(r => {
-              r.checked = (r.value === val);
-            });
+            radios.forEach(r => { r.checked = (r.value === val); });
             return;
           }
         }
 
+        // 2. Kanji reading & meaning (q_idx object in 小テスト)
         if (typeof val === "object" && key.startsWith("q_")) {
           const idxStr = key.slice(2);
           const readInp = container.querySelector(`input[oninput*="recordStudentKanjiAnswer(${idxStr}, 'reading'"]`);
@@ -1020,14 +1023,14 @@
           return;
         }
 
+        // 3. Text inputs or textareas
         if (typeof val === "string") {
           const fieldEl = container.querySelector(`input[oninput*="recordStudentAnswer('${key}'"], textarea[oninput*="recordStudentAnswer('${key}'"]`);
-          if (fieldEl) {
-            fieldEl.value = val;
-          }
+          if (fieldEl) fieldEl.value = val;
         }
       });
 
+      // 4. Restore locked green Kanji highlights & feedback in 音読チェック
       if (state.examMode === "ondoku") {
         const idx = Number(state.selectedOndokuPassageIndex || 0);
         const hasLocked = state.lockedOndokuGreen && state.lockedOndokuGreen[idx] && Object.keys(state.lockedOndokuGreen[idx]).some(k => state.lockedOndokuGreen[idx][k]);
@@ -1042,7 +1045,6 @@
 
     function tryResumeActiveStudentExam() {
       if (state.isSensei || state.isExamActive || state.isSubmitting) return;
-
       let snap = null;
       try {
         const raw = localStorage.getItem(ACTIVE_EXAM_STORAGE_KEY);
@@ -1065,9 +1067,9 @@
         return;
       }
 
-      state.studentName = String(snap.studentName || "").trim();
-      state.studentClass = String(snap.studentClass || "").trim();
-      if (!state.studentName || !state.studentClass) {
+      const restoredName = String(snap.studentName || "").trim();
+      const restoredClass = String(snap.studentClass || "").trim();
+      if (!restoredName || !restoredClass) {
         clearActiveExamSnapshot();
         return;
       }
@@ -1076,24 +1078,25 @@
         state.selectedOndokuPassageIndex = Math.max(0, Number(snap.selectedOndokuPassageIndex || 0));
       }
 
-      if (isCurrentPackageLockedForStudent(state.studentName)) {
+      if (isCurrentPackageLockedForStudent(restoredName)) {
         clearActiveExamSnapshot();
         return;
       }
 
+      state.studentName = restoredName;
+      state.studentClass = restoredClass;
       state.studentAnswers = (snap.studentAnswers && typeof snap.studentAnswers === "object") ? snap.studentAnswers : {};
       state.lockedOndokuGreen = (snap.lockedOndokuGreen && typeof snap.lockedOndokuGreen === "object") ? snap.lockedOndokuGreen : {};
-      state.violations = Math.min(MAX_TAB_VIOLATIONS, Number(snap.violations || 0));
+      state.violations = Number(snap.violations || 0);
       state.examDeadlineMs = Number(snap.examDeadlineMs || 0);
 
       const remainingSec = Math.ceil((state.examDeadlineMs - Date.now()) / 1000);
-
       state.isExamActive = true;
       state.isSubmitting = false;
       state.isPageUnloading = false;
-      state.resumeGraceUntil = Date.now() + 3000;
+      state.resumeGraceUntil = Date.now() + 2000;
       state.isCurrentlyAway = false;
-      state.lastViolationTimestamp = Date.now();
+      state.lastViolationTimestamp = 0;
       state.micPermissionGraceUntil = 0;
       state.timerSeconds = Math.max(0, remainingSec);
 
@@ -1426,7 +1429,7 @@
     }
 
     // ---------------------------------------------------------
-    // SAFE CHARACTER-BASED HELPERS (NO COMPLEX REGEX LITERALS)
+    // SAFE CHARACTER-BASED HELPERS (ZERO RISKY REGEX LITERALS)
     // ---------------------------------------------------------
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -1438,25 +1441,25 @@
         .replace(/'/g, "&#039;");
     }
 
-    function normalizeWhitespaceSingleLine(str) {
+    function collapseWhitespace(str) {
       let out = "";
-      let lastSpace = false;
+      let prevSpace = false;
       for (const ch of String(str || "").trim()) {
         if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "　") {
-          if (!lastSpace) {
+          if (!prevSpace) {
             out += " ";
-            lastSpace = true;
+            prevSpace = true;
           }
         } else {
           out += ch;
-          lastSpace = false;
+          prevSpace = false;
         }
       }
-      return out.trim();
+      return out;
     }
 
     function normalizeClassLabel(rawClass) {
-      const cleaned = normalizeWhitespaceSingleLine(rawClass);
+      const cleaned = collapseWhitespace(rawClass);
       if (!cleaned) return "TANPA KELAS";
       return cleaned.toUpperCase();
     }
@@ -1540,70 +1543,67 @@
     }
 
     // ---------------------------------------------------------
-    // FURIGANA RENDERER FOR QUESTION PROMPTS ONLY (NEVER OPTIONS)
+    // KANJI-ONLY FURIGANA RENDERER FOR QUESTION PROMPTS ONLY
+    // (NEVER WRAPS DIGITS OR OKURIGANA; NEVER ON OPTIONS)
     // ---------------------------------------------------------
-    const PROMPT_FURIGANA_RAW = [
+    const KANJI_VOCAB_READINGS = [
       ["世界旅行", "せかいりょこう"], ["夏休み", "なつやすみ"], ["昼休み", "ひるやすみ"], ["美術館", "びじゅつかん"],
       ["図書館", "としょかん"], ["冷蔵庫", "れいぞうこ"], ["北海道", "ほっかいどう"], ["飛行機", "ひこうき"],
       ["自転車", "じてんしゃ"], ["誕生日", "たんじょうび"], ["日曜日", "にちようび"], ["金曜日", "きんようび"],
       ["日本語", "にほんご"], ["富士山", "ふじさん"], ["新幹線", "しんかんせん"], ["食べ物", "たべもの"],
-      ["飲み物", "のみもの"], ["買い物", "かいもの"], ["1000字", "せんじ"], ["100メートル", "ひゃくメートル"],
-      ["18歳", "じゅうはっさい"], ["1億円", "いちおくえん"], ["2週間", "にしゅうかん"], ["30分", "さんじゅっぷん"],
-      ["10分前", "じゅっぷんまえ"], ["10分", "じゅっぷん"], ["3時間", "さんじかん"], ["11時", "じゅういちじ"],
-      ["6時", "ろくじ"], ["4時", "よじ"], ["5人", "ごにん"], ["1分", "いっぷん"], ["1曲", "いっきょく"],
-      ["卒業", "そつぎょう"], ["漢字", "かんじ"], ["食事", "しょくじ"], ["電気", "でんき"],
-      ["部屋", "へや"], ["今週", "こんしゅう"], ["写真", "しゃしん"], ["勉強", "べんきょう"],
-      ["無理", "むり"], ["来年", "らいねん"], ["家族", "かぞく"], ["駅員", "えきいん"],
-      ["辞書", "じしょ"], ["自分", "じぶん"], ["毎日", "まいにち"], ["朝", "あさ"],
-      ["夜", "よる"], ["友達", "ともだち"], ["旅行", "りょこう"], ["荷物", "にもつ"],
-      ["準備", "じゅんび"], ["風邪", "かぜ"], ["お風呂", "おふろ"], ["来週", "らいしゅう"],
-      ["免許", "めんきょ"], ["運転", "うんてん"], ["お酒", "おさけ"], ["歴史", "れきし"],
-      ["京都", "きょうと"], ["音楽", "おんがく"], ["会社", "かいしゃ"], ["試合", "しあい"],
-      ["中止", "ちゅうし"], ["仕事", "しごと"], ["掃除", "そうじ"], ["洗濯", "せんたく"],
-      ["料理", "りょうり"], ["質問", "しつもん"], ["両親", "りょうしん"], ["手紙", "てがみ"],
-      ["歌舞伎", "かぶき"], ["授業", "じゅぎょう"], ["納豆", "なっとう"], ["練習", "れんしゅう"],
-      ["散歩", "さんぽ"], ["紹介", "しょうかい"], ["電話", "でんわ"], ["会議", "かいぎ"],
-      ["禁煙", "きんえん"], ["現金", "げんきん"], ["牛乳", "ぎゅうにゅう"], ["生活", "せいかつ"],
-      ["布団", "ふとん"], ["野菜", "やさい"], ["田中", "たなか"], ["山田", "やまだ"],
-      ["問題", "もんだい"], ["半分", "はんぶん"], ["教室", "きょうしつ"], ["学生", "がくせい"],
-      ["先生", "せんせい"], ["昨日", "きのう"], ["今日中", "きょうじゅう"], ["今日", "きょう"],
-      ["明日", "あした"], ["今晩", "こんばん"], ["来月", "らいげつ"], ["先月", "せんげつ"],
-      ["毎朝", "まいあさ"], ["何度", "なんど"], ["病院", "びょういん"], ["大学", "だいがく"],
-      ["返事", "へんじ"], ["公園", "こうえん"], ["お金", "おかね"], ["映画", "えいが"],
-      ["天気", "てんき"], ["時間", "じかん"], ["午後", "ごご"], ["午前", "ごぜん"],
-      ["世界", "せかい"], ["一度", "いちど"], ["全部", "ぜんぶ"], ["全然", "ぜんぜん"],
-      ["大切", "たいせつ"], ["邪魔", "じゃま"], ["外国", "がいこく"], ["名前", "なまえ"],
-      ["連絡", "れんらく"], ["値段", "ねだん"], ["新しい", "あたらしい"], ["汚い", "きたない"],
-      ["早く", "はやく"], ["早い", "はやい"], ["痛い", "いたい"], ["暗い", "くらい"],
-      ["暑い", "あつい"], ["涼しい", "すずしい"], ["寒い", "さむい"], ["寒くて", "さむくて"],
-      ["暖かい", "あたたかい"], ["忙しい", "いそがしい"], ["忙しくて", "いそがしくて"],
-      ["短い", "みじかい"], ["短く", "みじかく"], ["深い", "ふかい"], ["深くて", "ふかくて"],
-      ["危ない", "あぶない"], ["古い", "ふるい"], ["眠い", "ねむい"], ["高い", "たかい"],
-      ["硬い", "かたい"], ["硬くて", "かたくて"], ["難しい", "むずかしい"], ["難しく", "むずかしく"],
-      ["弱い", "よわい"], ["大きい", "おおきい"], ["小さい", "ちいさい"], ["安い", "やすい"],
-      ["上手", "じょうず"], ["下手", "へた"], ["元気", "げんき"], ["有名", "ゆうめい"],
-      ["親切", "しんせつ"], ["静か", "しずか"], ["便利", "べんり"], ["暇", "ひま"],
-      ["好き", "すき"], ["嫌い", "きらい"], ["送りました", "おくりました"], ["働いて", "はたらいて"],
-      ["働く", "はたらく"], ["読んで", "よんで"], ["読む", "よむ"], ["読めない", "よめない"],
-      ["洗い", "あらい"], ["洗う", "あらう"], ["洗った", "あらった"], ["飲んで", "のんで"],
-      ["飲む", "のむ"], ["飲んだ", "のんだ"], ["飲み", "のみ"], ["撮りたい", "とりたい"],
-      ["撮る", "とる"], ["撮った", "とった"], ["疲れた", "つかれた"], ["疲れる", "つかれる"],
-      ["調べる", "しらべる"], ["調べた", "しらべた"], ["入る", "はいる"], ["入った", "はいった"],
-      ["泳ぐ", "およぐ"], ["泳いだ", "およいだ"], ["着る", "きる"], ["着た", "きた"],
-      ["降る", "ふる"], ["降った", "ふった"], ["起きる", "おきる"], ["起きた", "おきた"],
-      ["起きて", "おきて"], ["寝る", "ねる"], ["寝て", "ねて"], ["借りる", "かりる"],
-      ["借りた", "かりた"], ["登る", "のぼる"], ["登った", "のぼった"], ["遅い", "おそい"],
-      ["遅れる", "おくれる"], ["渡る", "わたる"], ["渡った", "わたった"], ["切る", "きる"],
-      ["切った", "きった"], ["取る", "とる"], ["知る", "しる"], ["知りたい", "しりたい"],
-      ["聞く", "きく"], ["聞いた", "きいた"], ["歌う", "うたう"], ["慣れる", "なれる"],
-      ["慣れて", "なれて"], ["終わる", "おわる"], ["終わった", "おわった"], ["壊れる", "こわれる"],
-      ["壊れた", "こわれた"], ["壊れて", "こわれて"], ["書く", "かく"], ["書いた", "かいた"],
-      ["書いて", "かいて"], ["書けません", "かけません"], ["食べる", "たべる"], ["食べた", "たべた"],
-      ["食べます", "たべます"], ["座る", "すわる"], ["会う", "あう"], ["会った", "あった"],
-      ["待つ", "まつ"], ["待って", "まって"], ["治る", "なおる"], ["直る", "なおる"],
-      ["覚える", "おぼえる"], ["触る", "さわる"], ["焼く", "やく"], ["返す", "かえす"],
-      ["呼ぶ", "よぶ"], ["呼びたい", "よびたい"], ["開く", "あく"], ["閉める", "しめる"],
-      ["閉めました", "しめました"], ["話す", "はなす"], ["話せません", "はなせません"],
+      ["飲み物", "のみもの"], ["買い物", "かいもの"], ["卒業", "そつぎょう"], ["漢字", "かんじ"],
+      ["食事", "しょくじ"], ["電気", "でんき"], ["部屋", "へや"], ["今週", "こんしゅう"],
+      ["写真", "しゃしん"], ["勉強", "べんきょう"], ["無理", "むり"], ["来年", "らいねん"],
+      ["家族", "かぞく"], ["駅員", "えきいん"], ["辞書", "じしょ"], ["自分", "じぶん"],
+      ["毎日", "まいにち"], ["朝", "あさ"], ["夜", "よる"], ["友達", "ともだち"],
+      ["旅行", "りょこう"], ["荷物", "にもつ"], ["準備", "じゅんび"], ["風邪", "かぜ"],
+      ["お風呂", "おふろ"], ["来週", "らいしゅう"], ["免許", "めんきょ"], ["運転", "うんてん"],
+      ["お酒", "おさけ"], ["歴史", "れきし"], ["京都", "きょうと"], ["音楽", "おんがく"],
+      ["会社", "かいしゃ"], ["試合", "しあい"], ["中止", "ちゅうし"], ["仕事", "しごと"],
+      ["掃除", "そうじ"], ["洗濯", "せんたく"], ["料理", "りょうり"], ["質問", "しつもん"],
+      ["両親", "りょうしん"], ["手紙", "てがみ"], ["歌舞伎", "かぶき"], ["授業", "じゅぎょう"],
+      ["納豆", "なっとう"], ["練習", "れんしゅう"], ["散歩", "さんぽ"], ["紹介", "しょうかい"],
+      ["電話", "でんわ"], ["会議", "かいぎ"], ["禁煙", "きんえん"], ["現金", "げんきん"],
+      ["牛乳", "ぎゅうにゅう"], ["生活", "せいかつ"], ["布団", "ふとん"], ["野菜", "やさい"],
+      ["田中", "たなか"], ["山田", "やまだ"], ["問題", "もんだい"], ["半分", "はんぶん"],
+      ["教室", "きょうしつ"], ["学生", "がくせい"], ["先生", "せんせい"], ["昨日", "きのう"],
+      ["今日中", "きょうじゅう"], ["今日", "きょう"], ["明日", "あした"], ["今晩", "こんばん"],
+      ["来月", "らいげつ"], ["先月", "せんげつ"], ["毎朝", "まいあさ"], ["何度", "なんど"],
+      ["病院", "びょういん"], ["大学", "だいがく"], ["返事", "へんじ"], ["公園", "こうえん"],
+      ["お金", "おかね"], ["映画", "えいが"], ["天気", "てんき"], ["時間", "じかん"],
+      ["午後", "ごご"], ["午前", "ごぜん"], ["世界", "せかい"], ["一度", "いちど"],
+      ["全部", "ぜんぶ"], ["全然", "ぜんぜん"], ["大切", "たいせつ"], ["邪魔", "じゃま"],
+      ["外国", "がいこく"], ["名前", "なまえ"], ["連絡", "れんらく"], ["値段", "ねだん"],
+      ["新しい", "あたらしい"], ["汚い", "きたない"], ["早く", "はやく"], ["早い", "はやい"],
+      ["痛い", "いたい"], ["暗い", "くらい"], ["暑い", "あつい"], ["涼しい", "すずしい"],
+      ["寒い", "さむい"], ["寒くて", "さむくて"], ["暖かい", "あたたかい"], ["忙しい", "いそがしい"],
+      ["忙しくて", "いそがしくて"], ["短い", "みじかい"], ["短く", "みじかく"], ["深い", "ふかい"],
+      ["深くて", "ふかくて"], ["危ない", "あぶない"], ["古い", "ふるい"], ["眠い", "ねむい"],
+      ["高い", "たかい"], ["硬い", "かたい"], ["硬くて", "かたくて"], ["難しい", "むずかしい"],
+      ["難しく", "むずかしく"], ["弱い", "よわい"], ["大きい", "おおきい"], ["小さい", "ちいさい"],
+      ["安い", "やすい"], ["上手", "じょうず"], ["下手", "へた"], ["元気", "げんき"],
+      ["有名", "ゆうめい"], ["親切", "しんせつ"], ["静か", "しずか"], ["便利", "べんり"],
+      ["暇", "ひま"], ["好き", "すき"], ["嫌い", "きらい"], ["送りました", "おくりました"],
+      ["働いて", "はたらいて"], ["働く", "はたらく"], ["読んで", "よんで"], ["読む", "よむ"],
+      ["読めない", "よめない"], ["洗い", "あらい"], ["洗う", "あらう"], ["洗った", "あらった"],
+      ["飲んで", "のんで"], ["飲む", "のむ"], ["飲んだ", "のんだ"], ["飲み", "のみ"],
+      ["撮りたい", "とりたい"], ["撮る", "とる"], ["撮った", "とった"], ["疲れた", "つかれた"],
+      ["疲れる", "つかれる"], ["調べる", "しらべる"], ["調べた", "しらべた"], ["入る", "はいる"],
+      ["入った", "はいった"], ["泳ぐ", "およぐ"], ["泳いだ", "およいだ"], ["着る", "きる"],
+      ["着た", "きた"], ["降る", "ふる"], ["降った", "ふった"], ["起きる", "おきる"],
+      ["起きた", "おきた"], ["起きて", "おきて"], ["寝る", "ねる"], ["寝て", "ねて"],
+      ["借りる", "かりる"], ["借りた", "かりた"], ["登る", "のぼる"], ["登った", "のぼった"],
+      ["遅い", "おそい"], ["遅れる", "おくれる"], ["渡る", "わたる"], ["渡った", "わたった"],
+      ["切る", "きる"], ["切った", "きった"], ["取る", "とる"], ["知る", "しる"],
+      ["知りたい", "しりたい"], ["聞く", "きく"], ["聞いた", "きいた"], ["歌う", "うたう"],
+      ["慣れる", "なれる"], ["慣れて", "なれて"], ["終わる", "おわる"], ["終わった", "おわった"],
+      ["壊れる", "こわれる"], ["壊れた", "こわれた"], ["壊れて", "こわれて"], ["書く", "かく"],
+      ["書いた", "かいた"], ["書いて", "かいて"], ["書けません", "かけません"], ["食べる", "たべる"],
+      ["食べた", "たべた"], ["食べます", "たべます"], ["座る", "すわる"], ["会う", "あう"],
+      ["会った", "あった"], ["待つ", "まつ"], ["待って", "まって"], ["治る", "なおる"],
+      ["直る", "なおる"], ["覚える", "おぼえる"], ["触る", "さわる"], ["焼く", "やく"],
+      ["返す", "かえす"], ["呼ぶ", "よぶ"], ["呼びたい", "よびたい"], ["開く", "あく"],
+      ["閉める", "しめる"], ["閉めました", "しめました"], ["話す", "はなす"], ["話せません", "はなせません"],
       ["見る", "みる"], ["見た", "みた"], ["見える", "みえる"], ["見えます", "みえます"],
       ["行く", "いく"], ["行った", "いった"], ["行き", "いき"], ["来る", "くる"],
       ["来た", "きた"], ["来て", "きて"], ["帰る", "かえる"], ["帰った", "かえった"],
@@ -1628,9 +1628,98 @@
       ["左", "ひだり"], ["上", "うえ"], ["下", "した"]
     ];
 
-    const PROMPT_FURIGANA_DICT = [...PROMPT_FURIGANA_RAW].sort((a, b) => b[0].length - a[0].length);
+    const SORTED_KANJI_VOCAB = [...KANJI_VOCAB_READINGS].sort((a, b) => b[0].length - a[0].length);
 
-    function renderPromptWithFurigana(rawPrompt) {
+    function isAsciiOrFullwidthDigit(ch) {
+      const code = ch.charCodeAt(0);
+      return (code >= 0x30 && code <= 0x39) || (code >= 0xff10 && code <= 0xff19);
+    }
+
+    function normalizeDigitAscii(ch) {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xff10 && code <= 0xff19) {
+        return String.fromCharCode(code - 0xfee0);
+      }
+      return ch;
+    }
+
+    function getCounterKanjiReadingAfterNumber(numDigitsStr, counterKanji) {
+      const lastDigit = numDigitsStr.slice(-1);
+      const lastTwo = numDigitsStr.slice(-2);
+      if (counterKanji === "分") {
+        if (lastTwo === "10" || lastDigit === "0" || lastDigit === "1" || lastDigit === "3" || lastDigit === "4" || lastDigit === "6" || lastDigit === "8") {
+          return "ぷん";
+        }
+        return "ふん";
+      }
+      if (counterKanji === "円") return "えん";
+      if (counterKanji === "歳") return "さい";
+      if (counterKanji === "階") return "かい";
+      if (counterKanji === "曲") return "きょく";
+      if (counterKanji === "字") return "じ";
+      if (counterKanji === "人") {
+        if (numDigitsStr === "1") return "ひとり";
+        if (numDigitsStr === "2") return "ふたり";
+        return "にん";
+      }
+      if (counterKanji === "時") return "じ";
+      if (counterKanji === "週間") return "しゅうかん";
+      if (counterKanji === "時間") return "じかん";
+      if (counterKanji === "ヶ月" || counterKanji === "か月") return "かげつ";
+      if (counterKanji === "日") return "にち";
+      if (counterKanji === "年") return "ねん";
+      if (counterKanji === "月") return "がつ";
+      if (counterKanji === "億") return "おく";
+      if (counterKanji === "万") return "まん";
+      return null;
+    }
+
+    // Strips leading/trailing kana so <ruby> wraps ONLY Kanji characters
+    function formatWordWithKanjiOnlyRuby(surface, reading) {
+      const sChars = Array.from(surface);
+      const rChars = Array.from(reading);
+
+      let prefixLen = 0;
+      while (
+        prefixLen < sChars.length &&
+        prefixLen < rChars.length &&
+        !isKanjiChar(sChars[prefixLen]) &&
+        katakanaToHiragana(sChars[prefixLen]) === katakanaToHiragana(rChars[prefixLen])
+      ) {
+        prefixLen++;
+      }
+
+      let suffixLen = 0;
+      while (
+        suffixLen < (sChars.length - prefixLen) &&
+        suffixLen < (rChars.length - prefixLen) &&
+        !isKanjiChar(sChars[sChars.length - 1 - suffixLen]) &&
+        katakanaToHiragana(sChars[sChars.length - 1 - suffixLen]) === katakanaToHiragana(rChars[rChars.length - 1 - suffixLen])
+      ) {
+        suffixLen++;
+      }
+
+      const prefixStr = sChars.slice(0, prefixLen).join("");
+      const suffixStr = suffixLen > 0 ? sChars.slice(sChars.length - suffixLen).join("") : "";
+      const coreSurface = sChars.slice(prefixLen, sChars.length - suffixLen);
+      const coreReading = rChars.slice(prefixLen, rChars.length - suffixLen);
+
+      if (!coreSurface.length) return escapeHtml(surface);
+
+      if (coreSurface.length === 3 && isKanjiChar(coreSurface[0]) && !isKanjiChar(coreSurface[1]) && isKanjiChar(coreSurface[2])) {
+        const midKana = katakanaToHiragana(coreSurface[1]);
+        const midIdx = coreReading.findIndex((ch, idx) => idx > 0 && idx < coreReading.length - 1 && katakanaToHiragana(ch) === midKana);
+        if (midIdx > 0) {
+          const r1 = coreReading.slice(0, midIdx).join("");
+          const r2 = coreReading.slice(midIdx + 1).join("");
+          return `${escapeHtml(prefixStr)}<ruby class="jp-font">${escapeHtml(coreSurface[0])}<rt>${escapeHtml(r1)}</rt></ruby>${escapeHtml(coreSurface[1])}<ruby class="jp-font">${escapeHtml(coreSurface[2])}<rt>${escapeHtml(r2)}</rt></ruby>${escapeHtml(suffixStr)}`;
+        }
+      }
+
+      return `${escapeHtml(prefixStr)}<ruby class="jp-font">${escapeHtml(coreSurface.join(""))}<rt>${escapeHtml(coreReading.join(""))}</rt></ruby>${escapeHtml(suffixStr)}`;
+    }
+
+    function renderQuestionWithKanjiRuby(rawPrompt) {
       const text = String(rawPrompt || "");
       if (!text) return "-";
 
@@ -1639,6 +1728,55 @@
       const len = text.length;
 
       while (i < len) {
+        // 1. Keep digits plain and attach Kanji-only furigana to following counter
+        if (isAsciiOrFullwidthDigit(text[i])) {
+          let dEnd = i;
+          let asciiDigits = "";
+          while (dEnd < len && isAsciiOrFullwidthDigit(text[dEnd])) {
+            asciiDigits += normalizeDigitAscii(text[dEnd]);
+            dEnd++;
+          }
+          html += escapeHtml(text.slice(i, dEnd));
+          i = dEnd;
+
+          if (text.startsWith("億円", i)) {
+            html += `<ruby class="jp-font">億<rt>おく</rt></ruby><ruby class="jp-font">円<rt>えん</rt></ruby>`;
+            i += 2;
+            continue;
+          }
+          if (text.startsWith("万円", i)) {
+            html += `<ruby class="jp-font">万<rt>まん</rt></ruby><ruby class="jp-font">円<rt>えん</rt></ruby>`;
+            i += 2;
+            continue;
+          }
+          const multiCounters = ["週間", "時間", "ヶ月", "か月"];
+          let matchedMulti = false;
+          for (const mc of multiCounters) {
+            if (text.startsWith(mc, i)) {
+              const cRead = getCounterKanjiReadingAfterNumber(asciiDigits, mc);
+              if (cRead) {
+                html += formatWordWithKanjiOnlyRuby(mc, cRead);
+                i += mc.length;
+                matchedMulti = true;
+                break;
+              }
+            }
+          }
+          if (matchedMulti) continue;
+
+          if (i < len && isKanjiChar(text[i])) {
+            const singleCounter = text[i];
+            const cRead = getCounterKanjiReadingAfterNumber(asciiDigits, singleCounter);
+            if (cRead) {
+              html += `<ruby class="jp-font">${escapeHtml(singleCounter)}<rt>${escapeHtml(cRead)}</rt></ruby>`;
+              i += 1;
+              continue;
+            }
+          }
+          continue;
+        }
+
+        // 2. Manual bracket override directly on Kanji: 漢字[ふりがな] or 漢字（ふりがな）
         if (isKanjiChar(text[i])) {
           let kEnd = i;
           while (kEnd < len && isKanjiChar(text[kEnd])) kEnd++;
@@ -1659,9 +1797,10 @@
           }
         }
 
+        // 3. Dictionary match with automatic okurigana stripping so <ruby> wraps ONLY Kanji
         let matchedEntry = null;
-        for (let d = 0; d < PROMPT_FURIGANA_DICT.length; d++) {
-          const entry = PROMPT_FURIGANA_DICT[d];
+        for (let d = 0; d < SORTED_KANJI_VOCAB.length; d++) {
+          const entry = SORTED_KANJI_VOCAB[d];
           if (text.startsWith(entry[0], i)) {
             matchedEntry = entry;
             break;
@@ -1669,7 +1808,7 @@
         }
 
         if (matchedEntry) {
-          html += `<ruby class="jp-font">${escapeHtml(matchedEntry[0])}<rt>${escapeHtml(matchedEntry[1])}</rt></ruby>`;
+          html += formatWordWithKanjiOnlyRuby(matchedEntry[0], matchedEntry[1]);
           i += matchedEntry[0].length;
           continue;
         }
@@ -3623,7 +3762,7 @@
           <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div>Paket Aktif: <span class="text-crimson-700 font-black">${questions.length} Soal</span> (${ptsPerItem} Poin/Soal = 100 Poin)</div>
-              <div class="text-neutral-600 font-medium mt-0.5">Gunakan tombol <strong>Impor Soal Massal (Copy-Paste)</strong> di atas untuk menempel 50 soal &amp; kunci jawaban sekaligus ke paket ini.</div>
+              <div class="text-neutral-600 font-medium mt-0.5">Gunakan tombol <strong>Impor Soal Massal (Copy-Paste)</strong> di atas untuk menempel 50 soal &amp; kunci jawaban sekaligus. Furigana kecil otomatis muncul khusus pada karakter Kanji soal (tidak pada angka/okurigana maupun opsi A–D).</div>
             </div>
             <button type="button" onclick="openBunpouBulkImportModal()" class="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-black uppercase tracking-wider shrink-0">
               Impor 50 Soal Sekarang
@@ -3650,7 +3789,7 @@
                   </div>
                 </div>
                 <input type="text" value="${escapeHtml(q.prompt || "")}" oninput="updateBunpouField(${idx}, 'prompt', this.value)"
-                  placeholder="Teks soal tata bahasa..." class="jp-font w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-gray-300 focus:border-crimson-600 focus:bg-white focus:outline-none text-sm font-bold">
+                  placeholder="Teks soal tata bahasa (otomatis furigana pada Kanji, atau tulis 漢字[ふりがな])..." class="jp-font w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-gray-300 focus:border-crimson-600 focus:bg-white focus:outline-none text-sm font-bold">
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                   <input type="text" value="${escapeHtml(q.optA || "")}" oninput="updateBunpouField(${idx}, 'optA', this.value)" placeholder="Pilihan A"
                     class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">
@@ -4589,7 +4728,7 @@
                       <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
                       <span class="text-[11px] font-bold text-neutral-400">${ptsLabel}点</span>
                     </div>
-                    <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-[2.25]">${renderPromptWithFurigana(q.prompt || "-")}</div>
+                    <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-[2.3]">${renderQuestionWithKanjiRuby(q.prompt || "-")}</div>
                     ${renderStudentMcChoices(key, { ...q, hasOptD: Boolean(q.optD && String(q.optD).trim() !== "") })}
                   </div>
                 `;
