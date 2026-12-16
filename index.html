@@ -66,6 +66,16 @@
     .logo-rounded {
       font-family: 'M PLUS Rounded 1c', sans-serif;
     }
+    ruby {
+      ruby-align: center;
+    }
+    ruby rt {
+      font-size: 0.56em;
+      font-weight: 700;
+      color: #52525B;
+      letter-spacing: 0;
+      line-height: 1;
+    }
 
     @keyframes futuristicLedPulse {
       0%, 100% {
@@ -915,6 +925,8 @@
       activeStudentScreen: "waiting",
       isExamActive: false,
       isSubmitting: false,
+      isPageUnloading: false,
+      resumeGraceUntil: 0,
       isCurrentlyAway: false,
       lastViolationTimestamp: 0,
       micPermissionGraceUntil: 0,
@@ -951,7 +963,7 @@
     }
 
     // ---------------------------------------------------------
-    // AUTO-SAVE & AUTO-RESUME ANTI-REFRESH ("tomonari_active_exam_v1")
+    // UNLIMITED REFRESH AUTO-SAVE & AUTO-RESUME ("tomonari_active_exam_v1")
     // ---------------------------------------------------------
     function saveActiveExamSnapshot() {
       if (!state.isExamActive || state.isSubmitting) return;
@@ -989,7 +1001,6 @@
         const val = answers[key];
         if (val === null || val === undefined) return;
 
-        // 1. Radio MCQ (A_idx, E_idx, F_idx, G_idx, H_idx, bunpou_idx)
         if (typeof val === "string") {
           const radios = container.querySelectorAll(`input[type="radio"][name="${key}"]`);
           if (radios.length > 0) {
@@ -1000,7 +1011,6 @@
           }
         }
 
-        // 2. Kanji reading & meaning (q_idx object in 小テスト)
         if (typeof val === "object" && key.startsWith("q_")) {
           const idxStr = key.slice(2);
           const readInp = container.querySelector(`input[oninput*="recordStudentKanjiAnswer(${idxStr}, 'reading'"]`);
@@ -1010,7 +1020,6 @@
           return;
         }
 
-        // 3. Text input or textarea
         if (typeof val === "string") {
           const fieldEl = container.querySelector(`input[oninput*="recordStudentAnswer('${key}'"], textarea[oninput*="recordStudentAnswer('${key}'"]`);
           if (fieldEl) {
@@ -1019,7 +1028,6 @@
         }
       });
 
-      // 4. Restore locked green Kanji highlights & feedback in 音読チェック
       if (state.examMode === "ondoku") {
         const idx = Number(state.selectedOndokuPassageIndex || 0);
         const hasLocked = state.lockedOndokuGreen && state.lockedOndokuGreen[idx] && Object.keys(state.lockedOndokuGreen[idx]).some(k => state.lockedOndokuGreen[idx][k]);
@@ -1075,15 +1083,17 @@
 
       state.studentAnswers = (snap.studentAnswers && typeof snap.studentAnswers === "object") ? snap.studentAnswers : {};
       state.lockedOndokuGreen = (snap.lockedOndokuGreen && typeof snap.lockedOndokuGreen === "object") ? snap.lockedOndokuGreen : {};
-      state.violations = Number(snap.violations || 0);
+      state.violations = Math.min(MAX_TAB_VIOLATIONS, Number(snap.violations || 0));
       state.examDeadlineMs = Number(snap.examDeadlineMs || 0);
 
       const remainingSec = Math.ceil((state.examDeadlineMs - Date.now()) / 1000);
 
       state.isExamActive = true;
       state.isSubmitting = false;
+      state.isPageUnloading = false;
+      state.resumeGraceUntil = Date.now() + 3000;
       state.isCurrentlyAway = false;
-      state.lastViolationTimestamp = 0;
+      state.lastViolationTimestamp = Date.now();
       state.micPermissionGraceUntil = 0;
       state.timerSeconds = Math.max(0, remainingSec);
 
@@ -1428,8 +1438,25 @@
         .replace(/'/g, "&#039;");
     }
 
+    function normalizeWhitespaceSingleLine(str) {
+      let out = "";
+      let lastSpace = false;
+      for (const ch of String(str || "").trim()) {
+        if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "　") {
+          if (!lastSpace) {
+            out += " ";
+            lastSpace = true;
+          }
+        } else {
+          out += ch;
+          lastSpace = false;
+        }
+      }
+      return out.trim();
+    }
+
     function normalizeClassLabel(rawClass) {
-      const cleaned = String(rawClass || "").trim().split(/\s+/).join(" ");
+      const cleaned = normalizeWhitespaceSingleLine(rawClass);
       if (!cleaned) return "TANPA KELAS";
       return cleaned.toUpperCase();
     }
@@ -1510,6 +1537,148 @@
         if (isKanjiChar(ch)) return true;
       }
       return false;
+    }
+
+    // ---------------------------------------------------------
+    // FURIGANA RENDERER FOR QUESTION PROMPTS ONLY (NEVER OPTIONS)
+    // ---------------------------------------------------------
+    const PROMPT_FURIGANA_RAW = [
+      ["世界旅行", "せかいりょこう"], ["夏休み", "なつやすみ"], ["昼休み", "ひるやすみ"], ["美術館", "びじゅつかん"],
+      ["図書館", "としょかん"], ["冷蔵庫", "れいぞうこ"], ["北海道", "ほっかいどう"], ["飛行機", "ひこうき"],
+      ["自転車", "じてんしゃ"], ["誕生日", "たんじょうび"], ["日曜日", "にちようび"], ["金曜日", "きんようび"],
+      ["日本語", "にほんご"], ["富士山", "ふじさん"], ["新幹線", "しんかんせん"], ["食べ物", "たべもの"],
+      ["飲み物", "のみもの"], ["買い物", "かいもの"], ["1000字", "せんじ"], ["100メートル", "ひゃくメートル"],
+      ["18歳", "じゅうはっさい"], ["1億円", "いちおくえん"], ["2週間", "にしゅうかん"], ["30分", "さんじゅっぷん"],
+      ["10分前", "じゅっぷんまえ"], ["10分", "じゅっぷん"], ["3時間", "さんじかん"], ["11時", "じゅういちじ"],
+      ["6時", "ろくじ"], ["4時", "よじ"], ["5人", "ごにん"], ["1分", "いっぷん"], ["1曲", "いっきょく"],
+      ["卒業", "そつぎょう"], ["漢字", "かんじ"], ["食事", "しょくじ"], ["電気", "でんき"],
+      ["部屋", "へや"], ["今週", "こんしゅう"], ["写真", "しゃしん"], ["勉強", "べんきょう"],
+      ["無理", "むり"], ["来年", "らいねん"], ["家族", "かぞく"], ["駅員", "えきいん"],
+      ["辞書", "じしょ"], ["自分", "じぶん"], ["毎日", "まいにち"], ["朝", "あさ"],
+      ["夜", "よる"], ["友達", "ともだち"], ["旅行", "りょこう"], ["荷物", "にもつ"],
+      ["準備", "じゅんび"], ["風邪", "かぜ"], ["お風呂", "おふろ"], ["来週", "らいしゅう"],
+      ["免許", "めんきょ"], ["運転", "うんてん"], ["お酒", "おさけ"], ["歴史", "れきし"],
+      ["京都", "きょうと"], ["音楽", "おんがく"], ["会社", "かいしゃ"], ["試合", "しあい"],
+      ["中止", "ちゅうし"], ["仕事", "しごと"], ["掃除", "そうじ"], ["洗濯", "せんたく"],
+      ["料理", "りょうり"], ["質問", "しつもん"], ["両親", "りょうしん"], ["手紙", "てがみ"],
+      ["歌舞伎", "かぶき"], ["授業", "じゅぎょう"], ["納豆", "なっとう"], ["練習", "れんしゅう"],
+      ["散歩", "さんぽ"], ["紹介", "しょうかい"], ["電話", "でんわ"], ["会議", "かいぎ"],
+      ["禁煙", "きんえん"], ["現金", "げんきん"], ["牛乳", "ぎゅうにゅう"], ["生活", "せいかつ"],
+      ["布団", "ふとん"], ["野菜", "やさい"], ["田中", "たなか"], ["山田", "やまだ"],
+      ["問題", "もんだい"], ["半分", "はんぶん"], ["教室", "きょうしつ"], ["学生", "がくせい"],
+      ["先生", "せんせい"], ["昨日", "きのう"], ["今日中", "きょうじゅう"], ["今日", "きょう"],
+      ["明日", "あした"], ["今晩", "こんばん"], ["来月", "らいげつ"], ["先月", "せんげつ"],
+      ["毎朝", "まいあさ"], ["何度", "なんど"], ["病院", "びょういん"], ["大学", "だいがく"],
+      ["返事", "へんじ"], ["公園", "こうえん"], ["お金", "おかね"], ["映画", "えいが"],
+      ["天気", "てんき"], ["時間", "じかん"], ["午後", "ごご"], ["午前", "ごぜん"],
+      ["世界", "せかい"], ["一度", "いちど"], ["全部", "ぜんぶ"], ["全然", "ぜんぜん"],
+      ["大切", "たいせつ"], ["邪魔", "じゃま"], ["外国", "がいこく"], ["名前", "なまえ"],
+      ["連絡", "れんらく"], ["値段", "ねだん"], ["新しい", "あたらしい"], ["汚い", "きたない"],
+      ["早く", "はやく"], ["早い", "はやい"], ["痛い", "いたい"], ["暗い", "くらい"],
+      ["暑い", "あつい"], ["涼しい", "すずしい"], ["寒い", "さむい"], ["寒くて", "さむくて"],
+      ["暖かい", "あたたかい"], ["忙しい", "いそがしい"], ["忙しくて", "いそがしくて"],
+      ["短い", "みじかい"], ["短く", "みじかく"], ["深い", "ふかい"], ["深くて", "ふかくて"],
+      ["危ない", "あぶない"], ["古い", "ふるい"], ["眠い", "ねむい"], ["高い", "たかい"],
+      ["硬い", "かたい"], ["硬くて", "かたくて"], ["難しい", "むずかしい"], ["難しく", "むずかしく"],
+      ["弱い", "よわい"], ["大きい", "おおきい"], ["小さい", "ちいさい"], ["安い", "やすい"],
+      ["上手", "じょうず"], ["下手", "へた"], ["元気", "げんき"], ["有名", "ゆうめい"],
+      ["親切", "しんせつ"], ["静か", "しずか"], ["便利", "べんり"], ["暇", "ひま"],
+      ["好き", "すき"], ["嫌い", "きらい"], ["送りました", "おくりました"], ["働いて", "はたらいて"],
+      ["働く", "はたらく"], ["読んで", "よんで"], ["読む", "よむ"], ["読めない", "よめない"],
+      ["洗い", "あらい"], ["洗う", "あらう"], ["洗った", "あらった"], ["飲んで", "のんで"],
+      ["飲む", "のむ"], ["飲んだ", "のんだ"], ["飲み", "のみ"], ["撮りたい", "とりたい"],
+      ["撮る", "とる"], ["撮った", "とった"], ["疲れた", "つかれた"], ["疲れる", "つかれる"],
+      ["調べる", "しらべる"], ["調べた", "しらべた"], ["入る", "はいる"], ["入った", "はいった"],
+      ["泳ぐ", "およぐ"], ["泳いだ", "およいだ"], ["着る", "きる"], ["着た", "きた"],
+      ["降る", "ふる"], ["降った", "ふった"], ["起きる", "おきる"], ["起きた", "おきた"],
+      ["起きて", "おきて"], ["寝る", "ねる"], ["寝て", "ねて"], ["借りる", "かりる"],
+      ["借りた", "かりた"], ["登る", "のぼる"], ["登った", "のぼった"], ["遅い", "おそい"],
+      ["遅れる", "おくれる"], ["渡る", "わたる"], ["渡った", "わたった"], ["切る", "きる"],
+      ["切った", "きった"], ["取る", "とる"], ["知る", "しる"], ["知りたい", "しりたい"],
+      ["聞く", "きく"], ["聞いた", "きいた"], ["歌う", "うたう"], ["慣れる", "なれる"],
+      ["慣れて", "なれて"], ["終わる", "おわる"], ["終わった", "おわった"], ["壊れる", "こわれる"],
+      ["壊れた", "こわれた"], ["壊れて", "こわれて"], ["書く", "かく"], ["書いた", "かいた"],
+      ["書いて", "かいて"], ["書けません", "かけません"], ["食べる", "たべる"], ["食べた", "たべた"],
+      ["食べます", "たべます"], ["座る", "すわる"], ["会う", "あう"], ["会った", "あった"],
+      ["待つ", "まつ"], ["待って", "まって"], ["治る", "なおる"], ["直る", "なおる"],
+      ["覚える", "おぼえる"], ["触る", "さわる"], ["焼く", "やく"], ["返す", "かえす"],
+      ["呼ぶ", "よぶ"], ["呼びたい", "よびたい"], ["開く", "あく"], ["閉める", "しめる"],
+      ["閉めました", "しめました"], ["話す", "はなす"], ["話せません", "はなせません"],
+      ["見る", "みる"], ["見た", "みた"], ["見える", "みえる"], ["見えます", "みえます"],
+      ["行く", "いく"], ["行った", "いった"], ["行き", "いき"], ["来る", "くる"],
+      ["来た", "きた"], ["来て", "きて"], ["帰る", "かえる"], ["帰った", "かえった"],
+      ["出る", "でる"], ["出た", "でた"], ["出ます", "でます"], ["乗る", "のる"],
+      ["乗った", "のった"], ["乗ります", "のります"], ["買う", "かう"], ["買った", "かった"],
+      ["買いました", "かいました"], ["売る", "うる"], ["売った", "うった"], ["作る", "つくる"],
+      ["作った", "つくった"], ["弾く", "ひく"], ["建てる", "たてる"], ["履く", "はく"],
+      ["履いた", "はいた"], ["掛けた", "かけた"], ["消す", "けす"], ["消した", "けした"],
+      ["開けた", "あけた"], ["閉めた", "しめた"], ["貯まった", "たまった"], ["守る", "まもる"],
+      ["破る", "やぶる"], ["住んで", "すんで"], ["教えて", "おしえて"], ["少し", "すこし"],
+      ["私", "わたし"], ["彼", "かれ"], ["頭", "あたま"], ["薬", "くすり"],
+      ["道", "みち"], ["窓", "まど"], ["風", "かぜ"], ["雨", "あめ"],
+      ["靴", "くつ"], ["星", "ほし"], ["川", "かわ"], ["水", "みず"],
+      ["橋", "はし"], ["髪", "かみ"], ["車", "くるま"], ["山", "やま"],
+      ["海", "うみ"], ["服", "ふく"], ["席", "せき"], ["肉", "にく"],
+      ["隣", "となり"], ["答え", "こたえ"], ["声", "こえ"], ["熱", "ねつ"],
+      ["鍵", "かぎ"], ["傘", "かさ"], ["体", "からだ"], ["歯", "は"],
+      ["家", "いえ"], ["駅", "えき"], ["国", "くに"], ["人", "ひと"],
+      ["日", "ひ"], ["手", "て"], ["字", "じ"], ["話", "はなし"],
+      ["紙", "かみ"], ["歌", "うた"], ["店", "みせ"], ["中", "なか"],
+      ["外", "そと"], ["前", "まえ"], ["後", "あと"], ["右", "みぎ"],
+      ["左", "ひだり"], ["上", "うえ"], ["下", "した"]
+    ];
+
+    const PROMPT_FURIGANA_DICT = [...PROMPT_FURIGANA_RAW].sort((a, b) => b[0].length - a[0].length);
+
+    function renderPromptWithFurigana(rawPrompt) {
+      const text = String(rawPrompt || "");
+      if (!text) return "-";
+
+      let html = "";
+      let i = 0;
+      const len = text.length;
+
+      while (i < len) {
+        if (isKanjiChar(text[i])) {
+          let kEnd = i;
+          while (kEnd < len && isKanjiChar(text[kEnd])) kEnd++;
+          const openBr = text[kEnd];
+          if (openBr === "（" || openBr === "(" || openBr === "[") {
+            const closeBr = openBr === "（" ? "）" : (openBr === "(" ? ")" : "]");
+            const closeIdx = text.indexOf(closeBr, kEnd + 1);
+            if (closeIdx > kEnd + 1 && closeIdx - kEnd <= 16) {
+              const readingPart = text.slice(kEnd + 1, closeIdx).trim();
+              const isAllKana = readingPart.length > 0 && Array.from(readingPart).every(ch => isHiraganaOrKatakana(ch));
+              if (isAllKana) {
+                const kanjiWord = text.slice(i, kEnd);
+                html += `<ruby class="jp-font">${escapeHtml(kanjiWord)}<rt>${escapeHtml(readingPart)}</rt></ruby>`;
+                i = closeIdx + 1;
+                continue;
+              }
+            }
+          }
+        }
+
+        let matchedEntry = null;
+        for (let d = 0; d < PROMPT_FURIGANA_DICT.length; d++) {
+          const entry = PROMPT_FURIGANA_DICT[d];
+          if (text.startsWith(entry[0], i)) {
+            matchedEntry = entry;
+            break;
+          }
+        }
+
+        if (matchedEntry) {
+          html += `<ruby class="jp-font">${escapeHtml(matchedEntry[0])}<rt>${escapeHtml(matchedEntry[1])}</rt></ruby>`;
+          i += matchedEntry[0].length;
+          continue;
+        }
+
+        html += escapeHtml(text[i]);
+        i += 1;
+      }
+
+      return html;
     }
 
     // Natural Bunsetsu Phrase Spacing using Intl.Segmenter('ja', { granularity: 'word' })
@@ -2438,7 +2607,7 @@
     }
 
     // ---------------------------------------------------------
-    // BUNPOU SMART BULK IMPORTER (COPY-PASTE QUESTIONS + KEYS)
+    // BUNPOU SMART BULK IMPORTER (CHARACTER-BASED PARSER)
     // ---------------------------------------------------------
     function openBunpouBulkImportModal() {
       const qInp = document.getElementById("bunpou-bulk-questions-input");
@@ -2479,33 +2648,23 @@
       return null;
     }
 
-    function isKeySeparatorChar(ch) {
-      return ch === " " || ch === "\t" || ch === "\r" || ch === "\n" ||
-        ch === "," || ch === "、" || ch === ";" || ch === "；" ||
-        ch === "(" || ch === ")" || ch === "（" || ch === "）" ||
-        ch === "." || ch === "．" || ch === ":" || ch === "：";
-    }
-
-    function splitKeyTokensSafe(str) {
-      const tokens = [];
-      let cur = "";
-      for (const ch of String(str || "")) {
-        if (isKeySeparatorChar(ch)) {
-          if (cur) {
-            tokens.push(cur);
-            cur = "";
-          }
-        } else {
-          cur += ch;
-        }
-      }
-      if (cur) tokens.push(cur);
-      return tokens;
-    }
-
     function parseBunpouAnswerKeysText(rawKeys) {
       const keyMap = {};
-      const tokens = splitKeyTokensSafe(rawKeys);
+      const separators = new Set([" ", "\t", "\r", "\n", ",", "、", ";", "；", "(", ")", "（", "）", ".", "．", ":", "："]);
+      const tokens = [];
+      let curTok = "";
+      for (const ch of String(rawKeys || "")) {
+        if (separators.has(ch)) {
+          if (curTok) {
+            tokens.push(curTok);
+            curTok = "";
+          }
+        } else {
+          curTok += ch;
+        }
+      }
+      if (curTok) tokens.push(curTok);
+
       for (let i = 0; i < tokens.length; i++) {
         const cur = tokens[i];
         const isNum = cur.length > 0 && Array.from(cur).every(ch => ch >= "0" && ch <= "9");
@@ -2613,9 +2772,6 @@
       }
 
       const nextSessionActive = Boolean(parsed.sessionActive);
-      if (!nextSessionActive) {
-        clearActiveExamSnapshot();
-      }
       if (state.isExamActive && !nextSessionActive && !allowCloseActiveExam) {
         return;
       }
@@ -2736,10 +2892,12 @@
         firestoreUnsubscribers.push(unsubRekap);
 
         await loadPackageData(state.examMode, state.level, state.packageKey);
+        tryResumeActiveStudentExam();
       } catch (err) {
         setCloudConnectionStatus(false, err && err.code ? err.code : "offline");
         await loadPackageData(state.examMode, state.level, state.packageKey);
         syncAllUiFromState();
+        tryResumeActiveStudentExam();
       }
     }
 
@@ -2771,6 +2929,9 @@
       }
       syncAllUiFromState();
 
+      await loadPackageData(state.examMode, state.level, state.packageKey);
+      tryResumeActiveStudentExam();
+
       window.addEventListener("storage", async (ev) => {
         if (ev.key === SETTINGS_STORAGE_KEY && ev.newValue) {
           try {
@@ -2787,7 +2948,6 @@
       });
 
       await connectRealtimeFirestore();
-      tryResumeActiveStudentExam();
     }
 
     async function loadPackageData(mode, level, pkgKey) {
@@ -3152,9 +3312,6 @@
 
     async function toggleGlobalSession() {
       state.sessionActive = !state.sessionActive;
-      if (!state.sessionActive) {
-        clearActiveExamSnapshot();
-      }
       syncAllUiFromState();
       await saveSettingsToCloud(true);
     }
@@ -4282,6 +4439,8 @@
 
       state.isExamActive = true;
       state.isSubmitting = false;
+      state.isPageUnloading = false;
+      state.resumeGraceUntil = Date.now() + 1500;
       state.isCurrentlyAway = false;
       state.lastViolationTimestamp = 0;
       state.micPermissionGraceUntil = 0;
@@ -4394,7 +4553,7 @@
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
 
-      // MODE 4: 文法試験 (Dynamic Multi-Package MCQ)
+      // MODE 4: 文法試験 (Small Furigana ONLY on Question Prompts; Options A-D Plain Text)
       if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
           ? pkg.questions
@@ -4430,7 +4589,7 @@
                       <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
                       <span class="text-[11px] font-bold text-neutral-400">${ptsLabel}点</span>
                     </div>
-                    <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-relaxed">${escapeHtml(q.prompt || "-")}</div>
+                    <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-[2.25]">${renderPromptWithFurigana(q.prompt || "-")}</div>
                     ${renderStudentMcChoices(key, { ...q, hasOptD: Boolean(q.optD && String(q.optD).trim() !== "") })}
                   </div>
                 `;
@@ -4746,11 +4905,13 @@
     }
 
     // ---------------------------------------------------------
-    // ANTI-CHEAT SIREN & VIBRATION
+    // ANTI-CHEAT SIREN & VIBRATION (TAB SWITCH ONLY, NEVER ON REFRESH)
     // ---------------------------------------------------------
     function handleStudentLeaveAttempt() {
       if (!state.isExamActive || state.isSubmitting) return;
+      if (state.isPageUnloading) return;
       const now = Date.now();
+      if (now < state.resumeGraceUntil) return;
       if (now < state.micPermissionGraceUntil) return;
       if (state.isCurrentlyAway) return;
       if (now - state.lastViolationTimestamp < VIOLATION_COOLDOWN_MS) return;
@@ -4833,12 +4994,30 @@
       document.getElementById("anticheat-modal").classList.add("hidden");
     }
 
+    window.addEventListener("beforeunload", () => {
+      state.isPageUnloading = true;
+      saveActiveExamSnapshot();
+    });
+    window.addEventListener("pagehide", () => {
+      state.isPageUnloading = true;
+      saveActiveExamSnapshot();
+    });
+    window.addEventListener("pageshow", () => {
+      state.isPageUnloading = false;
+    });
     document.addEventListener("visibilitychange", () => {
+      if (state.isPageUnloading) return;
       if (document.hidden) handleStudentLeaveAttempt();
       else handleStudentReturnFocus();
     });
-    window.addEventListener("blur", () => { handleStudentLeaveAttempt(); });
-    window.addEventListener("focus", () => { handleStudentReturnFocus(); });
+    window.addEventListener("blur", () => {
+      if (state.isPageUnloading) return;
+      handleStudentLeaveAttempt();
+    });
+    window.addEventListener("focus", () => {
+      state.isPageUnloading = false;
+      handleStudentReturnFocus();
+    });
 
     // ---------------------------------------------------------
     // GRADING & PERMANENT CLOUD SUBMISSION
