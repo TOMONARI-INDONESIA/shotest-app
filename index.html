@@ -965,6 +965,13 @@
     const BUNPOU_CATALOG_KEY = "tomonari_bunpou_catalog_v1";
     const HONYAKU_CATALOG_KEY = "tomonari_honyaku_catalog_v1";
     const SENSEI_GEMINI_KEY_STORAGE = "tomonari_sensei_gemini_api_key_v1";
+    const GEMINI_FLASH_MODELS = [
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash"
+    ];
     const ACTIVE_EXAM_STORAGE_KEY = "tomonari_active_exam_v1";
     const IDB_NAME = "TomonariRekapDB";
     const IDB_VERSION = 1;
@@ -6082,32 +6089,55 @@
           "Kembalikan JSON array berisi objek {index, points, feedback} untuk setiap soal."
         ].join(" ");
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${instruction}\n\n${JSON.stringify(itemsPayload)}` }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    index: { type: "NUMBER" },
-                    points: { type: "NUMBER" },
-                    feedback: { type: "STRING" }
-                  },
-                  required: ["index", "points", "feedback"]
-                }
+        const payload = {
+          contents: [{ parts: [{ text: `${instruction}\n\n${JSON.stringify(itemsPayload)}` }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  index: { type: "NUMBER" },
+                  points: { type: "NUMBER" },
+                  feedback: { type: "STRING" }
+                },
+                required: ["index", "points", "feedback"]
               }
             }
-          })
-        });
+          }
+        };
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const modelsToTry = [...GEMINI_FLASH_MODELS];
+        let data = null;
+        let lastErrMsg = "";
+
+        for (const modelName of modelsToTry) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+          let detail = "";
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message || "";
+          } catch (e) {}
+          lastErrMsg = `HTTP ${res.status}${detail ? ` (${detail})` : ""}`;
+          if (res.status !== 404) {
+            throw new Error(lastErrMsg);
+          }
+        }
+
+        if (!data) {
+          throw new Error(lastErrMsg || "HTTP 404 (Model tidak ditemukan / API Key belum aktif)");
+        }
+
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const graded = JSON.parse(rawText);
 
@@ -6179,31 +6209,54 @@
           "4. Kembalikan JSON array berisi objek {index, annotatedText} untuk setiap item."
         ].join("\n");
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${instruction}\n\n${JSON.stringify(promptsPayload)}` }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    index: { type: "NUMBER" },
-                    annotatedText: { type: "STRING" }
-                  },
-                  required: ["index", "annotatedText"]
-                }
+        const payload = {
+          contents: [{ parts: [{ text: `${instruction}\n\n${JSON.stringify(promptsPayload)}` }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  index: { type: "NUMBER" },
+                  annotatedText: { type: "STRING" }
+                },
+                required: ["index", "annotatedText"]
               }
             }
-          })
-        });
+          }
+        };
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const modelsToTry = [...GEMINI_FLASH_MODELS];
+        let data = null;
+        let lastErrMsg = "";
+
+        for (const modelName of modelsToTry) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+          let detail = "";
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message || "";
+          } catch (e) {}
+          lastErrMsg = `HTTP ${res.status}${detail ? ` (${detail})` : ""}`;
+          if (res.status !== 404) {
+            throw new Error(lastErrMsg);
+          }
+        }
+
+        if (!data) {
+          throw new Error(lastErrMsg || "HTTP 404 (Model tidak ditemukan / API Key belum aktif)");
+        }
+
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const results = JSON.parse(rawText);
 
@@ -6215,7 +6268,8 @@
         });
 
         renderEditorWorkspace();
-        showToast("Berhasil! Semua kanji (N5–N1) telah diberi furigana sesuai konteks. Jangan lupa klik Simpan Soal.");
+        await saveCurrentPackageToCloud(true);
+        showToast("Berhasil! Semua kanji (N5–N1) telah diberi furigana & disimpan ke Cloud.");
       } catch (err) {
         showToast(`Gagal memberi furigana AI: ${err.message}`, true);
       } finally {
