@@ -570,6 +570,9 @@
               <button type="button" id="btn-honyaku-bulk" onclick="openHonyakuBulkImportModal()" class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 Impor Soal Massal (Copy-Paste)
               </button>
+              <button type="button" id="btn-ai-furigana" onclick="autoGenerateFuriganaWithGemini()" class="hidden px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition">
+                ✨ Beri Furigana AI (Gemini)
+              </button>
               <button type="button" id="btn-shotest-bulk" onclick="openBulkImportModal()" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 Impor 20 Soal
               </button>
@@ -1625,6 +1628,10 @@
     // (NEVER WRAPS DIGITS OR OKURIGANA; NEVER ON OPTIONS)
     // ---------------------------------------------------------
     const KANJI_VOCAB_READINGS = [
+      ["電車", "でんしゃ"], ["受付", "うけつけ"], ["場所", "ばしょ"], ["博物館", "はくぶつかん"],
+      ["動物園", "どうぶつえん"], ["急いで", "いそいで"], ["止まりました", "とまりました"], ["着いて", "ついて"],
+      ["待ちます", "まちます"], ["払います", "はらいます"], ["楽しい", "たのしい"], ["近く", "ちかく"],
+      ["門", "もん"],
       ["世界旅行", "せかいりょこう"], ["夏休み", "なつやすみ"], ["昼休み", "ひるやすみ"], ["美術館", "びじゅつかん"],
       ["図書館", "としょかん"], ["冷蔵庫", "れいぞうこ"], ["北海道", "ほっかいどう"], ["飛行機", "ひこうき"],
       ["自転車", "じてんしゃ"], ["誕生日", "たんじょうび"], ["日曜日", "にちようび"], ["金曜日", "きんようび"],
@@ -3634,6 +3641,7 @@
       const btnBunpouBulk = document.getElementById("btn-bunpou-bulk");
       const btnHonyakuAdd = document.getElementById("btn-honyaku-add-single");
       const btnHonyakuBulk = document.getElementById("btn-honyaku-bulk");
+      const btnAiFurigana = document.getElementById("btn-ai-furigana");
       if (btnSample) btnSample.classList.toggle("hidden", state.examMode === "irodori");
       if (btnBulk) btnBulk.classList.toggle("hidden", state.examMode !== "shotest");
       if (btnOndokuSpace) btnOndokuSpace.classList.toggle("hidden", state.examMode !== "ondoku");
@@ -3642,6 +3650,7 @@
       if (btnBunpouBulk) btnBunpouBulk.classList.toggle("hidden", state.examMode !== "bunpou");
       if (btnHonyakuAdd) btnHonyakuAdd.classList.toggle("hidden", state.examMode !== "honyaku");
       if (btnHonyakuBulk) btnHonyakuBulk.classList.toggle("hidden", state.examMode !== "honyaku");
+      if (btnAiFurigana) btnAiFurigana.classList.toggle("hidden", state.examMode !== "bunpou" && state.examMode !== "honyaku");
     }
 
     // ---------------------------------------------------------
@@ -6124,6 +6133,99 @@
       }
     }
 
+    // ---------------------------------------------------------
+    // AUTO-FURIGANA AI GEMINI (N5–N1 CONTEXTUAL KANJI-ONLY)
+    // ---------------------------------------------------------
+    async function autoGenerateFuriganaWithGemini() {
+      if (state.examMode !== "bunpou" && state.examMode !== "honyaku") {
+        showToast("Fitur ini tersedia untuk mode 文法試験 dan 翻訳試験.", true);
+        return;
+      }
+      const pkg = state.currentPackageData;
+      if (!pkg || !Array.isArray(pkg.questions) || !pkg.questions.length) {
+        showToast("Belum ada soal untuk diberi furigana.", true);
+        return;
+      }
+
+      let apiKey = "";
+      try { apiKey = (localStorage.getItem(SENSEI_GEMINI_KEY_STORAGE) || "").trim(); } catch (e) {}
+      if (!apiKey) {
+        showToast("API Key Gemini belum diisi! Simpan dulu di Panel Sensei.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btn-ai-furigana");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "PROSES FURIGANA AI...";
+      }
+
+      try {
+        const promptsPayload = pkg.questions.map((q, idx) => ({
+          index: idx,
+          text: String(q.prompt || "")
+        }));
+
+        const instruction = [
+          "Anda adalah ahli linguistik dan pengajar Bahasa Jepang (JLPT N5 hingga N1).",
+          "Tugas Anda: Berikan furigana yang 100% akurat sesuai konteks kalimat untuk SETIAP kata Kanji (N5, N4, N3, N2, N1, nama orang/tempat, jukujikun seperti 今日/明日/大人/電車/受付/博物館/動物園).",
+          "Gunakan format bracket persis: 漢字[ふりがな].",
+          "ATURAN KETAT:",
+          "1. Letakkan furigana HANYA pada karakter Kanji. Semua angka, tanda baca, hiragana, katakana, dan okurigana WAJIB berada di LUAR bracket.",
+          "   Contoh benar: 電車[でんしゃ]が駅[えき]で止[と]まりました。",
+          "   Contoh benar: 30分[ぷん]も待[ま]っていますが、バスがなかなか来[き]ません。",
+          "2. Jika input sudah mengandung bracket [ふりがな], perbaiki/standarkan agar tidak dobel bracket.",
+          "3. Jangan ubah arti kalimat, spasi, maupun tanda kurung soal.",
+          "4. Kembalikan JSON array berisi objek {index, annotatedText} untuk setiap item."
+        ].join("\n");
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${instruction}\n\n${JSON.stringify(promptsPayload)}` }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    index: { type: "NUMBER" },
+                    annotatedText: { type: "STRING" }
+                  },
+                  required: ["index", "annotatedText"]
+                }
+              }
+            }
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const results = JSON.parse(rawText);
+
+        results.forEach(entry => {
+          const q = pkg.questions[Number(entry.index)];
+          if (q && typeof entry.annotatedText === "string" && entry.annotatedText.trim()) {
+            q.prompt = entry.annotatedText.trim();
+          }
+        });
+
+        renderEditorWorkspace();
+        showToast("Berhasil! Semua kanji (N5–N1) telah diberi furigana sesuai konteks. Jangan lupa klik Simpan Soal.");
+      } catch (err) {
+        showToast(`Gagal memberi furigana AI: ${err.message}`, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "✨ Beri Furigana AI (Gemini)";
+        }
+      }
+    }
+
     function toggleOndokuReviewResult(breakdownIdx, resultIdx) {
       const sub = state.submissions.find(s => s.id === state.activeReviewId);
       if (!sub || !state.isSensei || sub.examMode !== "ondoku") return;
@@ -6519,6 +6621,7 @@
       removeHonyakuQuestionRow,
       updateHonyakuField,
       runGeminiHonyakuGrading,
+      autoGenerateFuriganaWithGemini,
       selectEditorSection,
       loadCurrentModeSampleTemplate,
       autoSpaceAllOndokuPassages,
