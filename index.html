@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>小テスト・いろどり試験・音読チェック・文法試験 — TOMONARI インドネシア</title>
+  <title>小テスト・いろどり試験・音読チェック・文法試験・翻訳試験 — TOMONARI インドネシア</title>
 
   <!-- PWA & Apple iOS/iPadOS Meta Tags -->
   <meta name="theme-color" content="#09090B">
@@ -240,7 +240,7 @@
   <!-- ========================================================= -->
   <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
 
-    <!-- Header -->
+    <!-- Header (Exact layout matching index_2.html) -->
     <header class="sticky top-0 z-30 h-16 bg-obsidian text-white border-b border-neutral-800">
       <div id="header-inner-container" class="w-full h-full max-w-4xl mx-auto px-5 sm:px-8 flex items-center justify-between transition-all duration-300">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -424,8 +424,8 @@
               </div>
             </div>
 
-            <!-- 4-Column Mode Selector -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- 5-Column Mode Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <button type="button" onclick="switchExamMode('shotest')" id="btn-mode-shotest"
                 class="p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition">
                 <div class="jp-font text-base font-black text-crimson-700">小テスト</div>
@@ -449,6 +449,12 @@
                 <div class="jp-font text-base font-black text-obsidian">文法試験</div>
                 <div class="jp-font text-xs text-neutral-500 mt-1">多パッケージ・四択 (50分)</div>
               </button>
+
+              <button type="button" onclick="switchExamMode('honyaku')" id="btn-mode-honyaku"
+                class="p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600">
+                <div class="jp-font text-base font-black text-obsidian">翻訳試験</div>
+                <div class="jp-font text-xs text-neutral-500 mt-1">日→尼 翻訳 (25分)</div>
+              </button>
             </div>
 
             <!-- Level & Package Selector -->
@@ -467,7 +473,7 @@
                 <select id="package-select" onchange="selectExamPackage(this.value)"
                   class="jp-font w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold bg-white">
                 </select>
-                <!-- Bunpou Multi-Package Manager Bar -->
+                <!-- Bunpou / Honyaku Multi-Package Manager Bar -->
                 <div id="bunpou-package-manager-bar" class="hidden flex flex-wrap items-center gap-1.5 mt-2">
                   <button type="button" onclick="openBunpouPackageModal('create')"
                     class="px-3 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-extrabold transition">
@@ -504,6 +510,34 @@
               </div>
             </div>
 
+            <!-- Honyaku Furigana Toggle & Sensei-only Gemini API Key Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-gray-100">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-gray-200 flex items-center justify-between gap-3">
+                <div>
+                  <label for="toggle-honyaku-furigana" class="block text-xs font-extrabold text-obsidian cursor-pointer">Tampilkan Furigana Soal (翻訳試験)</label>
+                  <p class="text-[11px] text-neutral-500 mt-0.5">Furigana kecil khusus di atas karakter Kanji soal saja.</p>
+                </div>
+                <input type="checkbox" id="toggle-honyaku-furigana" checked onchange="toggleHonyakuFurigana(this.checked)"
+                  class="w-5 h-5 accent-crimson-600 cursor-pointer shrink-0">
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="sensei-gemini-api-key-input" class="block text-xs font-extrabold text-indigo-900">Gemini API Key (Khusus Sensei)</label>
+                  <span id="sensei-gemini-key-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-neutral-200 text-neutral-600">Kosong</span>
+                </div>
+                <div class="flex gap-2">
+                  <input type="password" id="sensei-gemini-api-key-input" placeholder="Tempel API Key (AIza...)"
+                    class="flex-1 px-3 py-2 rounded-xl border border-indigo-300 bg-white focus:border-indigo-600 focus:outline-none text-xs font-mono">
+                  <button type="button" onclick="saveSenseiGeminiKey()"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold uppercase tracking-wider shrink-0 transition">
+                    Simpan Key
+                  </button>
+                </div>
+                <p class="text-[10px] text-indigo-800/80">Disimpan lokal di browser Sensei saja, tidak dikirim ke Firebase atau siswa.</p>
+              </div>
+            </div>
+
             <div class="flex items-center justify-end gap-3 pt-2">
               <button type="button" onclick="saveSettingsToCloud(true)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 Simpan Pengaturan
@@ -528,6 +562,12 @@
                 + Tambah Soal
               </button>
               <button type="button" id="btn-bunpou-bulk" onclick="openBunpouBulkImportModal()" class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                Impor Soal Massal (Copy-Paste)
+              </button>
+              <button type="button" id="btn-honyaku-add-single" onclick="addHonyakuQuestionRow()" class="hidden px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase tracking-wider transition">
+                + Tambah Soal
+              </button>
+              <button type="button" id="btn-honyaku-bulk" onclick="openHonyakuBulkImportModal()" class="hidden px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
                 Impor Soal Massal (Copy-Paste)
               </button>
               <button type="button" id="btn-shotest-bulk" onclick="openBulkImportModal()" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-xs font-extrabold uppercase tracking-wider transition">
@@ -693,9 +733,14 @@
       </div>
       <div id="detail-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50"></div>
       <div class="px-6 py-4 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <button type="button" onclick="deleteSingleSubmissionAndUnlock()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold uppercase transition">
-          Hapus &amp; Buka Kunci Siswa
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="deleteSingleSubmissionAndUnlock()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold uppercase transition">
+            Hapus &amp; Buka Kunci Siswa
+          </button>
+          <button type="button" id="btn-ai-grade-honyaku" onclick="runGeminiHonyakuGrading()" class="hidden px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition">
+            Koreksi dengan AI (Gemini)
+          </button>
+        </div>
         <div class="flex items-center gap-2.5 ml-auto">
           <button type="button" onclick="closeSubmissionDetailModal()" class="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
             Tutup
@@ -766,7 +811,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 7: BUNPOU PACKAGE CREATE / RENAME                   -->
+  <!-- MODAL 7: BUNPOU / HONYAKU PACKAGE CREATE / RENAME         -->
   <!-- ========================================================= -->
   <div id="bunpou-package-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-md w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
@@ -779,7 +824,7 @@
       <form onsubmit="submitBunpouPackageModal(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1.5">Nama Paket Latihan</label>
-          <input type="text" id="bunpou-pkg-name-input" required placeholder="Contoh: Paket 2: ない形（ないで・なければ・ないと）"
+          <input type="text" id="bunpou-pkg-name-input" required placeholder="Contoh: Paket 2: Terjemahan Kalimat"
             class="jp-font w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-bold">
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -837,13 +882,44 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 9: HONYAKU BULK IMPORT (COPY-PASTE)                 -->
+  <!-- ========================================================= -->
+  <div id="honyaku-bulk-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5 py-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full mx-auto overflow-hidden shadow-2xl border border-gray-200 flex flex-col max-h-[90vh]">
+      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between shrink-0">
+        <span class="font-black text-xs uppercase tracking-wider">Impor Soal Massal 翻訳試験 (Copy-Paste)</span>
+        <button type="button" onclick="closeHonyakuBulkImportModal()" class="text-neutral-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-gray-200 text-xs text-neutral-600 space-y-1">
+          <div class="font-extrabold text-obsidian">Format 1 Baris = 1 Soal:</div>
+          <div><code class="bg-white px-1.5 py-0.5 rounded border">Kalimat Jepang = Terjemahan Indonesia</code></div>
+          <div>Contoh: <code class="jp-font bg-white px-1.5 py-0.5 rounded border">私は毎日日本語を勉強します。 = Saya belajar bahasa Jepang setiap hari.</code></div>
+        </div>
+        <textarea id="honyaku-bulk-textarea" rows="10" placeholder="私は毎日日本語を勉強します。 = Saya belajar bahasa Jepang setiap hari.&#10;明日、東京へ行きます。 = Besok saya akan pergi ke Tokyo."
+          class="jp-font w-full px-4 py-3 rounded-2xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="closeHonyakuBulkImportModal()" class="py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">
+            Batal
+          </button>
+          <button type="button" onclick="applyHonyakuBulkImport()" class="py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">
+            Konversi &amp; Simpan Online
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-obsidian text-white text-xs font-bold shadow-xl border-l-4 border-crimson-600">
     Tersimpan
   </div>
 
   <!-- ========================================================= -->
-  <!-- FIREBASE, SPEECH RECOGNITION & CLOUD-SYNCED LOGIC         -->
+  <!-- FIREBASE, SPEECH RECOGNITION, AI GRADING & APP LOGIC      -->
   <!-- ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -884,6 +960,8 @@
     const LOCKS_STORAGE_KEY = "tomonari_shotest_locks_v1";
     const SETTINGS_STORAGE_KEY = "tomonari_shotest_settings_v1";
     const BUNPOU_CATALOG_KEY = "tomonari_bunpou_catalog_v1";
+    const HONYAKU_CATALOG_KEY = "tomonari_honyaku_catalog_v1";
+    const SENSEI_GEMINI_KEY_STORAGE = "tomonari_sensei_gemini_api_key_v1";
     const ACTIVE_EXAM_STORAGE_KEY = "tomonari_active_exam_v1";
     const IDB_NAME = "TomonariRekapDB";
     const IDB_VERSION = 1;
@@ -900,6 +978,9 @@
     const DEFAULT_BUNPOU_PACKAGES = [
       { key: "bunpou-jishokei", label: "Paket 1: 辞書形サンプル（Vる＋と・つもり・できる・まえに・といい）" }
     ];
+    const DEFAULT_HONYAKU_PACKAGES = [
+      { key: "honyaku-basic-1", label: "Paket 1: Terjemahan Dasar (Kalimat Sehari-hari)" }
+    ];
 
     const state = {
       isSensei: false,
@@ -912,6 +993,9 @@
       packageKey: "1",
       bunpouPackages: [...DEFAULT_BUNPOU_PACKAGES],
       bunpouPkgModalMode: "create",
+      honyakuPackages: [...DEFAULT_HONYAKU_PACKAGES],
+      honyakuPkgModalMode: "create",
+      honyakuFuriganaEnabled: true,
       selectedOndokuPassageIndex: 0,
       customBadgeName: "小テスト",
       customExamTitle: "いろどり入門 第１課 小テスト",
@@ -1004,7 +1088,6 @@
         const val = answers[key];
         if (val === null || val === undefined) return;
 
-        // 1. Radio buttons (A_idx, E_idx, F_idx, G_idx, H_idx, bunpou_idx)
         if (typeof val === "string") {
           const radios = container.querySelectorAll(`input[type="radio"][name="${key}"]`);
           if (radios.length > 0) {
@@ -1013,7 +1096,6 @@
           }
         }
 
-        // 2. Kanji reading & meaning (q_idx object in 小テスト)
         if (typeof val === "object" && key.startsWith("q_")) {
           const idxStr = key.slice(2);
           const readInp = container.querySelector(`input[oninput*="recordStudentKanjiAnswer(${idxStr}, 'reading'"]`);
@@ -1023,14 +1105,12 @@
           return;
         }
 
-        // 3. Text inputs or textareas
         if (typeof val === "string") {
           const fieldEl = container.querySelector(`input[oninput*="recordStudentAnswer('${key}'"], textarea[oninput*="recordStudentAnswer('${key}'"]`);
           if (fieldEl) fieldEl.value = val;
         }
       });
 
-      // 4. Restore locked green Kanji highlights & feedback in 音読チェック
       if (state.examMode === "ondoku") {
         const idx = Number(state.selectedOndokuPassageIndex || 0);
         const hasLocked = state.lockedOndokuGreen && state.lockedOndokuGreen[idx] && Object.keys(state.lockedOndokuGreen[idx]).some(k => state.lockedOndokuGreen[idx][k]);
@@ -1129,7 +1209,7 @@
     }
 
     // ---------------------------------------------------------
-    // CLOUD STATUS INDICATOR (SENSEI HEADER)
+    // CLOUD STATUS INDICATOR (SENSEI HEADER ONLY)
     // ---------------------------------------------------------
     function setCloudConnectionStatus(connected, errorCode = "") {
       state.cloudConnected = Boolean(connected);
@@ -1376,13 +1456,11 @@
     function isCurrentPackageLockedForStudent(studentNameInput = "") {
       const normInputName = normalizeAnswerText(studentNameInput);
 
-      // 音読チェック: device stays unlocked for sequential students; lock ONLY duplicate student name per passage
       if (state.examMode === "ondoku") {
         if (!normInputName) return false;
         return (state.submissions || []).some(sub => checkSubmissionMatchesCurrentTarget(sub, normInputName));
       }
 
-      // 小テスト, いろどり試験, 文法試験: lock BOTH device and duplicate student name
       const locks = getDeviceLocks();
       const sig = getCurrentLockSignature();
       if (locks[sig] && locks[sig].locked) return true;
@@ -1674,7 +1752,6 @@
       return null;
     }
 
-    // Strips leading/trailing kana so <ruby> wraps ONLY Kanji characters
     function formatWordWithKanjiOnlyRuby(surface, reading) {
       const sChars = Array.from(surface);
       const rChars = Array.from(reading);
@@ -1728,7 +1805,6 @@
       const len = text.length;
 
       while (i < len) {
-        // 1. Keep digits plain and attach Kanji-only furigana to following counter
         if (isAsciiOrFullwidthDigit(text[i])) {
           let dEnd = i;
           let asciiDigits = "";
@@ -1776,7 +1852,6 @@
           continue;
         }
 
-        // 2. Manual bracket override directly on Kanji: 漢字[ふりがな] or 漢字（ふりがな）
         if (isKanjiChar(text[i])) {
           let kEnd = i;
           while (kEnd < len && isKanjiChar(text[kEnd])) kEnd++;
@@ -1797,7 +1872,6 @@
           }
         }
 
-        // 3. Dictionary match with automatic okurigana stripping so <ruby> wraps ONLY Kanji
         let matchedEntry = null;
         for (let d = 0; d < SORTED_KANJI_VOCAB.length; d++) {
           const entry = SORTED_KANJI_VOCAB[d];
@@ -2071,20 +2145,23 @@
         const found = (state.bunpouPackages || []).find(p => p.key === pkgKey);
         return found ? found.label : `いろどり${level} 文法試験`;
       }
+      if (mode === "honyaku") {
+        const found = (state.honyakuPackages || []).find(p => p.key === pkgKey);
+        return found ? found.label : `いろどり${level} 翻訳試験`;
+      }
       const found = IRODORI_PACKAGES.find(p => p.key === pkgKey);
       const pkgLabel = found ? found.label : "第１－６課";
       return `いろどり${level} ${pkgLabel} （${state.durationMinutes || 90}分）`;
     }
 
     function getPackageDocId(mode, level, pkgKey) {
-      if (mode === "bunpou") {
-        return `bunpou_global_${pkgKey}`;
-      }
+      if (mode === "bunpou") return `bunpou_global_${pkgKey}`;
+      if (mode === "honyaku") return `honyaku_global_${pkgKey}`;
       return `${mode}_${level}_${pkgKey}`;
     }
 
     // ---------------------------------------------------------
-    // DEFAULT STARTER TEMPLATES (LIGHTWEIGHT & FAST)
+    // DEFAULT STARTER TEMPLATES
     // ---------------------------------------------------------
     function buildDefaultOndokuSample(level, pkgKey) {
       return {
@@ -2394,6 +2471,25 @@
       };
     }
 
+    function buildDefaultHonyakuSample(pkgKey) {
+      const sampleItems = [
+        { prompt: "私は毎日日本語を勉強します。", answer: "Saya belajar bahasa Jepang setiap hari." },
+        { prompt: "昨日、友達と映画を見ました。", answer: "Kemarin saya menonton film bersama teman." },
+        { prompt: "30分も待っていますが、バスがなかなか来ません。", answer: "Saya sudah menunggu selama 30 menit, tetapi bus tidak kunjung datang." },
+        { prompt: "明日、会社は休みですから、旅行に行きます。", answer: "Karena besok perusahaan libur, saya akan pergi berwisata." },
+        { prompt: "部屋が汚いですから、早く掃除しなければなりません。", answer: "Karena kamar kotor, saya harus segera membersihkannya." }
+      ];
+      return {
+        mode: "honyaku",
+        packageKey: pkgKey,
+        questions: sampleItems.map((q, idx) => ({
+          no: idx + 1,
+          prompt: q.prompt,
+          answer: q.answer
+        }))
+      };
+    }
+
     function buildDefaultShotestSample(level, pkgKey) {
       const sampleItems = [
         { type: "kotoba", prompt: "Saya (sopan)", answer: "わたし|私" },
@@ -2450,6 +2546,7 @@
       if (mode === "shotest") return buildDefaultShotestSample(level, pkgKey);
       if (mode === "ondoku") return buildDefaultOndokuSample(level, pkgKey);
       if (mode === "bunpou") return buildDefaultBunpouSample(pkgKey);
+      if (mode === "honyaku") return buildDefaultHonyakuSample(pkgKey);
 
       return {
         mode: "irodori",
@@ -2595,7 +2692,7 @@
         if (favLink) favLink.href = pngUrl;
 
         const manifestObj = {
-          name: "小テスト・いろどり試験・音読チェック・文法試験 — TOMONARI インドネシア",
+          name: "小テスト・いろどり試験・音読チェック・文法試験・翻訳試験 — TOMONARI インドネシア",
           short_name: "TOMONARI 試験",
           start_url: ".",
           display: "standalone",
@@ -2613,7 +2710,7 @@
     }
 
     // ---------------------------------------------------------
-    // BUNPOU MULTI-PACKAGE CATALOG SYNC
+    // BUNPOU & HONYAKU MULTI-PACKAGE CATALOG SYNC
     // ---------------------------------------------------------
     function loadCachedBunpouCatalog() {
       try {
@@ -2621,6 +2718,13 @@
         const arr = raw ? JSON.parse(raw) : null;
         if (Array.isArray(arr) && arr.length) {
           state.bunpouPackages = arr;
+        }
+      } catch (e) {}
+      try {
+        const rawH = localStorage.getItem(HONYAKU_CATALOG_KEY);
+        const arrH = rawH ? JSON.parse(rawH) : null;
+        if (Array.isArray(arrH) && arrH.length) {
+          state.honyakuPackages = arrH;
         }
       } catch (e) {}
     }
@@ -2640,16 +2744,36 @@
       }
     }
 
+    async function saveHonyakuCatalogToCloud() {
+      try {
+        localStorage.setItem(HONYAKU_CATALOG_KEY, JSON.stringify(state.honyakuPackages));
+      } catch (e) {}
+      try {
+        await setDoc(getPublicDocRef("config", "honyaku_catalog"), {
+          packages: state.honyakuPackages,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setCloudConnectionStatus(true);
+      } catch (err) {
+        setCloudConnectionStatus(false, err && err.code ? err.code : "offline");
+      }
+    }
+
     function openBunpouPackageModal(mode) {
-      state.bunpouPkgModalMode = mode;
+      const isHonyaku = state.examMode === "honyaku";
+      if (isHonyaku) state.honyakuPkgModalMode = mode;
+      else state.bunpouPkgModalMode = mode;
+
+      const list = isHonyaku ? state.honyakuPackages : state.bunpouPackages;
+      const modeLabel = isHonyaku ? "翻訳試験" : "文法試験";
       const titleEl = document.getElementById("bunpou-pkg-modal-title");
       const inp = document.getElementById("bunpou-pkg-name-input");
       if (mode === "rename") {
-        const current = state.bunpouPackages.find(p => p.key === state.packageKey);
-        if (titleEl) titleEl.textContent = "Ubah Nama Paket 文法試験";
+        const current = list.find(p => p.key === state.packageKey);
+        if (titleEl) titleEl.textContent = `Ubah Nama Paket ${modeLabel}`;
         if (inp) inp.value = current ? current.label : "";
       } else {
-        if (titleEl) titleEl.textContent = "Tambah Paket Latihan Baru 文法試験";
+        if (titleEl) titleEl.textContent = `Tambah Paket Latihan Baru ${modeLabel}`;
         if (inp) inp.value = "";
       }
       document.getElementById("bunpou-package-modal").classList.remove("hidden");
@@ -2665,25 +2789,31 @@
       const label = (document.getElementById("bunpou-pkg-name-input").value || "").trim();
       if (!label) return;
 
-      if (state.bunpouPkgModalMode === "rename") {
-        const target = state.bunpouPackages.find(p => p.key === state.packageKey);
+      const isHonyaku = state.examMode === "honyaku";
+      const modalMode = isHonyaku ? state.honyakuPkgModalMode : state.bunpouPkgModalMode;
+      const list = isHonyaku ? state.honyakuPackages : state.bunpouPackages;
+
+      if (modalMode === "rename") {
+        const target = list.find(p => p.key === state.packageKey);
         if (target) target.label = label;
         state.customExamTitle = label;
         closeBunpouPackageModal();
-        await saveBunpouCatalogToCloud();
+        if (isHonyaku) await saveHonyakuCatalogToCloud();
+        else await saveBunpouCatalogToCloud();
         await saveSettingsToCloud(false);
         syncAllUiFromState();
         showToast("Nama paket diperbarui!");
         return;
       }
 
-      const newKey = `bunpou_${Date.now().toString(36)}`;
-      state.bunpouPackages.push({ key: newKey, label });
+      const newKey = `${isHonyaku ? "honyaku" : "bunpou"}_${Date.now().toString(36)}`;
+      list.push({ key: newKey, label });
       state.packageKey = newKey;
       state.customExamTitle = label;
-      state.currentPackageData = buildDefaultBunpouSample(newKey);
+      state.currentPackageData = isHonyaku ? buildDefaultHonyakuSample(newKey) : buildDefaultBunpouSample(newKey);
       closeBunpouPackageModal();
-      await saveBunpouCatalogToCloud();
+      if (isHonyaku) await saveHonyakuCatalogToCloud();
+      else await saveBunpouCatalogToCloud();
       await saveCurrentPackageToCloud(false);
       await saveSettingsToCloud(false);
       syncAllUiFromState();
@@ -2692,26 +2822,139 @@
     }
 
     async function deleteActiveBunpouPackage() {
-      if (state.bunpouPackages.length <= 1) {
+      const isHonyaku = state.examMode === "honyaku";
+      const list = isHonyaku ? state.honyakuPackages : state.bunpouPackages;
+      if (list.length <= 1) {
         showToast("Minimal harus tersisa 1 paket latihan!", true);
         return;
       }
-      const idx = state.bunpouPackages.findIndex(p => p.key === state.packageKey);
+      const idx = list.findIndex(p => p.key === state.packageKey);
       if (idx === -1) return;
-      const removed = state.bunpouPackages[idx];
-      state.bunpouPackages.splice(idx, 1);
-      state.packageKey = state.bunpouPackages[0].key;
-      state.customExamTitle = state.bunpouPackages[0].label;
+      const removed = list[idx];
+      list.splice(idx, 1);
+      state.packageKey = list[0].key;
+      state.customExamTitle = list[0].label;
 
       try {
-        await deleteDoc(getPublicDocRef("exam_packages", getPackageDocId("bunpou", state.level, removed.key)));
+        await deleteDoc(getPublicDocRef("exam_packages", getPackageDocId(isHonyaku ? "honyaku" : "bunpou", state.level, removed.key)));
       } catch (e) {}
 
-      await saveBunpouCatalogToCloud();
-      await loadPackageData("bunpou", state.level, state.packageKey);
+      if (isHonyaku) await saveHonyakuCatalogToCloud();
+      else await saveBunpouCatalogToCloud();
+      await loadPackageData(isHonyaku ? "honyaku" : "bunpou", state.level, state.packageKey);
       await saveSettingsToCloud(false);
       syncAllUiFromState();
       showToast("Paket latihan dihapus.");
+    }
+
+    // ---------------------------------------------------------
+    // HONYAKU QUESTION HELPERS & GEMINI API KEY (SENSEI LOCAL)
+    // ---------------------------------------------------------
+    function loadSenseiGeminiKeyUi() {
+      const inp = document.getElementById("sensei-gemini-api-key-input");
+      const badge = document.getElementById("sensei-gemini-key-badge");
+      let savedKey = "";
+      try { savedKey = localStorage.getItem(SENSEI_GEMINI_KEY_STORAGE) || ""; } catch (e) {}
+      if (inp && document.activeElement !== inp) inp.value = savedKey;
+      if (badge) {
+        if (savedKey.trim()) {
+          badge.textContent = "Tersimpan";
+          badge.className = "px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800";
+        } else {
+          badge.textContent = "Kosong";
+          badge.className = "px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-neutral-200 text-neutral-600";
+        }
+      }
+    }
+
+    function saveSenseiGeminiKey() {
+      const inp = document.getElementById("sensei-gemini-api-key-input");
+      const val = (inp ? inp.value : "").trim();
+      try {
+        if (val) {
+          localStorage.setItem(SENSEI_GEMINI_KEY_STORAGE, val);
+          showToast("Gemini API Key disimpan lokal di browser Sensei!");
+        } else {
+          localStorage.removeItem(SENSEI_GEMINI_KEY_STORAGE);
+          showToast("Gemini API Key dihapus.");
+        }
+      } catch (e) {
+        showToast("Gagal menyimpan API Key.", true);
+      }
+      loadSenseiGeminiKeyUi();
+    }
+
+    async function toggleHonyakuFurigana(enabled) {
+      state.honyakuFuriganaEnabled = Boolean(enabled);
+      await saveSettingsToCloud(false);
+      showToast(`Furigana soal 翻訳試験: ${state.honyakuFuriganaEnabled ? "ON" : "OFF"}`);
+    }
+
+    function addHonyakuQuestionRow() {
+      if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) {
+        state.currentPackageData = buildDefaultHonyakuSample(state.packageKey);
+      }
+      const nextNo = state.currentPackageData.questions.length + 1;
+      state.currentPackageData.questions.push({ no: nextNo, prompt: "", answer: "" });
+      renderEditorWorkspace();
+      showToast(`Soal No.${nextNo} ditambahkan`);
+    }
+
+    function removeHonyakuQuestionRow(idx) {
+      if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
+      if (state.currentPackageData.questions.length <= 1) {
+        showToast("Minimal harus ada 1 soal!", true);
+        return;
+      }
+      state.currentPackageData.questions.splice(idx, 1);
+      state.currentPackageData.questions.forEach((q, i) => { q.no = i + 1; });
+      renderEditorWorkspace();
+    }
+
+    function updateHonyakuField(idx, field, val) {
+      if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
+      if (!state.currentPackageData.questions[idx]) return;
+      state.currentPackageData.questions[idx][field] = val;
+    }
+
+    function openHonyakuBulkImportModal() {
+      const ta = document.getElementById("honyaku-bulk-textarea");
+      if (ta) ta.value = "";
+      document.getElementById("honyaku-bulk-modal").classList.remove("hidden");
+    }
+
+    function closeHonyakuBulkImportModal() {
+      document.getElementById("honyaku-bulk-modal").classList.add("hidden");
+    }
+
+    async function applyHonyakuBulkImport() {
+      const raw = document.getElementById("honyaku-bulk-textarea").value || "";
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast("Tempel daftar soal terlebih dahulu!", true);
+        return;
+      }
+      const parsed = [];
+      lines.forEach(line => {
+        const eqIdx = line.indexOf("=");
+        if (eqIdx === -1) return;
+        const prompt = line.slice(0, eqIdx).trim();
+        const answer = line.slice(eqIdx + 1).trim();
+        if (prompt) parsed.push({ no: parsed.length + 1, prompt, answer });
+      });
+      if (!parsed.length) {
+        showToast("Format tidak dikenali. Gunakan: Kalimat Jepang = Terjemahan Indonesia", true);
+        return;
+      }
+      state.currentPackageData = {
+        mode: "honyaku",
+        packageKey: state.packageKey,
+        questions: parsed
+      };
+      closeHonyakuBulkImportModal();
+      renderEditorWorkspace();
+      await saveCurrentPackageToCloud(true);
+      showToast(`${parsed.length} soal 翻訳試験 tersimpan online!`);
     }
 
     function addBunpouQuestionRow() {
@@ -2918,16 +3161,19 @@
       state.sessionActive = nextSessionActive;
       state.examMode = parsed.examMode || "shotest";
       state.level = parsed.level || "入門";
-      state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : (state.examMode === "bunpou" ? state.bunpouPackages[0].key : "1"));
+      state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : (state.examMode === "bunpou" ? state.bunpouPackages[0].key : (state.examMode === "honyaku" ? state.honyakuPackages[0].key : "1")));
+      if (typeof parsed.honyakuFuriganaEnabled === "boolean") {
+        state.honyakuFuriganaEnabled = parsed.honyakuFuriganaEnabled;
+      }
       if (typeof parsed.selectedOndokuPassageIndex === "number") {
         state.selectedOndokuPassageIndex = parsed.selectedOndokuPassageIndex;
       }
       const fallbackBadge = state.examMode === "shotest"
         ? "小テスト"
-        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : "いろどり試験"));
+        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : (state.examMode === "honyaku" ? "翻訳試験" : "いろどり試験")));
       state.customBadgeName = parsed.customBadgeName || fallbackBadge;
       state.customExamTitle = parsed.customExamTitle || getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
-      state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "ondoku" ? 15 : 20)));
+      state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "ondoku" ? 15 : 20))));
     }
 
     let firestoreUnsubscribers = [];
@@ -2959,6 +3205,7 @@
               examMode: state.examMode,
               level: state.level,
               packageKey: state.packageKey,
+              honyakuFuriganaEnabled: state.honyakuFuriganaEnabled,
               selectedOndokuPassageIndex: state.selectedOndokuPassageIndex,
               customBadgeName: state.customBadgeName,
               customExamTitle: state.customExamTitle,
@@ -2993,6 +3240,20 @@
           }
         }, () => {});
         firestoreUnsubscribers.push(unsubCatalog);
+
+        const honyakuCatalogRef = getPublicDocRef("config", "honyaku_catalog");
+        const unsubHonyakuCatalog = onSnapshot(honyakuCatalogRef, (snap) => {
+          setCloudConnectionStatus(true);
+          if (snap.exists()) {
+            const data = snap.data();
+            if (Array.isArray(data.packages) && data.packages.length) {
+              state.honyakuPackages = data.packages;
+              try { localStorage.setItem(HONYAKU_CATALOG_KEY, JSON.stringify(state.honyakuPackages)); } catch (e) {}
+              syncAllUiFromState();
+            }
+          }
+        }, () => {});
+        firestoreUnsubscribers.push(unsubHonyakuCatalog);
 
         const permColRef = getPermanentRekapCollectionRef();
         const unsubRekap = onSnapshot(permColRef, async (snapshot) => {
@@ -3133,6 +3394,7 @@
         examMode: state.examMode,
         level: state.level,
         packageKey: state.packageKey,
+        honyakuFuriganaEnabled: Boolean(state.honyakuFuriganaEnabled),
         selectedOndokuPassageIndex: Number(state.selectedOndokuPassageIndex || 0),
         customBadgeName: state.customBadgeName,
         customExamTitle: state.customExamTitle,
@@ -3145,6 +3407,7 @@
         examMode: state.examMode,
         level: state.level,
         packageKey: state.packageKey,
+        honyakuFuriganaEnabled: Boolean(state.honyakuFuriganaEnabled),
         selectedOndokuPassageIndex: Number(state.selectedOndokuPassageIndex || 0),
         customBadgeName: state.customBadgeName,
         customExamTitle: state.customExamTitle,
@@ -3235,7 +3498,7 @@
 
       const defaultBadge = state.examMode === "shotest"
         ? "小テスト"
-        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : "いろどり試験"));
+        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : (state.examMode === "honyaku" ? "翻訳試験" : "いろどり試験")));
       const activeBadge = state.customBadgeName || defaultBadge;
 
       const badgeEl = document.getElementById("header-mode-badge");
@@ -3299,7 +3562,8 @@
         { id: "btn-mode-shotest", key: "shotest" },
         { id: "btn-mode-irodori", key: "irodori" },
         { id: "btn-mode-ondoku", key: "ondoku" },
-        { id: "btn-mode-bunpou", key: "bunpou" }
+        { id: "btn-mode-bunpou", key: "bunpou" },
+        { id: "btn-mode-honyaku", key: "honyaku" }
       ];
       modeButtons.forEach(m => {
         const el = document.getElementById(m.id);
@@ -3328,6 +3592,10 @@
           pkgSelect.innerHTML = (state.bunpouPackages || DEFAULT_BUNPOU_PACKAGES).map(p =>
             `<option value="${escapeHtml(p.key)}" ${state.packageKey === p.key ? "selected" : ""}>${escapeHtml(p.label)}</option>`
           ).join("");
+        } else if (state.examMode === "honyaku") {
+          pkgSelect.innerHTML = (state.honyakuPackages || DEFAULT_HONYAKU_PACKAGES).map(p =>
+            `<option value="${escapeHtml(p.key)}" ${state.packageKey === p.key ? "selected" : ""}>${escapeHtml(p.label)}</option>`
+          ).join("");
         } else {
           pkgSelect.innerHTML = IRODORI_PACKAGES.map(p =>
             `<option value="${p.key}" ${state.packageKey === p.key ? "selected" : ""}>${p.label}</option>`
@@ -3336,7 +3604,11 @@
       }
 
       const pkgMgrBar = document.getElementById("bunpou-package-manager-bar");
-      if (pkgMgrBar) pkgMgrBar.classList.toggle("hidden", state.examMode !== "bunpou");
+      if (pkgMgrBar) pkgMgrBar.classList.toggle("hidden", state.examMode !== "bunpou" && state.examMode !== "honyaku");
+
+      const furiCb = document.getElementById("toggle-honyaku-furigana");
+      if (furiCb) furiCb.checked = Boolean(state.honyakuFuriganaEnabled);
+      if (state.isSensei) loadSenseiGeminiKeyUi();
 
       const badgeInp = document.getElementById("input-custom-badge");
       const titleInp = document.getElementById("input-custom-exam-title");
@@ -3360,12 +3632,16 @@
       const btnOndokuAdd = document.getElementById("btn-ondoku-add");
       const btnBunpouAdd = document.getElementById("btn-bunpou-add-single");
       const btnBunpouBulk = document.getElementById("btn-bunpou-bulk");
+      const btnHonyakuAdd = document.getElementById("btn-honyaku-add-single");
+      const btnHonyakuBulk = document.getElementById("btn-honyaku-bulk");
       if (btnSample) btnSample.classList.toggle("hidden", state.examMode === "irodori");
       if (btnBulk) btnBulk.classList.toggle("hidden", state.examMode !== "shotest");
       if (btnOndokuSpace) btnOndokuSpace.classList.toggle("hidden", state.examMode !== "ondoku");
       if (btnOndokuAdd) btnOndokuAdd.classList.toggle("hidden", state.examMode !== "ondoku");
       if (btnBunpouAdd) btnBunpouAdd.classList.toggle("hidden", state.examMode !== "bunpou");
       if (btnBunpouBulk) btnBunpouBulk.classList.toggle("hidden", state.examMode !== "bunpou");
+      if (btnHonyakuAdd) btnHonyakuAdd.classList.toggle("hidden", state.examMode !== "honyaku");
+      if (btnHonyakuBulk) btnHonyakuBulk.classList.toggle("hidden", state.examMode !== "honyaku");
     }
 
     // ---------------------------------------------------------
@@ -3459,12 +3735,14 @@
       state.examMode = mode;
       state.packageKey = mode === "irodori"
         ? "1-6"
-        : (mode === "bunpou" ? (state.bunpouPackages[0]?.key || "bunpou-jishokei") : "1");
+        : (mode === "bunpou"
+          ? (state.bunpouPackages[0]?.key || "bunpou-jishokei")
+          : (mode === "honyaku" ? (state.honyakuPackages[0]?.key || "honyaku-basic-1") : "1"));
       state.selectedOndokuPassageIndex = 0;
       state.customBadgeName = mode === "shotest"
         ? "小テスト"
-        : (mode === "ondoku" ? "音読チェック" : (mode === "bunpou" ? "文法試験" : "いろどり試験"));
-      state.durationMinutes = mode === "irodori" ? 90 : (mode === "bunpou" ? 50 : (mode === "ondoku" ? 15 : 20));
+        : (mode === "ondoku" ? "音読チェック" : (mode === "bunpou" ? "文法試験" : (mode === "honyaku" ? "翻訳試験" : "いろどり試験")));
+      state.durationMinutes = mode === "irodori" ? 90 : (mode === "bunpou" ? 50 : (mode === "honyaku" ? 25 : (mode === "ondoku" ? 15 : 20)));
       state.customExamTitle = getDefaultPackageTitle(mode, state.level, state.packageKey);
       await loadPackageData(mode, state.level, state.packageKey);
       syncAllUiFromState();
@@ -3523,6 +3801,12 @@
         state.currentPackageData = buildDefaultBunpouSample(state.packageKey);
         renderEditorWorkspace();
         showToast("5 contoh soal starter 文法試験 dimuat!");
+        return;
+      }
+      if (state.examMode === "honyaku") {
+        state.currentPackageData = buildDefaultHonyakuSample(state.packageKey);
+        renderEditorWorkspace();
+        showToast("5 contoh soal starter 翻訳試験 dimuat!");
         return;
       }
       state.currentPackageData = buildDefaultShotestSample(state.level, state.packageKey);
@@ -3750,6 +4034,46 @@
       const container = document.getElementById("editor-workspace");
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
+
+      // MODE 5: 翻訳試験 (Japanese -> Indonesian Translation + Gemini AI Grading)
+      if (state.examMode === "honyaku") {
+        const questions = Array.isArray(pkg.questions) && pkg.questions.length
+          ? pkg.questions
+          : (pkg.questions = buildDefaultHonyakuSample(state.packageKey).questions);
+        const ptsPerItem = questions.length > 0 ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "20";
+
+        container.innerHTML = `
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div>Paket Aktif: <span class="text-crimson-700 font-black">${questions.length} Soal</span> (${ptsPerItem} Poin/Soal = 100 Poin)</div>
+              <div class="text-neutral-600 font-medium mt-0.5">Gunakan <strong>Impor Soal Massal (Copy-Paste)</strong> dengan format <code>Kalimat Jepang = Terjemahan Indonesia</code>. Koreksi AI Gemini hanya berjalan di sisi Sensei pada menu Rekap Nilai.</div>
+            </div>
+            <button type="button" onclick="openHonyakuBulkImportModal()" class="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-black uppercase tracking-wider shrink-0">
+              Impor Soal Massal
+            </button>
+          </div>
+          <div class="space-y-3">
+            ${questions.map((q, idx) => `
+              <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-neutral-600 text-[11px] font-extrabold">Bobot: ${ptsPerItem} Poin</span>
+                  </div>
+                  ${questions.length > 1 ? `<button type="button" onclick="removeHonyakuQuestionRow(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-crimson-700 text-[11px] font-extrabold">Hapus</button>` : ""}
+                </div>
+                <input type="text" value="${escapeHtml(q.prompt || "")}" oninput="updateHonyakuField(${idx}, 'prompt', this.value)"
+                  placeholder="Kalimat bahasa Jepang (contoh: 私は毎日日本語を勉強します。)"
+                  class="jp-font w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-gray-300 focus:border-crimson-600 focus:bg-white focus:outline-none text-sm font-bold">
+                <input type="text" value="${escapeHtml(q.answer || "")}" oninput="updateHonyakuField(${idx}, 'answer', this.value)"
+                  placeholder="Kunci terjemahan Bahasa Indonesia (acuan koreksi AI Gemini)..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50/40 border-2 border-emerald-500/70 focus:border-emerald-600 focus:outline-none text-sm font-bold">
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
 
       // MODE 4: 文法試験 (Multi-Package Dynamic Editor + Bulk Copy-Paste)
       if (state.examMode === "bunpou") {
@@ -4588,7 +4912,7 @@
       state.studentAnswers = {};
       state.lockedOndokuGreen = {};
       state.violations = 0;
-      const durationSec = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "ondoku" ? 15 : 20)))) * 60;
+      const durationSec = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "ondoku" ? 15 : 20))))) * 60;
       state.timerSeconds = durationSec;
       state.examDeadlineMs = Date.now() + (durationSec * 1000);
       saveActiveExamSnapshot();
@@ -4691,6 +5015,45 @@
       const container = document.getElementById("exam-questions-container");
       const pkg = state.currentPackageData;
       if (!container || !pkg) return;
+
+      // MODE 5: 翻訳試験 (Japanese Prompt w/ optional Kanji-only Furigana + Clean Indonesian Textarea)
+      if (state.examMode === "honyaku") {
+        const questions = Array.isArray(pkg.questions) && pkg.questions.length
+          ? pkg.questions
+          : buildDefaultHonyakuSample(state.packageKey).questions;
+        document.getElementById("paper-total-count").textContent = String(questions.length);
+        const ptsLabel = questions.length > 0 ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "20";
+        const useRuby = Boolean(state.honyakuFuriganaEnabled);
+
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 sm:py-6 shadow-sm space-y-4">
+            <div class="pb-3 border-b border-gray-100 flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-black text-obsidian">Terjemahkan kalimat bahasa Jepang berikut ke dalam Bahasa Indonesia</span>
+              <span class="text-[11px] font-extrabold text-crimson-600">${ptsLabel}点 / Soal</span>
+            </div>
+            <div class="space-y-4">
+              ${questions.map((q, idx) => {
+                const key = `honyaku_${idx}`;
+                const promptHtml = useRuby ? renderQuestionWithKanjiRuby(q.prompt || "-") : escapeHtml(q.prompt || "-");
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-gray-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
+                      <span class="text-[11px] font-bold text-neutral-400">${ptsLabel}点</span>
+                    </div>
+                    <div class="jp-font text-lg sm:text-xl font-bold text-obsidian ${useRuby ? "leading-[2.3]" : "leading-relaxed"}">${promptHtml}</div>
+                    <textarea rows="2" oninput="recordStudentAnswer('${key}', this.value)"
+                      placeholder="Ketik terjemahan Bahasa Indonesia di sini..."
+                      class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-sm font-semibold"></textarea>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        updateAnsweredCounter();
+        return;
+      }
 
       // MODE 4: 文法試験 (Small Furigana ONLY on Question Prompts; Options A-D Plain Text)
       if (state.examMode === "bunpou") {
@@ -5193,7 +5556,26 @@
       const itemsBreakdown = [];
       let autoScore = 0;
 
-      if (state.examMode === "bunpou") {
+      if (state.examMode === "honyaku") {
+        const questions = Array.isArray(pkg.questions) && pkg.questions.length
+          ? pkg.questions
+          : buildDefaultHonyakuSample(state.packageKey).questions;
+        const ptsPerItem = questions.length > 0 ? Math.round((100 / questions.length) * 100) / 100 : 20;
+
+        questions.forEach((q, idx) => {
+          const ans = String(state.studentAnswers[`honyaku_${idx}`] || "").trim();
+          itemsBreakdown.push({
+            label: `No.${q.no} (翻訳試験)`,
+            prompt: q.prompt,
+            studentAnswer: ans || "(Kosong)",
+            correctKey: q.answer || "-",
+            points: 0,
+            maxPoints: ptsPerItem,
+            isManualEssay: true,
+            aiFeedback: ""
+          });
+        });
+      } else if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
           ? pkg.questions
           : buildDefaultBunpouSample(state.packageKey).questions;
@@ -5359,7 +5741,7 @@
       const submissionId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const submissionStatus = isViolationLocked
         ? "TERKUNCI (>3X KELUAR TAB)"
-        : (state.examMode === "irodori" ? "MENUNGGU KOREKSI" : "SELESAI");
+        : ((state.examMode === "irodori" || state.examMode === "honyaku") ? "MENUNGGU KOREKSI" : "SELESAI");
 
       const submissionRecord = {
         id: submissionId,
@@ -5587,10 +5969,13 @@
       document.getElementById("detail-exam-meta").textContent = `${sub.examTitle} • ${sub.submittedAtLabel || ""}`;
       document.getElementById("detail-total-score").textContent = `${sub.totalScore} / 100`;
 
+      const aiBtn = document.getElementById("btn-ai-grade-honyaku");
+      if (aiBtn) aiBtn.classList.toggle("hidden", sub.examMode !== "honyaku");
+
       const body = document.getElementById("detail-modal-body");
       body.innerHTML = (sub.breakdown || []).map((item, idx) => {
         const gradeButtons = item.isManualEssay
-          ? Array.from({ length: item.maxPoints + 1 }, (_, pt) => `
+          ? Array.from({ length: Math.min(21, Math.floor(item.maxPoints) + 1) }, (_, pt) => `
               <button type="button" onclick="setBreakdownItemScore(${idx}, ${pt})"
                 class="px-2.5 py-1 rounded-lg text-xs font-black border ${item.points === pt ? "bg-crimson-600 text-white border-crimson-600" : "bg-white text-obsidian border-gray-300"}">
                 ${pt}
@@ -5609,7 +5994,7 @@
           <div class="bg-white rounded-2xl border ${item.isManualEssay ? "border-amber-300" : "border-gray-200"} p-4 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-black text-crimson-600">${escapeHtml(item.label)}</span>
-              <div class="flex items-center gap-1">${gradeButtons}</div>
+              <div class="flex flex-wrap items-center gap-1">${gradeButtons}</div>
             </div>
             <div class="jp-font text-xs font-bold text-neutral-600 whitespace-pre-line">${escapeHtml(item.prompt)}</div>
             ${Array.isArray(item.ondokuReviewResults) && item.ondokuReviewResults.length ? `
@@ -5642,11 +6027,101 @@
                 <span class="jp-font font-bold text-emerald-900 whitespace-pre-line">${escapeHtml(item.correctKey)}</span>
               </div>
             </div>
+            ${item.aiFeedback ? `
+              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
+                <span class="text-[10px] font-extrabold uppercase text-indigo-700 block">Catatan AI Gemini</span>
+                <span class="font-medium">${escapeHtml(item.aiFeedback)}</span>
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
 
       document.getElementById("submission-detail-modal").classList.remove("hidden");
+    }
+
+    async function runGeminiHonyakuGrading() {
+      const sub = state.submissions.find(s => s.id === state.activeReviewId);
+      if (!sub || sub.examMode !== "honyaku") return;
+
+      let apiKey = "";
+      try { apiKey = (localStorage.getItem(SENSEI_GEMINI_KEY_STORAGE) || "").trim(); } catch (e) {}
+      if (!apiKey) {
+        showToast("API Key Gemini belum diisi! Simpan dulu di Panel Sensei.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btn-ai-grade-honyaku");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "MENGOREKSI AI...";
+      }
+
+      try {
+        const itemsPayload = (sub.breakdown || []).map((it, idx) => ({
+          index: idx,
+          japanese_prompt: it.prompt,
+          reference_indonesian: it.correctKey,
+          student_answer: it.studentAnswer,
+          maxPoints: it.maxPoints
+        }));
+
+        const instruction = [
+          "Anda adalah pengajar bahasa Jepang profesional di Indonesia.",
+          "Nilai setiap jawaban terjemahan siswa dari Bahasa Jepang ke Bahasa Indonesia.",
+          "Pahami sinonim dan variasi susunan kalimat yang maknanya setara. Jika '(Kosong)', beri points 0.",
+          "Kembalikan JSON array berisi objek {index, points, feedback} untuk setiap soal."
+        ].join(" ");
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${instruction}\n\n${JSON.stringify(itemsPayload)}` }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    index: { type: "NUMBER" },
+                    points: { type: "NUMBER" },
+                    feedback: { type: "STRING" }
+                  },
+                  required: ["index", "points", "feedback"]
+                }
+              }
+            }
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const graded = JSON.parse(rawText);
+
+        graded.forEach(entry => {
+          const item = sub.breakdown[Number(entry.index)];
+          if (!item) return;
+          const maxP = Number(item.maxPoints) || 100;
+          const clamped = Math.max(0, Math.min(maxP, Number(entry.points) || 0));
+          item.points = Math.round(clamped * 100) / 100;
+          item.aiFeedback = String(entry.feedback || "").trim();
+        });
+
+        sub.totalScore = Math.round(sub.breakdown.reduce((sum, it) => sum + (Number(it.points) || 0), 0) * 100) / 100;
+        openSubmissionDetailModal(sub.id);
+        showToast("Koreksi AI Gemini selesai! Tinjau lalu tekan Simpan Nilai.");
+      } catch (err) {
+        showToast(`Gagal koreksi AI: ${err.message}`, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Koreksi dengan AI (Gemini)";
+        }
+      }
     }
 
     function toggleOndokuReviewResult(breakdownIdx, resultIdx) {
@@ -6035,6 +6510,15 @@
       openBunpouBulkImportModal,
       closeBunpouBulkImportModal,
       applyBunpouBulkImport,
+      toggleHonyakuFurigana,
+      saveSenseiGeminiKey,
+      openHonyakuBulkImportModal,
+      closeHonyakuBulkImportModal,
+      applyHonyakuBulkImport,
+      addHonyakuQuestionRow,
+      removeHonyakuQuestionRow,
+      updateHonyakuField,
+      runGeminiHonyakuGrading,
       selectEditorSection,
       loadCurrentModeSampleTemplate,
       autoSpaceAllOndokuPassages,
