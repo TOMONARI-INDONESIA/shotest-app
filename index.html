@@ -1701,8 +1701,8 @@
       ["破る", "やぶる"], ["住んで", "すんで"], ["教えて", "おしえて"], ["少し", "すこし"],
       ["私", "わたし"], ["彼", "かれ"], ["頭", "あたま"], ["薬", "くすり"],
       ["道", "みち"], ["窓", "まど"], ["風", "かぜ"], ["雨", "あめ"],
-      ["靴", "くつ"], ["星", "ほし"], ["川", "かわ"], ["水", "みず"],
-      ["橋", "はし"], ["髪", "かみ"], ["車", "くるま"], ["山", "やま"],
+      ["水", "みず"],
+      ["橋", "はし"], ["髪", "かみ"], ["山", "やま"],
       ["海", "うみ"], ["服", "ふく"], ["席", "せき"], ["肉", "にく"],
       ["隣", "となり"], ["答え", "こたえ"], ["声", "こえ"], ["熱", "ねつ"],
       ["鍵", "かぎ"], ["傘", "かさ"], ["体", "からだ"], ["歯", "は"],
@@ -6414,9 +6414,10 @@
               try { await setDoc(getPermanentRekapItemDocRef(rec.id), rec, { merge: true }); } catch (err) {}
             }
           }
-          renderResultsList();
-          showToast(`${imported.length} data berhasil dipulihkan!`);
-        } catch (err) {
+        renderEditorWorkspace();
+        await saveCurrentPackageToCloud(true);
+        showToast("Berhasil! Semua kanji (N5–N1) telah diberi furigana & disimpan ke Cloud.");
+      } catch (err) {
           showToast("Gagal membaca file JSON backup.", true);
         }
       };
