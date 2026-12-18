@@ -66,10 +66,18 @@
     .logo-rounded {
       font-family: 'M PLUS Rounded 1c', sans-serif;
     }
+    /* Furigana: paksa ruby berada DI ATAS kanji, bukan di sampingnya. */
     ruby {
+      display: ruby;
+      ruby-position: over;
       ruby-align: center;
+      vertical-align: baseline;
+      white-space: nowrap;
     }
     ruby rt {
+      display: ruby-text;
+      ruby-position: over;
+      text-align: center;
       font-size: 0.56em;
       font-weight: 700;
       color: #52525B;
@@ -1032,6 +1040,7 @@
       violations: 0,
       examDeadlineMs: 0,
       timerSeconds: 1200,
+      backgroundPaused: false,
       timerInterval: null,
       sirenInterval: null,
       vibrateInterval: null,
@@ -1074,6 +1083,8 @@
           examTitle: state.customExamTitle,
           selectedOndokuPassageIndex: Number(state.selectedOndokuPassageIndex || 0),
           examDeadlineMs: Number(state.examDeadlineMs || 0),
+          examRemainingSeconds: Number(state.timerSeconds || 0),
+          backgroundPaused: Boolean(state.backgroundPaused),
           studentAnswers: state.studentAnswers || {},
           lockedOndokuGreen: state.lockedOndokuGreen || {},
           violations: Number(state.violations || 0),
@@ -1179,8 +1190,11 @@
       state.lockedOndokuGreen = (snap.lockedOndokuGreen && typeof snap.lockedOndokuGreen === "object") ? snap.lockedOndokuGreen : {};
       state.violations = Number(snap.violations || 0);
       state.examDeadlineMs = Number(snap.examDeadlineMs || 0);
+      state.backgroundPaused = Boolean(snap.backgroundPaused);
 
-      const remainingSec = Math.ceil((state.examDeadlineMs - Date.now()) / 1000);
+      const remainingSec = state.backgroundPaused && Number.isFinite(Number(snap.examRemainingSeconds))
+        ? Math.max(0, Number(snap.examRemainingSeconds))
+        : Math.max(0, Math.ceil((state.examDeadlineMs - Date.now()) / 1000));
       state.isExamActive = true;
       state.isSubmitting = false;
       state.isPageUnloading = false;
@@ -1189,6 +1203,10 @@
       state.lastViolationTimestamp = 0;
       state.micPermissionGraceUntil = 0;
       state.timerSeconds = Math.max(0, remainingSec);
+      if (state.backgroundPaused && !document.hidden) {
+        state.examDeadlineMs = Date.now() + (state.timerSeconds * 1000);
+        state.backgroundPaused = false;
+      }
 
       updateLayoutWidthForMode();
       showStudentScreen("paper");
@@ -4930,6 +4948,7 @@
       state.violations = 0;
       const durationSec = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "ondoku" ? 15 : 20))))) * 60;
       state.timerSeconds = durationSec;
+      state.backgroundPaused = false;
       state.examDeadlineMs = Date.now() + (durationSec * 1000);
       saveActiveExamSnapshot();
 
@@ -4964,8 +4983,9 @@
       clearInterval(state.timerInterval);
       updateTimerDisplay();
       state.timerInterval = setInterval(() => {
-        if (!state.isExamActive) {
+        if (!state.isExamActive || state.backgroundPaused || document.hidden) {
           clearInterval(state.timerInterval);
+          state.timerInterval = null;
           return;
         }
         if (state.examDeadlineMs > 0) {
@@ -5523,18 +5543,71 @@
     window.addEventListener("pageshow", () => {
       state.isPageUnloading = false;
     });
+    // Notifikasi, panel notifikasi, dan layar terkunci bukan otomatis pelanggaran.
+    // Browser tidak menyediakan cara andal untuk membedakan panel notifikasi dari
+    // perpindahan aplikasi, sehingga ujian disimpan dan timer dijeda saat halaman
+    // benar-benar masuk ke background.
+    function pauseExamForBackground() {
+      if (!state.isExamActive || state.isSubmitting || state.backgroundPaused) return;
+
+      if (state.examDeadlineMs > 0) {
+        state.timerSeconds = Math.max(0, Math.ceil((state.examDeadlineMs - Date.now()) / 1000));
+      }
+      state.backgroundPaused = true;
+      state.examDeadlineMs = 0;
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      updateTimerDisplay();
+      saveActiveExamSnapshot();
+      stopSirenAndVibration();
+    }
+
+    function resumeExamFromBackground() {
+      if (!state.isExamActive || state.isSubmitting || !state.backgroundPaused) return;
+
+      state.backgroundPaused = false;
+      state.examDeadlineMs = Date.now() + (Math.max(0, state.timerSeconds) * 1000);
+      saveActiveExamSnapshot();
+
+      if (state.timerSeconds <= 0) {
+        confirmAndSubmitExam(true, false);
+        return;
+      }
+      startExamCountdown();
+      showToast("Ujian dilanjutkan. Sisa waktu tetap tersimpan.");
+    }
+
+    // Deteksi kehilangan fokus yang tidak membuat dokumen masuk background.
+    // Contoh: jendela/browser kehilangan fokus tetapi halaman tetap visible.
+    // Ditunda sebentar agar event fokus sesaat tidak langsung dihitung.
+    let blurViolationCheckTimer = null;
+    window.addEventListener("blur", () => {
+      if (!state.isExamActive || state.isSubmitting || state.isPageUnloading) return;
+      clearTimeout(blurViolationCheckTimer);
+      blurViolationCheckTimer = setTimeout(() => {
+        if (!state.isPageUnloading && state.isExamActive && !state.isSubmitting && !document.hidden) {
+          handleStudentLeaveAttempt();
+        }
+      }, 350);
+    });
+
     document.addEventListener("visibilitychange", () => {
       if (state.isPageUnloading) return;
-      if (document.hidden) handleStudentLeaveAttempt();
-      else handleStudentReturnFocus();
-    });
-    window.addEventListener("blur", () => {
-      if (state.isPageUnloading) return;
-      handleStudentLeaveAttempt();
+      if (document.hidden) {
+        // Halaman hidden (mis. layar terkunci / browser masuk background):
+        // simpan jawaban dan jeda timer. Browser tidak menyediakan sinyal
+        // andal untuk membedakan layar terkunci dari perpindahan tab.
+        pauseExamForBackground();
+      } else {
+        clearTimeout(blurViolationCheckTimer);
+        resumeExamFromBackground();
+      }
     });
     window.addEventListener("focus", () => {
+      clearTimeout(blurViolationCheckTimer);
       state.isPageUnloading = false;
-      handleStudentReturnFocus();
+      state.isCurrentlyAway = false;
+      if (!document.hidden) resumeExamFromBackground();
     });
 
     // ---------------------------------------------------------
