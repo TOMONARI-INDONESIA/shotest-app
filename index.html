@@ -930,6 +930,45 @@
     </div>
   </div>
 
+  <!-- MODAL 10: KAIWA BULK IMPORT (DIALOG + FOUR OPTIONS + KEYS) -->
+  <div id="kaiwa-bulk-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5 py-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full mx-auto overflow-hidden shadow-2xl border border-gray-200 flex flex-col max-h-[92vh]">
+      <div class="bg-obsidian text-white px-6 py-5 border-b-4 border-crimson-600 flex items-center justify-between shrink-0">
+        <span class="font-black text-xs uppercase tracking-wider">Impor Soal Massal 会話表現テスト (Copy-Paste)</span>
+        <button type="button" onclick="closeKaiwaBulkImportModal()" class="text-neutral-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto flex-1">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-gray-200 text-xs text-neutral-600 space-y-1">
+          <div class="font-extrabold text-obsidian">Format: setiap soal diawali nomor, lalu dialog dan pilihan A–D.</div>
+          <pre class="jp-font whitespace-pre-wrap text-[11px] bg-white border rounded-xl p-3">1. A：久しぶり。元気？
+B：うん、元気。＿＿＿＿。
+A. おかげさまで
+B. ごめんください
+C. なるほど
+D. 乾杯
+
+2. A：旅行はどうでしたか。
+B：とてもよかったです。＿＿＿＿。</pre>
+          <div>Masukkan kunci jawaban pada kotak kanan, contoh: <code>1 A</code>, <code>2 D</code>. Jika tidak diisi, kunci sementara otomatis A.</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-obsidian">1. Dialog dan pilihan jawaban</label>
+            <textarea id="kaiwa-bulk-questions-input" rows="14" placeholder="1. A：久しぶり。元気？&#10;B：うん、元気。＿＿＿＿。&#10;A. おかげさまで&#10;B. ごめんください&#10;C. なるほど&#10;D. 乾杯" class="jp-font w-full px-3.5 py-3 rounded-2xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-700">2. Kunci jawaban (A / B / C / D)</label>
+            <textarea id="kaiwa-bulk-keys-input" rows="14" placeholder="1 A&#10;2 D&#10;3 B" class="jp-font w-full px-3.5 py-3 rounded-2xl border-2 border-emerald-500/60 focus:border-emerald-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-white border-t border-gray-200 grid grid-cols-2 gap-3 shrink-0">
+        <button type="button" onclick="closeKaiwaBulkImportModal()" class="py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-obsidian text-xs font-extrabold uppercase">Batal</button>
+        <button type="button" onclick="applyKaiwaBulkImport()" class="py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold uppercase">Konversi &amp; Simpan Online</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-obsidian text-white text-xs font-bold shadow-xl border-l-4 border-crimson-600">
     Tersimpan
@@ -4091,6 +4130,75 @@
       state.currentPackageData.questions[idx][field] = val;
     }
 
+    function openKaiwaBulkImportModal() {
+      const q = document.getElementById("kaiwa-bulk-questions-input");
+      const k = document.getElementById("kaiwa-bulk-keys-input");
+      if (q) q.value = "";
+      if (k) k.value = "";
+      document.getElementById("kaiwa-bulk-modal").classList.remove("hidden");
+    }
+
+    function closeKaiwaBulkImportModal() {
+      document.getElementById("kaiwa-bulk-modal").classList.add("hidden");
+    }
+
+    async function applyKaiwaBulkImport() {
+      const rawQ = document.getElementById("kaiwa-bulk-questions-input")?.value || "";
+      const rawK = document.getElementById("kaiwa-bulk-keys-input")?.value || "";
+      const lines = rawQ.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast("Tempel dialog dan pilihan jawaban terlebih dahulu!", true);
+        return;
+      }
+      const keyMap = parseBunpouAnswerKeysText(rawK);
+      const parsed = [];
+      let active = null;
+      const pushActive = () => {
+        if (!active) return;
+        active.no = parsed.length + 1;
+        active.correctOpt = keyMap[active.origNo] || active.correctOpt || "a";
+        delete active.origNo;
+        parsed.push(active);
+      };
+      lines.forEach(line => {
+        const qStart = parseLeadingNumber(line);
+        if (qStart && qStart.rest) {
+          pushActive();
+          active = { no: parsed.length + 1, origNo: qStart.num, prompt: qStart.rest, optA: "", optB: "", optC: "", optD: "", hasOptD: true, correctOpt: "a" };
+          return;
+        }
+        const opt = parseOptionLine(line);
+        if (opt && active) {
+          if (opt.letter === "a") active.optA = opt.text;
+          if (opt.letter === "b") active.optB = opt.text;
+          if (opt.letter === "c") active.optC = opt.text;
+          if (opt.letter === "d") active.optD = opt.text;
+          return;
+        }
+        if (active) active.prompt = `${active.prompt}\n${line}`.trim();
+      });
+      pushActive();
+      if (!parsed.length) {
+        showToast("Format tidak dikenali. Awali setiap dialog dengan nomor, misalnya 1. A：...", true);
+        return;
+      }
+      const invalid = parsed.find(q => !q.prompt.trim() || !q.optA || !q.optB || !q.optC || !q.optD);
+      if (invalid) {
+        showToast(`Soal No.${invalid.no} belum lengkap. Pastikan dialog dan pilihan A–D terisi.`, true);
+        return;
+      }
+      state.currentPackageData = {
+        mode: "kaiwa",
+        packageKey: state.packageKey,
+        expressionBank: (state.currentPackageData?.expressionBank || KAIWA_EXPRESSION_BANK).slice(),
+        questions: parsed
+      };
+      closeKaiwaBulkImportModal();
+      renderEditorWorkspace();
+      await saveCurrentPackageToCloud(true);
+      showToast(`${parsed.length} soal 会話表現 berhasil diimpor dan disimpan!`);
+    }
+
     function updateKaiwaField(idx, field, val) {
       if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
       if (!state.currentPackageData.questions[idx]) return;
@@ -4303,10 +4411,15 @@
         const questions = Array.isArray(pkg.questions) && pkg.questions.length ? pkg.questions : (pkg.questions = buildDefaultKaiwaSample(state.packageKey).questions);
         const ptsPerItem = questions.length ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "0";
         container.innerHTML = `
-          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-1">
-            <div>Bank soal <span class="text-crimson-700 font-black">${questions.length} percakapan</span> • ${ptsPerItem} poin/soal (total 100)</div>
-            <div class="text-neutral-600 font-medium">Semua ungkapan dari daftar materi disimpan pada bank ekspresi. Sensei dapat mengedit dialog, pilihan, dan kunci jawaban di bawah.</div>
-            <div class="text-neutral-600 font-medium">Jumlah ungkapan dalam bank: <strong>${(pkg.expressionBank || KAIWA_EXPRESSION_BANK).length}</strong></div>
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div>Bank soal <span class="text-crimson-700 font-black">${questions.length} percakapan</span> • ${ptsPerItem} poin/soal (total 100)</div>
+                <div class="text-neutral-600 font-medium">Semua ungkapan dari daftar materi disimpan pada bank ekspresi. Sensei dapat mengedit dialog, pilihan, dan kunci jawaban di bawah.</div>
+                <div class="text-neutral-600 font-medium">Jumlah ungkapan dalam bank: <strong>${(pkg.expressionBank || KAIWA_EXPRESSION_BANK).length}</strong></div>
+              </div>
+              <button type="button" onclick="openKaiwaBulkImportModal()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-neutral-800 text-white text-[11px] font-black uppercase tracking-wider shrink-0">Impor Soal Massal</button>
+            </div>
           </div>
           <div class="space-y-3">
             ${questions.map((q, idx) => `
@@ -7003,6 +7116,9 @@
       addHonyakuQuestionRow,
       removeHonyakuQuestionRow,
       updateHonyakuField,
+      openKaiwaBulkImportModal,
+      closeKaiwaBulkImportModal,
+      applyKaiwaBulkImport,
       runGeminiHonyakuGrading,
       autoGenerateFuriganaWithGemini,
       selectEditorSection,
