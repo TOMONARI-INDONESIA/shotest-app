@@ -954,7 +954,7 @@ B：とてもよかったです。＿＿＿＿。</pre>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-1.5">
             <label class="block text-xs font-extrabold uppercase tracking-wider text-obsidian">1. Dialog dan pilihan jawaban</label>
-            <textarea id="kaiwa-bulk-questions-input" rows="14" placeholder="1. A：久しぶり。元気？&#10;B：うん、元気。＿＿＿＿。&#10;A. おかげさまで&#10;B. ごめんください&#10;C. なるほど&#10;D. 乾杯" class="jp-font w-full px-3.5 py-3 rounded-2xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
+            <textarea id="kaiwa-bulk-questions-input" rows="14" placeholder="Format ringkas (tanpa opsi A-D):&#10;A: ごめんください。 B: いらっしゃい。（どうぞ、）＿＿＿＿。 = 上がってください&#10;A: この料理、豚肉＿＿＿＿？ B: いいえ、入っていません。 = が入ってますか？&#10;&#10;Atau format lama dengan pilihan A-D." class="jp-font w-full px-3.5 py-3 rounded-2xl border-2 border-gray-200 focus:border-crimson-600 focus:outline-none text-xs font-medium leading-relaxed"></textarea>
           </div>
           <div class="space-y-1.5">
             <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-700">2. Kunci jawaban (A / B / C / D)</label>
@@ -3143,6 +3143,7 @@ B：とてもよかったです。＿＿＿＿。</pre>
       if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
       if (!state.currentPackageData.questions[idx]) return;
       state.currentPackageData.questions[idx][field] = val;
+      scheduleCurrentPackageAutosave();
     }
 
     function openHonyakuBulkImportModal() {
@@ -3595,21 +3596,37 @@ B：とてもよかったです。＿＿＿＿。</pre>
     async function loadPackageData(mode, level, pkgKey) {
       const docId = getPackageDocId(mode, level, pkgKey);
       const localKey = `tomonari_pkg_${docId}`;
+      let localParsed = null;
+      let localSavedAt = 0;
+      try {
+        const cached = localStorage.getItem(localKey);
+        if (cached) localParsed = JSON.parse(cached);
+        localSavedAt = Number(localStorage.getItem(`${localKey}_savedAt`) || localParsed?._clientSavedAt || 0);
+      } catch (e) { localParsed = null; localSavedAt = 0; }
+
       try {
         const snap = await getDoc(getPublicDocRef("exam_packages", docId));
         setCloudConnectionStatus(true);
         if (snap.exists()) {
           const raw = snap.data();
-          state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(raw, level, pkgKey) : raw;
-          localStorage.setItem(localKey, JSON.stringify(state.currentPackageData));
+          let cloudSavedAt = Number(raw?._clientSavedAt || 0);
+          if (!cloudSavedAt && raw?.updatedAt && typeof raw.updatedAt.toMillis === "function") cloudSavedAt = raw.updatedAt.toMillis();
+          // Jangan biarkan cache lokal yang lebih baru ditimpa dokumen Cloud yang tertinggal.
+          if (localParsed && localSavedAt > cloudSavedAt) {
+            state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(localParsed, level, pkgKey) : localParsed;
+            await persistPackageSnapshotToCloud(docId, state.currentPackageData, false);
+          } else {
+            state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(raw, level, pkgKey) : raw;
+            localStorage.setItem(localKey, JSON.stringify(state.currentPackageData));
+            if (cloudSavedAt) localStorage.setItem(`${localKey}_savedAt`, String(cloudSavedAt));
+          }
         } else {
-          const localCached = localStorage.getItem(localKey);
-          const parsed = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+          const parsed = localParsed || buildEmptyPackageData(mode, level, pkgKey);
           state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
+          if (localParsed) await persistPackageSnapshotToCloud(docId, state.currentPackageData, false);
         }
       } catch (e) {
-        const localCached = localStorage.getItem(localKey);
-        const parsed = localCached ? JSON.parse(localCached) : buildEmptyPackageData(mode, level, pkgKey);
+        const parsed = localParsed || buildEmptyPackageData(mode, level, pkgKey);
         state.currentPackageData = mode === "irodori" ? normalizeIrodoriPackageSchema(parsed, level, pkgKey) : parsed;
       }
 
@@ -3666,22 +3683,68 @@ B：とてもよかったです。＿＿＿＿。</pre>
       }
     }
 
-    async function saveCurrentPackageToCloud(notify = true) {
-      if (!state.currentPackageData) return;
-      const docId = getPackageDocId(state.examMode, state.level, state.packageKey);
-      localStorage.setItem(`tomonari_pkg_${docId}`, JSON.stringify(state.currentPackageData));
-      try {
+    const packageSaveQueues = new Map();
+    const packageAutosaveTimers = new Map();
+
+    async function persistPackageSnapshotToCloud(docId, snapshot, notify = true) {
+      if (!snapshot || !docId) return false;
+      const localKey = `tomonari_pkg_${docId}`;
+      const savedAt = Date.now();
+      const payload = JSON.parse(JSON.stringify(snapshot));
+      payload._clientSavedAt = savedAt;
+      // Simpan lokal lebih dahulu agar perubahan tetap aman saat koneksi terputus.
+      localStorage.setItem(localKey, JSON.stringify(payload));
+      localStorage.setItem(`${localKey}_savedAt`, String(savedAt));
+
+      const previous = packageSaveQueues.get(docId) || Promise.resolve();
+      const task = previous.catch(() => {}).then(async () => {
         await setDoc(getPublicDocRef("exam_packages", docId), {
-          ...state.currentPackageData,
+          ...payload,
           updatedAt: serverTimestamp()
         }, { merge: true });
+        const check = await getDoc(getPublicDocRef("exam_packages", docId));
+        if (!check.exists() || Number(check.data()?._clientSavedAt || 0) < savedAt) {
+          throw new Error("Verifikasi simpan gagal: versi Cloud belum sama dengan perubahan terbaru.");
+        }
         setCloudConnectionStatus(true);
-        if (notify) showToast("Soal tersimpan online ke Cloud!");
+        if (notify) showToast("Soal berhasil disimpan dan diverifikasi di Cloud!");
+        return true;
+      });
+      packageSaveQueues.set(docId, task);
+      try {
+        return await task;
       } catch (e) {
-        const code = e && e.code ? e.code : "permission-denied";
+        const code = e && e.code ? e.code : "save-verification-failed";
         setCloudConnectionStatus(false, code);
-        if (notify) showToast(`Gagal simpan soal ke Cloud (${code}).`, true);
+        if (notify) showToast(`Perubahan tersimpan di perangkat, tetapi Cloud belum terverifikasi (${code}). Jangan hapus cache browser dulu.`, true);
+        return false;
+      } finally {
+        if (packageSaveQueues.get(docId) === task) packageSaveQueues.delete(docId);
       }
+    }
+
+    async function saveCurrentPackageToCloud(notify = true) {
+      if (!state.currentPackageData) return false;
+      const docId = getPackageDocId(state.examMode, state.level, state.packageKey);
+      const pendingTimer = packageAutosaveTimers.get(docId);
+      if (pendingTimer) { clearTimeout(pendingTimer); packageAutosaveTimers.delete(docId); }
+      const snapshot = JSON.parse(JSON.stringify(state.currentPackageData));
+      return await persistPackageSnapshotToCloud(docId, snapshot, notify);
+    }
+
+    function scheduleCurrentPackageAutosave() {
+      if (!state.currentPackageData) return;
+      const docId = getPackageDocId(state.examMode, state.level, state.packageKey);
+      const snapshot = JSON.parse(JSON.stringify(state.currentPackageData));
+      const oldTimer = packageAutosaveTimers.get(docId);
+      if (oldTimer) clearTimeout(oldTimer);
+      const timer = setTimeout(() => {
+        packageAutosaveTimers.delete(docId);
+        persistPackageSnapshotToCloud(docId, snapshot, false).then(ok => {
+          if (ok) showToast("Perubahan soal otomatis tersimpan.");
+        });
+      }, 1000);
+      packageAutosaveTimers.set(docId, timer);
     }
 
     // ---------------------------------------------------------
@@ -4128,6 +4191,7 @@ B：とてもよかったです。＿＿＿＿。</pre>
       if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
       if (!state.currentPackageData.questions[idx]) return;
       state.currentPackageData.questions[idx][field] = val;
+      scheduleCurrentPackageAutosave();
     }
 
     function openKaiwaBulkImportModal() {
@@ -4150,6 +4214,72 @@ B：とてもよかったです。＿＿＿＿。</pre>
         showToast("Tempel dialog dan pilihan jawaban terlebih dahulu!", true);
         return;
       }
+
+      // Format ringkas: A: dialog. B: dialog dengan bagian kosong = jawaban benar.
+      // Mendukung teks dengan furigana [よみ] dan otomatis membuat opsi pengecoh.
+      const compactBlocks = rawQ.trim().split(/(?=^\s*A\s*[:：])/m).map(x => x.trim()).filter(Boolean);
+      const compactParsed = [];
+      const normalizeKaiwa = value => String(value || "").replace(/\[[^\]]*\]/g, "").replace(/[\s　]/g, "").replace(/[？?。！!、，]/g, "").replace(/[～〜]/g, "").trim();
+      const compactPattern = /^A\s*[:：]\s*([\s\S]*?)\s*B\s*[:：]\s*([\s\S]*?)\s*=\s*(.+?)\s*$/;
+      const compactMatches = compactBlocks.map(block => ({ block, match: block.match(compactPattern) }));
+      const isCompactFormat = compactMatches.length > 0 && compactMatches.every(item => item.match);
+      if (isCompactFormat) {
+        const bank = (KAIWA_EXPRESSION_BANK || []).slice();
+        let distractorCursor = 0;
+        for (const item of compactMatches) {
+          const match = item.match;
+          const aText = match[1].trim();
+          const bText = match[2].trim();
+          const correct = match[3].trim();
+          if (!aText || !bText || !correct) continue;
+          const correctNorm = normalizeKaiwa(correct);
+          const candidates = bank.filter(value => {
+            const candidateNorm = normalizeKaiwa(value);
+            return candidateNorm !== correctNorm && !candidateNorm.includes(correctNorm) && !correctNorm.includes(candidateNorm);
+          });
+          const distractors = [];
+          // Rotasi bank agar pengecoh bervariasi dan tidak selalu memakai frasa yang sama.
+          let scanned = 0;
+          while (distractors.length < 3 && scanned < candidates.length * 2) {
+            const candidate = candidates[(distractorCursor + scanned) % candidates.length];
+            if (!distractors.some(value => normalizeKaiwa(value) === normalizeKaiwa(candidate))) distractors.push(candidate);
+            scanned++;
+          }
+          distractorCursor = candidates.length ? (distractorCursor + 7) % candidates.length : 0;
+          if (distractors.length < 3) {
+            showToast("Bank ungkapan belum cukup untuk membuat 3 pengecoh.", true);
+            return;
+          }
+          const choices = [correct, ...distractors];
+          for (let i = choices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [choices[i], choices[j]] = [choices[j], choices[i]];
+          }
+          compactParsed.push({
+            no: compactParsed.length + 1,
+            section: "会話表現・場面に合う返事",
+            prompt: `A：${aText}\nB：${bText}`,
+            optA: choices[0], optB: choices[1], optC: choices[2], optD: choices[3],
+            correctOpt: ["a", "b", "c", "d"][choices.indexOf(correct)]
+          });
+        }
+        if (!compactParsed.length) {
+          showToast("Format A/B = jawaban tidak berhasil dibaca. Periksa kembali setiap baris.", true);
+          return;
+        }
+        state.currentPackageData = {
+          mode: "kaiwa",
+          packageKey: state.packageKey,
+          expressionBank: KAIWA_EXPRESSION_BANK.slice(),
+          questions: compactParsed
+        };
+        closeKaiwaBulkImportModal();
+        renderEditorWorkspace();
+        await saveCurrentPackageToCloud(true);
+        showToast(`${compactParsed.length} soal 会話表現 berhasil diimpor. Opsi A–D dan kunci dibuat otomatis!`);
+        return;
+      }
+
       const keyMap = parseBunpouAnswerKeysText(rawK);
       const parsed = [];
       let active = null;
@@ -4203,6 +4333,7 @@ B：とてもよかったです。＿＿＿＿。</pre>
       if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
       if (!state.currentPackageData.questions[idx]) return;
       state.currentPackageData.questions[idx][field] = val;
+      scheduleCurrentPackageAutosave();
     }
 
     function openBulkImportModal() {
@@ -4842,10 +4973,10 @@ B：とてもよかったです。＿＿＿＿。</pre>
       renderEditorWorkspace();
     }
 
-    function updateShotestField(idx, field, val) { state.currentPackageData.questions[idx][field] = val; }
-    function updateArrayField(secKey, idx, field, val) { state.currentPackageData[secKey][idx][field] = val; }
-    function updateNestedSectionMeta(secKey, field, val) { state.currentPackageData[secKey][field] = val; }
-    function updateNestedSectionQuestion(secKey, idx, field, val) { state.currentPackageData[secKey].questions[idx][field] = val; }
+    function updateShotestField(idx, field, val) { state.currentPackageData.questions[idx][field] = val; scheduleCurrentPackageAutosave(); }
+    function updateArrayField(secKey, idx, field, val) { state.currentPackageData[secKey][idx][field] = val; scheduleCurrentPackageAutosave(); }
+    function updateNestedSectionMeta(secKey, field, val) { state.currentPackageData[secKey][field] = val; scheduleCurrentPackageAutosave(); }
+    function updateNestedSectionQuestion(secKey, idx, field, val) { state.currentPackageData[secKey].questions[idx][field] = val; scheduleCurrentPackageAutosave(); }
 
     async function handleSectionImageUpload(secKey, idx, e) {
       const file = e.target.files && e.target.files[0];
