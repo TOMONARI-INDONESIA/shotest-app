@@ -432,8 +432,8 @@
               </div>
             </div>
 
-            <!-- 5-Column Mode Selector -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- 6-Mode Exam Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <button type="button" onclick="switchExamMode('shotest')" id="btn-mode-shotest"
                 class="p-4 rounded-2xl border-2 border-crimson-600 bg-crimson-50/40 text-left transition">
                 <div class="jp-font text-base font-black text-crimson-700">小テスト</div>
@@ -462,6 +462,12 @@
                 class="p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600">
                 <div class="jp-font text-base font-black text-obsidian">翻訳試験</div>
                 <div class="jp-font text-xs text-neutral-500 mt-1">日→尼 翻訳 (25分)</div>
+              </button>
+
+              <button type="button" onclick="switchExamMode('kaiwa')" id="btn-mode-kaiwa"
+                class="p-4 rounded-2xl border-2 border-gray-200 text-left transition hover:border-crimson-600">
+                <div class="jp-font text-base font-black text-obsidian">会話表現テスト</div>
+                <div class="jp-font text-xs text-neutral-500 mt-1">会話の空欄補充・四択 (30分)</div>
               </button>
             </div>
 
@@ -822,7 +828,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 7: BUNPOU / HONYAKU PACKAGE CREATE / RENAME         -->
+  <!-- MODAL 7: BUNPOU / HONYAKU / KAIWA PACKAGE CREATE / RENAME         -->
   <!-- ========================================================= -->
   <div id="bunpou-package-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
     <div class="bg-white rounded-3xl max-w-md w-full mx-auto overflow-hidden shadow-2xl border border-gray-200">
@@ -972,6 +978,7 @@
     const SETTINGS_STORAGE_KEY = "tomonari_shotest_settings_v1";
     const BUNPOU_CATALOG_KEY = "tomonari_bunpou_catalog_v1";
     const HONYAKU_CATALOG_KEY = "tomonari_honyaku_catalog_v1";
+    const KAIWA_CATALOG_KEY = "tomonari_kaiwa_catalog_v1";
     const SENSEI_GEMINI_KEY_STORAGE = "tomonari_sensei_gemini_api_key_v1";
     const GEMINI_FLASH_MODELS = [
       "gemini-3.8-flash",
@@ -999,6 +1006,9 @@
     const DEFAULT_HONYAKU_PACKAGES = [
       { key: "honyaku-basic-1", label: "Paket 1: Terjemahan Dasar (Kalimat Sehari-hari)" }
     ];
+    const DEFAULT_KAIWA_PACKAGES = [
+      { key: "kaiwa-1", label: "Paket 1: 会話表現・全リスト" }
+    ];
 
     const state = {
       isSensei: false,
@@ -1013,6 +1023,8 @@
       bunpouPkgModalMode: "create",
       honyakuPackages: [...DEFAULT_HONYAKU_PACKAGES],
       honyakuPkgModalMode: "create",
+      kaiwaPackages: [...DEFAULT_KAIWA_PACKAGES],
+      kaiwaPkgModalMode: "create",
       honyakuFuriganaEnabled: true,
       selectedOndokuPassageIndex: 0,
       customBadgeName: "小テスト",
@@ -2181,6 +2193,7 @@
         const found = (state.honyakuPackages || []).find(p => p.key === pkgKey);
         return found ? found.label : `いろどり${level} 翻訳試験`;
       }
+      if (mode === "kaiwa") return "会話表現テスト — 日常会話の空欄補充";
       const found = IRODORI_PACKAGES.find(p => p.key === pkgKey);
       const pkgLabel = found ? found.label : "第１－６課";
       return `いろどり${level} ${pkgLabel} （${state.durationMinutes || 90}分）`;
@@ -2189,6 +2202,7 @@
     function getPackageDocId(mode, level, pkgKey) {
       if (mode === "bunpou") return `bunpou_global_${pkgKey}`;
       if (mode === "honyaku") return `honyaku_global_${pkgKey}`;
+      if (mode === "kaiwa") return `kaiwa_global_${pkgKey}`;
       return `${mode}_${level}_${pkgKey}`;
     }
 
@@ -2522,6 +2536,127 @@
       };
     }
 
+    // MODE 6: 会話表現テスト — daftar ungkapan dari materi pengguna.
+    const KAIWA_EXPRESSION_BANK = [
+      "どうぞ、上がってください", "～が入ってますか？", "～といいます", "～の？", "～よね", "～を使ってますか？",
+      "あたたかい家庭を作ってください", "いいでしょう？", "いいです", "いいにおい", "いつまでもお幸せに", "嫌になりますね",
+      "いらっしゃい", "おかげさまで", "お体を大切にしてください", "お元気で", "お元気ですか？", "お幸せに",
+      "おじゃましました", "おじゃまします", "お世話になっています", "お世話になりました", "お大事に", "お出かけください",
+      "お腹がいっぱいです", "お腹がすきました", "お久しぶりです", "お待ちしております", "おめでとうございます", "お持ちですか？",
+      "乾杯", "がんばってください", "ここでいいです", "ごちそうさまでした", "こちらこそ", "ごめんください",
+      "自信がありません", "少々お待ちください", "すみませんでした", "ぜひ行ってみてください", "そうなんですか",
+      "それ、何ですか？", "それはいけませんね", "そんなことないです", "大切にします", "確かに", "楽しみですね",
+      "ちょっと、いいでしょうか？", "ちょっといいですか？", "できたら", "できるだけ", "どうされましたか？",
+      "どうしたんですか？", "どうしていますか？", "特にないです", "どの辺？", "とりあえず", "なるほど", "なんとか",
+      "別にかまいません", "勉強になります", "本当ですね", "まだ空いていますか？", "まだまだです", "もういっぱいです",
+      "申し訳ありません", "もう少しどうですか？", "もう一つどうですか？", "ようこそ", "よかったら", "よろしくお伝えください"
+    ];
+
+    function buildDefaultKaiwaSample(pkgKey) {
+      const scenarios = [
+        ["久しぶり。元気？", "うん、元気。＿＿＿＿。", "おかげさまで"],
+        ["お客さんが来ましたよ。", "＿＿＿＿。どうぞ中へ。", "いらっしゃい"],
+        ["おじゃまします。", "＿＿＿＿。", "どうぞ、上がってください"],
+        ["今日はごちそうになりました。", "＿＿＿＿。", "ごちそうさまでした"],
+        ["お茶をもう一杯いかがですか。", "＿＿＿＿。ありがとうございます。", "もう少しどうですか？"],
+        ["お腹はどうですか。", "たくさん食べたので、＿＿＿＿。", "お腹がいっぱいです"],
+        ["何か食べませんか。", "朝から何も食べていないので、＿＿＿＿。", "お腹がすきました"],
+        ["来週、結婚します。", "それは＿＿＿＿！", "おめでとうございます"],
+        ["旅行はどうでしたか。", "とてもよかったです。＿＿＿＿。", "ぜひ行ってみてください"],
+        ["最近、仕事はどうですか。", "忙しいですが、毎日＿＿＿＿。", "勉強になります"],
+        ["この料理、いいにおいですね。", "ええ、＿＿＿＿。", "いいにおい"],
+        ["風邪をひいたんです。", "＿＿＿＿。", "お体を大切にしてください"],
+        ["すみません、少し聞きたいことがあります。", "はい、＿＿＿＿。", "ちょっといいですか？"],
+        ["すみません、今よろしいですか。", "はい、＿＿＿＿。", "ちょっと、いいでしょうか？"],
+        ["駅までどのくらいですか。", "＿＿＿＿、10分ぐらいです。", "とりあえず"],
+        ["日本語の勉強はどうですか。", "まだまだです。もっと頑張ります。", "まだまだです"],
+        ["何か困っていますか。", "道が分からなくて。", "どうしたんですか？"],
+        ["顔色が悪いですね。", "大丈夫ですか。＿＿＿＿。", "どうされましたか？"],
+        ["最近、田中さんは元気ですか。", "はい、元気です。＿＿＿＿。", "どうしていますか？"],
+        ["この説明、分かりましたか。", "はい、＿＿＿＿。", "なるほど"],
+        ["この辺にコンビニがありますか。", "＿＿＿＿？", "どの辺？"],
+        ["この席を使ってもいいですか。", "はい、＿＿＿＿。", "別にかまいません"],
+        ["このプレゼント、使ってください。", "ありがとうございます。＿＿＿＿。", "大切にします"],
+        ["お名前は何と読みますか。", "山田＿＿＿＿。", "～といいます"],
+        ["ここに名前を書いてください。", "はい、＿＿＿＿。", "いいです"],
+        ["すみません、少し待ってください。", "はい、＿＿＿＿。", "少々お待ちください"],
+        ["ご迷惑をかけて、すみません。", "＿＿＿＿。", "すみませんでした"],
+        ["お世話になりました。", "＿＿＿＿。", "こちらこそ"],
+        ["お先に失礼します。", "はい、＿＿＿＿。", "お元気で"],
+        ["お体の具合はいかがですか。", "＿＿＿＿。", "おかげさまで"],
+        ["お客様、こちらへどうぞ。", "＿＿＿＿。", "どうぞ、上がってください"],
+        ["もう一ついかがですか。", "いいえ、＿＿＿＿。", "もういっぱいです"],
+        ["お茶をもう一杯どうですか。", "では、＿＿＿＿。", "もう一つどうですか？"],
+        ["お客様がいらっしゃいました。", "＿＿＿＿。", "ごめんください"],
+        ["この漢字は何と読みますか。", "＿＿＿＿？", "それ、何ですか？"],
+        ["今日は本当にいい天気ですね。", "＿＿＿＿。", "本当ですね"],
+        ["結婚生活はどうですか。", "＿＿＿＿。", "いつまでもお幸せに"],
+        ["新しい家を建てるそうですね。", "はい。＿＿＿＿。", "あたたかい家庭を作ってください"],
+        ["試験、頑張ってね。", "ありがとう。＿＿＿＿。", "がんばってください"],
+        ["来月のパーティーが楽しみですね。", "ええ、とても＿＿＿＿。", "楽しみですね"]
+      ];
+      // Pilihan pengecoh diambil dari SELURUH bank ungkapan, bukan dari
+      // kumpulan kecil yang berulang. Kategori membantu menghindari pilihan
+      // yang terlalu mirip fungsi komunikatifnya dengan jawaban benar.
+      const kaiwaCategory = (phrase) => {
+        const groups = {
+          greeting: ["いらっしゃい", "ようこそ", "ごめんください", "おじゃまします", "おじゃましました", "どうぞ、上がってください"],
+          health: ["お体を大切にしてください", "お大事に", "お元気で", "お元気ですか？"],
+          food: ["お腹がいっぱいです", "お腹がすきました", "もういっぱいです", "もう少しどうですか？", "もう一つどうですか？", "ごちそうさまでした", "乾杯", "いいにおい"],
+          apology: ["すみませんでした", "申し訳ありません"],
+          congratulations: ["おめでとうございます", "いつまでもお幸せに", "お幸せに", "あたたかい家庭を作ってください"],
+          waiting: ["少々お待ちください", "お待ちしております"],
+          inquiry: ["～が入ってますか？", "～の？", "～を使ってますか？", "それ、何ですか？", "どうされましたか？", "どうしたんですか？", "どうしていますか？", "どの辺？", "まだ空いていますか？", "ちょっといいですか？", "ちょっと、いいでしょうか？", "お持ちですか？"],
+          invitation: ["ぜひ行ってみてください", "よかったら", "お出かけください", "いいでしょう？"],
+          farewell: ["お世話になりました", "お世話になっています", "よろしくお伝えください"],
+          response: ["おかげさまで", "そうなんですか", "なるほど", "本当ですね", "確かに", "そんなことないです", "別にかまいません", "こちらこそ", "まだまだです"],
+          encouragement: ["がんばってください", "楽しみですね", "勉強になります", "大切にします"],
+          other: []
+        };
+        for (const [group, phrases] of Object.entries(groups)) if (phrases.includes(phrase)) return group;
+        return "other";
+      };
+      const kaiwaDistractorPool = KAIWA_EXPRESSION_BANK.slice();
+      // Acak bank secara menyeluruh supaya pilihan salah bervariasi antar paket.
+      for (let i = kaiwaDistractorPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kaiwaDistractorPool[i], kaiwaDistractorPool[j]] = [kaiwaDistractorPool[j], kaiwaDistractorPool[i]];
+      }
+      const kaiwaDistractorUsed = new Set();
+      const chooseKaiwaDistractors = (correct) => {
+        const correctGroup = kaiwaCategory(correct);
+        const eligible = kaiwaDistractorPool.filter(candidate =>
+          candidate !== correct &&
+          (correctGroup === "other" || kaiwaCategory(candidate) !== correctGroup)
+        );
+        // Prioritaskan ungkapan yang belum pernah dipakai sebagai pengecoh.
+        // Dengan 40 soal x 3 pengecoh, hampir seluruh bank akan terpakai.
+        const fresh = eligible.filter(candidate => !kaiwaDistractorUsed.has(candidate));
+        const repeated = eligible.filter(candidate => kaiwaDistractorUsed.has(candidate));
+        const candidates = fresh.concat(repeated);
+        const selected = candidates.slice(0, 3);
+        selected.forEach(candidate => kaiwaDistractorUsed.add(candidate));
+        // Fallback untuk paket khusus dengan bank yang lebih kecil.
+        for (const candidate of KAIWA_EXPRESSION_BANK) {
+          if (selected.length >= 3) break;
+          if (candidate !== correct && !selected.includes(candidate)) selected.push(candidate);
+        }
+        return selected;
+      };
+      const questions = scenarios.map((sc, idx) => {
+        const correct = sc[2];
+        const choices = [correct, ...chooseKaiwaDistractors(correct)];
+        // Acak urutan seluruh opsi dan letakkan kunci secara acak.
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+        const correctOpt = ["a", "b", "c", "d"][choices.indexOf(correct)];
+        return { no: idx + 1, section: "会話表現・場面に合う返事", prompt: `A：${sc[0]}\nB：${sc[1]}`, optA: choices[0], optB: choices[1], optC: choices[2], optD: choices[3], correctOpt };
+      });
+      return { mode: "kaiwa", packageKey: pkgKey, expressionBank: KAIWA_EXPRESSION_BANK.slice(), questions };
+    }
+
     function buildDefaultShotestSample(level, pkgKey) {
       const sampleItems = [
         { type: "kotoba", prompt: "Saya (sopan)", answer: "わたし|私" },
@@ -2579,6 +2714,7 @@
       if (mode === "ondoku") return buildDefaultOndokuSample(level, pkgKey);
       if (mode === "bunpou") return buildDefaultBunpouSample(pkgKey);
       if (mode === "honyaku") return buildDefaultHonyakuSample(pkgKey);
+      if (mode === "kaiwa") return buildDefaultKaiwaSample(pkgKey);
 
       return {
         mode: "irodori",
@@ -2759,6 +2895,11 @@
           state.honyakuPackages = arrH;
         }
       } catch (e) {}
+      try {
+        const rawK = localStorage.getItem(KAIWA_CATALOG_KEY);
+        const arrK = rawK ? JSON.parse(rawK) : null;
+        if (Array.isArray(arrK) && arrK.length) state.kaiwaPackages = arrK;
+      } catch (e) {}
     }
 
     async function saveBunpouCatalogToCloud() {
@@ -2791,13 +2932,23 @@
       }
     }
 
+    async function saveKaiwaCatalogToCloud() {
+      try { localStorage.setItem(KAIWA_CATALOG_KEY, JSON.stringify(state.kaiwaPackages)); } catch (e) {}
+      try {
+        await setDoc(getPublicDocRef("config", "kaiwa_catalog"), { packages: state.kaiwaPackages, updatedAt: serverTimestamp() }, { merge: true });
+        setCloudConnectionStatus(true);
+      } catch (err) { setCloudConnectionStatus(false, err && err.code ? err.code : "offline"); }
+    }
+
     function openBunpouPackageModal(mode) {
       const isHonyaku = state.examMode === "honyaku";
+      const isKaiwa = state.examMode === "kaiwa";
       if (isHonyaku) state.honyakuPkgModalMode = mode;
+      else if (isKaiwa) state.kaiwaPkgModalMode = mode;
       else state.bunpouPkgModalMode = mode;
 
-      const list = isHonyaku ? state.honyakuPackages : state.bunpouPackages;
-      const modeLabel = isHonyaku ? "翻訳試験" : "文法試験";
+      const list = isHonyaku ? state.honyakuPackages : (isKaiwa ? state.kaiwaPackages : state.bunpouPackages);
+      const modeLabel = isHonyaku ? "翻訳試験" : (isKaiwa ? "会話表現テスト" : "文法試験");
       const titleEl = document.getElementById("bunpou-pkg-modal-title");
       const inp = document.getElementById("bunpou-pkg-name-input");
       if (mode === "rename") {
@@ -2822,8 +2973,9 @@
       if (!label) return;
 
       const isHonyaku = state.examMode === "honyaku";
-      const modalMode = isHonyaku ? state.honyakuPkgModalMode : state.bunpouPkgModalMode;
-      const list = isHonyaku ? state.honyakuPackages : state.bunpouPackages;
+      const isKaiwa = state.examMode === "kaiwa";
+      const modalMode = isHonyaku ? state.honyakuPkgModalMode : (isKaiwa ? state.kaiwaPkgModalMode : state.bunpouPkgModalMode);
+      const list = isHonyaku ? state.honyakuPackages : (isKaiwa ? state.kaiwaPackages : state.bunpouPackages);
 
       if (modalMode === "rename") {
         const target = list.find(p => p.key === state.packageKey);
@@ -2831,6 +2983,7 @@
         state.customExamTitle = label;
         closeBunpouPackageModal();
         if (isHonyaku) await saveHonyakuCatalogToCloud();
+        else if (isKaiwa) await saveKaiwaCatalogToCloud();
         else await saveBunpouCatalogToCloud();
         await saveSettingsToCloud(false);
         syncAllUiFromState();
@@ -2838,13 +2991,15 @@
         return;
       }
 
-      const newKey = `${isHonyaku ? "honyaku" : "bunpou"}_${Date.now().toString(36)}`;
+      const prefix = isHonyaku ? "honyaku" : (isKaiwa ? "kaiwa" : "bunpou");
+      const newKey = `${prefix}_${Date.now().toString(36)}`;
       list.push({ key: newKey, label });
       state.packageKey = newKey;
       state.customExamTitle = label;
-      state.currentPackageData = isHonyaku ? buildDefaultHonyakuSample(newKey) : buildDefaultBunpouSample(newKey);
+      state.currentPackageData = isHonyaku ? buildDefaultHonyakuSample(newKey) : (isKaiwa ? buildDefaultKaiwaSample(newKey) : buildDefaultBunpouSample(newKey));
       closeBunpouPackageModal();
       if (isHonyaku) await saveHonyakuCatalogToCloud();
+      else if (isKaiwa) await saveKaiwaCatalogToCloud();
       else await saveBunpouCatalogToCloud();
       await saveCurrentPackageToCloud(false);
       await saveSettingsToCloud(false);
@@ -2855,7 +3010,8 @@
 
     async function deleteActiveBunpouPackage() {
       const isHonyaku = state.examMode === "honyaku";
-      const list = isHonyaku ? state.honyakuPackages : state.bunpouPackages;
+      const isKaiwa = state.examMode === "kaiwa";
+      const list = isHonyaku ? state.honyakuPackages : (isKaiwa ? state.kaiwaPackages : state.bunpouPackages);
       if (list.length <= 1) {
         showToast("Minimal harus tersisa 1 paket latihan!", true);
         return;
@@ -2868,12 +3024,13 @@
       state.customExamTitle = list[0].label;
 
       try {
-        await deleteDoc(getPublicDocRef("exam_packages", getPackageDocId(isHonyaku ? "honyaku" : "bunpou", state.level, removed.key)));
+        await deleteDoc(getPublicDocRef("exam_packages", getPackageDocId(isHonyaku ? "honyaku" : (isKaiwa ? "kaiwa" : "bunpou"), state.level, removed.key)));
       } catch (e) {}
 
       if (isHonyaku) await saveHonyakuCatalogToCloud();
+      else if (isKaiwa) await saveKaiwaCatalogToCloud();
       else await saveBunpouCatalogToCloud();
-      await loadPackageData(isHonyaku ? "honyaku" : "bunpou", state.level, state.packageKey);
+      await loadPackageData(isHonyaku ? "honyaku" : (isKaiwa ? "kaiwa" : "bunpou"), state.level, state.packageKey);
       await saveSettingsToCloud(false);
       syncAllUiFromState();
       showToast("Paket latihan dihapus.");
@@ -3193,7 +3350,7 @@
       state.sessionActive = nextSessionActive;
       state.examMode = parsed.examMode || "shotest";
       state.level = parsed.level || "入門";
-      state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : (state.examMode === "bunpou" ? state.bunpouPackages[0].key : (state.examMode === "honyaku" ? state.honyakuPackages[0].key : "1")));
+      state.packageKey = parsed.packageKey || (state.examMode === "irodori" ? "1-6" : (state.examMode === "bunpou" ? state.bunpouPackages[0].key : (state.examMode === "honyaku" ? state.honyakuPackages[0].key : (state.examMode === "kaiwa" ? (state.kaiwaPackages[0]?.key || "kaiwa-1") : "1"))));
       if (typeof parsed.honyakuFuriganaEnabled === "boolean") {
         state.honyakuFuriganaEnabled = parsed.honyakuFuriganaEnabled;
       }
@@ -3202,10 +3359,10 @@
       }
       const fallbackBadge = state.examMode === "shotest"
         ? "小テスト"
-        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : (state.examMode === "honyaku" ? "翻訳試験" : "いろどり試験")));
+        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : (state.examMode === "honyaku" ? "翻訳試験" : (state.examMode === "kaiwa" ? "会話表現テスト" : "いろどり試験"))));
       state.customBadgeName = parsed.customBadgeName || fallbackBadge;
       state.customExamTitle = parsed.customExamTitle || getDefaultPackageTitle(state.examMode, state.level, state.packageKey);
-      state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "ondoku" ? 15 : 20))));
+      state.durationMinutes = Number(parsed.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "kaiwa" ? 30 : (state.examMode === "ondoku" ? 15 : 20)))));
     }
 
     let firestoreUnsubscribers = [];
@@ -3272,6 +3429,20 @@
           }
         }, () => {});
         firestoreUnsubscribers.push(unsubCatalog);
+
+        const kaiwaCatalogRef = getPublicDocRef("config", "kaiwa_catalog");
+        const unsubKaiwaCatalog = onSnapshot(kaiwaCatalogRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (Array.isArray(data.packages) && data.packages.length) {
+              state.kaiwaPackages = data.packages;
+              try { localStorage.setItem(KAIWA_CATALOG_KEY, JSON.stringify(state.kaiwaPackages)); } catch (e) {}
+              if (state.examMode === "kaiwa" && !state.kaiwaPackages.some(p => p.key === state.packageKey)) state.packageKey = state.kaiwaPackages[0].key;
+              syncAllUiFromState();
+            }
+          }
+        }, () => {});
+        firestoreUnsubscribers.push(unsubKaiwaCatalog);
 
         const honyakuCatalogRef = getPublicDocRef("config", "honyaku_catalog");
         const unsubHonyakuCatalog = onSnapshot(honyakuCatalogRef, (snap) => {
@@ -3530,7 +3701,7 @@
 
       const defaultBadge = state.examMode === "shotest"
         ? "小テスト"
-        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : (state.examMode === "honyaku" ? "翻訳試験" : "いろどり試験")));
+        : (state.examMode === "ondoku" ? "音読チェック" : (state.examMode === "bunpou" ? "文法試験" : (state.examMode === "honyaku" ? "翻訳試験" : (state.examMode === "kaiwa" ? "会話表現テスト" : "いろどり試験"))));
       const activeBadge = state.customBadgeName || defaultBadge;
 
       const badgeEl = document.getElementById("header-mode-badge");
@@ -3595,7 +3766,8 @@
         { id: "btn-mode-irodori", key: "irodori" },
         { id: "btn-mode-ondoku", key: "ondoku" },
         { id: "btn-mode-bunpou", key: "bunpou" },
-        { id: "btn-mode-honyaku", key: "honyaku" }
+        { id: "btn-mode-honyaku", key: "honyaku" },
+        { id: "btn-mode-kaiwa", key: "kaiwa" }
       ];
       modeButtons.forEach(m => {
         const el = document.getElementById(m.id);
@@ -3628,6 +3800,11 @@
           pkgSelect.innerHTML = (state.honyakuPackages || DEFAULT_HONYAKU_PACKAGES).map(p =>
             `<option value="${escapeHtml(p.key)}" ${state.packageKey === p.key ? "selected" : ""}>${escapeHtml(p.label)}</option>`
           ).join("");
+        } else if (state.examMode === "kaiwa") {
+          const kaiwaPkgs = state.kaiwaPackages || DEFAULT_KAIWA_PACKAGES;
+          pkgSelect.innerHTML = kaiwaPkgs.map(p =>
+            `<option value="${escapeHtml(p.key)}" ${state.packageKey === p.key ? "selected" : ""}>${escapeHtml(p.label)}</option>`
+          ).join("");
         } else {
           pkgSelect.innerHTML = IRODORI_PACKAGES.map(p =>
             `<option value="${p.key}" ${state.packageKey === p.key ? "selected" : ""}>${p.label}</option>`
@@ -3636,7 +3813,7 @@
       }
 
       const pkgMgrBar = document.getElementById("bunpou-package-manager-bar");
-      if (pkgMgrBar) pkgMgrBar.classList.toggle("hidden", state.examMode !== "bunpou" && state.examMode !== "honyaku");
+      if (pkgMgrBar) pkgMgrBar.classList.toggle("hidden", !["bunpou", "honyaku", "kaiwa"].includes(state.examMode));
 
       const furiCb = document.getElementById("toggle-honyaku-furigana");
       if (furiCb) furiCb.checked = Boolean(state.honyakuFuriganaEnabled);
@@ -3771,12 +3948,12 @@
         ? "1-6"
         : (mode === "bunpou"
           ? (state.bunpouPackages[0]?.key || "bunpou-jishokei")
-          : (mode === "honyaku" ? (state.honyakuPackages[0]?.key || "honyaku-basic-1") : "1"));
+          : (mode === "honyaku" ? (state.honyakuPackages[0]?.key || "honyaku-basic-1") : (mode === "kaiwa" ? (state.kaiwaPackages[0]?.key || "kaiwa-1") : "1")));
       state.selectedOndokuPassageIndex = 0;
       state.customBadgeName = mode === "shotest"
         ? "小テスト"
-        : (mode === "ondoku" ? "音読チェック" : (mode === "bunpou" ? "文法試験" : (mode === "honyaku" ? "翻訳試験" : "いろどり試験")));
-      state.durationMinutes = mode === "irodori" ? 90 : (mode === "bunpou" ? 50 : (mode === "honyaku" ? 25 : (mode === "ondoku" ? 15 : 20)));
+        : (mode === "ondoku" ? "音読チェック" : (mode === "bunpou" ? "文法試験" : (mode === "honyaku" ? "翻訳試験" : (mode === "kaiwa" ? "会話表現テスト" : "いろどり試験"))));
+      state.durationMinutes = mode === "irodori" ? 90 : (mode === "bunpou" ? 50 : (mode === "honyaku" ? 25 : (mode === "kaiwa" ? 30 : (mode === "ondoku" ? 15 : 20))));
       state.customExamTitle = getDefaultPackageTitle(mode, state.level, state.packageKey);
       await loadPackageData(mode, state.level, state.packageKey);
       syncAllUiFromState();
@@ -3843,6 +4020,12 @@
         showToast("5 contoh soal starter 翻訳試験 dimuat!");
         return;
       }
+      if (state.examMode === "kaiwa") {
+        state.currentPackageData = buildDefaultKaiwaSample(state.packageKey);
+        renderEditorWorkspace();
+        showToast("Bank soal 会話表現 dimuat!");
+        return;
+      }
       state.currentPackageData = buildDefaultShotestSample(state.level, state.packageKey);
       renderEditorWorkspace();
       showToast("Contoh 20 soal 小テスト dimuat");
@@ -3903,6 +4086,12 @@
     }
 
     function updateBunpouField(idx, field, val) {
+      if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
+      if (!state.currentPackageData.questions[idx]) return;
+      state.currentPackageData.questions[idx][field] = val;
+    }
+
+    function updateKaiwaField(idx, field, val) {
       if (!state.currentPackageData || !Array.isArray(state.currentPackageData.questions)) return;
       if (!state.currentPackageData.questions[idx]) return;
       state.currentPackageData.questions[idx][field] = val;
@@ -4106,6 +4295,36 @@
             `).join("")}
           </div>
         `;
+        return;
+      }
+
+      // MODE 6: 会話表現テスト — editor untuk percakapan dan opsi jawaban.
+      if (state.examMode === "kaiwa") {
+        const questions = Array.isArray(pkg.questions) && pkg.questions.length ? pkg.questions : (pkg.questions = buildDefaultKaiwaSample(state.packageKey).questions);
+        const ptsPerItem = questions.length ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "0";
+        container.innerHTML = `
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian space-y-1">
+            <div>Bank soal <span class="text-crimson-700 font-black">${questions.length} percakapan</span> • ${ptsPerItem} poin/soal (total 100)</div>
+            <div class="text-neutral-600 font-medium">Semua ungkapan dari daftar materi disimpan pada bank ekspresi. Sensei dapat mengedit dialog, pilihan, dan kunci jawaban di bawah.</div>
+            <div class="text-neutral-600 font-medium">Jumlah ungkapan dalam bank: <strong>${(pkg.expressionBank || KAIWA_EXPRESSION_BANK).length}</strong></div>
+          </div>
+          <div class="space-y-3">
+            ${questions.map((q, idx) => `
+              <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateKaiwaField(${idx}, 'correctOpt', this.value)" class="px-3 py-1 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-black">
+                      ${["a","b","c","d"].map(k=>`<option value="${k}" ${q.correctOpt===k?"selected":""}>Kunci: ${k.toUpperCase()}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <textarea rows="3" oninput="updateKaiwaField(${idx}, 'prompt', this.value)" class="jp-font w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold" placeholder="A：会話...\nB：＿＿＿＿。">${escapeHtml(q.prompt || "")}</textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${["A","B","C","D"].map(k=>`<input type="text" value="${escapeHtml(q[`opt${k}`] || "")}" oninput="updateKaiwaField(${idx}, 'opt${k}', this.value)" placeholder="Pilihan ${k}" class="jp-font px-3 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold">`).join("")}
+                </div>
+              </div>`).join("")}
+          </div>`;
         return;
       }
 
@@ -4946,7 +5165,7 @@
       state.studentAnswers = {};
       state.lockedOndokuGreen = {};
       state.violations = 0;
-      const durationSec = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "ondoku" ? 15 : 20))))) * 60;
+      const durationSec = (Number(state.durationMinutes) || (state.examMode === "irodori" ? 90 : (state.examMode === "bunpou" ? 50 : (state.examMode === "honyaku" ? 25 : (state.examMode === "kaiwa" ? 30 : (state.examMode === "ondoku" ? 15 : 20)))))) * 60;
       state.timerSeconds = durationSec;
       state.backgroundPaused = false;
       state.examDeadlineMs = Date.now() + (durationSec * 1000);
@@ -5087,6 +5306,30 @@
             </div>
           </div>
         `;
+        updateAnsweredCounter();
+        return;
+      }
+
+      // MODE 6: 会話表現テスト — dialog cloze dengan empat pilihan.
+      if (state.examMode === "kaiwa") {
+        const questions = Array.isArray(pkg.questions) && pkg.questions.length ? pkg.questions : buildDefaultKaiwaSample(state.packageKey).questions;
+        document.getElementById("paper-total-count").textContent = String(questions.length);
+        const ptsLabel = questions.length ? (100 / questions.length).toFixed(2).replace(/\.00$/, "") : "0";
+        container.innerHTML = `
+          <div class="bg-crimson-50 border border-crimson-200 rounded-2xl p-4 text-xs font-bold text-obsidian">
+            Pilih ungkapan yang paling tepat untuk melengkapi percakapan. Setiap soal bernilai ${ptsLabel} poin.
+          </div>
+          <div class="space-y-4">
+            ${questions.map((q, idx) => {
+              const key = `kaiwa_${idx}`;
+              const promptHtml = escapeHtml(q.prompt || "").replace(/\n/g, "<br>").replace(/＿＿＿＿|（　）|\(　\)/g, '<span class="inline-block min-w-[5rem] border-b-2 border-neutral-500 text-center">　　</span>');
+              return `<div class="bg-white rounded-3xl border border-gray-200 px-5 sm:px-7 py-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-lg bg-crimson-600 text-white text-xs font-black">No.${q.no}</span><span class="text-[11px] font-bold text-neutral-400">${ptsLabel}点</span></div>
+                <div class="jp-font text-base sm:text-lg font-bold text-obsidian leading-[2.2] whitespace-normal">${promptHtml}</div>
+                ${renderStudentMcChoices(key, { ...q, hasOptD: true })}
+              </div>`;
+            }).join("")}
+          </div>`;
         updateAnsweredCounter();
         return;
       }
@@ -5663,6 +5906,18 @@
             isManualEssay: true,
             aiFeedback: ""
           });
+        });
+      } else if (state.examMode === "kaiwa") {
+        const questions = Array.isArray(pkg.questions) && pkg.questions.length ? pkg.questions : buildDefaultKaiwaSample(state.packageKey).questions;
+        const ptsPerItem = questions.length ? Math.round((100 / questions.length) * 100) / 100 : 0;
+        questions.forEach((q, idx) => {
+          const ans = String(state.studentAnswers[`kaiwa_${idx}`] || "").toLowerCase();
+          const corr = String(q.correctOpt || "a").toLowerCase();
+          const pts = ans === corr ? ptsPerItem : 0;
+          autoScore += pts;
+          const studentLabel = ans ? `${ans.toUpperCase()}. ${q[`opt${ans.toUpperCase()}`] || ""}` : "(Kosong)";
+          const correctLabel = `${corr.toUpperCase()}. ${q[`opt${corr.toUpperCase()}`] || ""}`;
+          itemsBreakdown.push({ label: `No.${q.no} (会話表現)`, prompt: q.prompt, studentAnswer: studentLabel, correctKey: correctLabel, points: pts, maxPoints: ptsPerItem, isManualEssay: false });
         });
       } else if (state.examMode === "bunpou") {
         const questions = Array.isArray(pkg.questions) && pkg.questions.length
